@@ -19,3 +19,181 @@ html, body {
 #juego canvas {
   outline: none;
 }
+
+/* Subtítulo grande opcional (ARQUITECTURA.md §3.5). Vive fuera del canvas
+   porque es texto HTML: más nítido y más simple de centrar que el texto de
+   Phaser para esta franja inferior. */
+.subtitulo-max {
+  position: fixed;
+  left: 50%;
+  bottom: 6vh;
+  transform: translateX(-50%);
+  max-width: 80vw;
+  padding: 18px 32px;
+  border-radius: 18px;
+  background: rgba(11, 14, 20, 0.88);
+  color: #ffffff;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: clamp(32px, 4vw, 56px);
+  text-align: center;
+  line-height: 1.25;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+  z-index: 50;
+}
+
+.subtitulo-max.visible {
+  opacity: 1;
+}
+
+/* Velo de pausa (§1.3): nunca queda la pantalla en negro, siempre el mismo
+   negro al 85% con la palabra «Pausa», para que los niños no crean que la
+   actividad se apagó. */
+.velo-pausa {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 10, 0.85);
+  color: #ffffff;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 96px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+  z-index: 90;
+}
+
+.velo-pausa.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Panel del facilitador (§5.4): oculto fuera de la vista de los niños,
+   `inert` + aria-hidden mientras está cerrado, se desliza desde el borde
+   derecho. */
+.panel-facilitador {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 420px;
+  max-width: 92vw;
+  height: 100vh;
+  overflow-y: auto;
+  background: rgba(11, 14, 20, 0.96);
+  color: #ffffff;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 24px;
+  box-sizing: border-box;
+  transform: translateX(100%);
+  transition: transform 220ms ease;
+  z-index: 100;
+}
+
+.panel-facilitador.visible {
+  transform: translateX(0);
+}
+
+.panel-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.panel-reloj {
+  font-size: 20px;
+  color: #9aa5b1;
+  margin-bottom: 20px;
+}
+
+.panel-acciones,
+.panel-volumenes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.panel-boton,
+.panel-boton-texto {
+  min-height: 120px;
+  font-size: 28px;
+  font-family: inherit;
+  color: #ffffff;
+  background: #2a2f3a;
+  border: 2px solid #3d4556;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.panel-boton:hover,
+.panel-boton-texto:hover {
+  background: #343b48;
+}
+
+.panel-boton-texto {
+  min-height: 48px;
+  width: 48px;
+  font-size: 22px;
+}
+
+.panel-volumenes label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 22px;
+}
+
+.panel-volumenes input[type='range'] {
+  width: 100%;
+  height: 40px;
+}
+
+.panel-casilla {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Botón discreto que abre el panel (§5.4): 56×56, 25% de opacidad, exige
+   pulsación sostenida de 600 ms para no activarse con un toque curioso. */
+.panel-boton-discreto {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(11, 14, 20, 0.9);
+  border: 2px solid rgba(154, 165, 177, 0.8);
+  opacity: 0.25;
+  cursor: pointer;
+  z-index: 101;
+  transition: opacity 150ms ease;
+}
+
+.panel-boton-discreto:hover,
+.panel-boton-discreto.sosteniendo {
+  opacity: 0.9;
+}
+
+.panel-boton-discreto .anillo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 4px solid transparent;
+  border-top-color: #ffd166;
+  transform: scale(0);
+  transition: transform 600ms linear;
+}
+
+.panel-boton-discreto.sosteniendo .anillo {
+  transform: scale(1);
+}

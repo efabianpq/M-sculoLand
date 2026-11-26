@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 
 import ModoTecnico from '../app/ModoTecnico.js';
+import audioManager from '../audio/AudioManager.js';
 import { rutaDeAsset } from '../app/Manifiesto.js';
 import DialogueBox from '../components/DialogueBox.js';
 import MaxCharacter from '../components/MaxCharacter.js';
@@ -94,8 +95,6 @@ export default class MuscleScene extends Phaser.Scene {
     // 1536 × 2048 y los 16 juntos no tienen por qué ocupar memoria mientras
     // el equipo valida el mecanismo (ESPECIFICACION.md §19).
     this.zonasDePrueba().forEach((zona) => MuscleOverlay.precargar(this, zona));
-
-    this.load.audio(SFX_APARECE, rutaDeAsset(SFX_APARECE));
   }
 
   create(datos = {}) {
@@ -121,6 +120,10 @@ export default class MuscleScene extends Phaser.Scene {
     this.conectarTeclado();
     this.vigilarZonasTactiles();
 
+    // Audio solo por AudioManager (regla 7 del contrato, ARQUITECTURA.md
+    // §1.2): la escena pide la música de la etapa, nunca crea un Audio().
+    audioManager.musica(MuscleScene.meta.musica);
+
     this.events.once('shutdown', () => this.onSalir('apagado'));
 
     if (ctx.instantanea) {
@@ -135,6 +138,9 @@ export default class MuscleScene extends Phaser.Scene {
     this.cancelarSostenido();
     this.dialogo?.cancelarTemporizador();
     this.scale.off('resize', this.alRedimensionar, this);
+    // Regla 6 del contrato (ARQUITECTURA.md §1.2): onSalir detiene la voz
+    // en curso, incluso si la escena se cierra sin pasar por flujo.irA.
+    audioManager.detenerVoz();
   }
 
   onPausar() {
@@ -442,7 +448,7 @@ export default class MuscleScene extends Phaser.Scene {
     if (!zona) return;
 
     if (!estaHabilitada(numeroZona)) {
-      this.decir(GUION.muscle.pendiente);
+      this.decir(GUION.muscle.pendiente, { categoria: 'reaccion' });
       return;
     }
 
@@ -450,15 +456,16 @@ export default class MuscleScene extends Phaser.Scene {
     // Un overlay se activa una sola vez: repetir el clic no duplica la pieza
     // ni suma en el contador (ESPECIFICACION.md §5.3).
     if (!overlay || !overlay.activar({ movimientoReducido: this.movimientoReducido })) {
-      this.decir(GUION.muscle.repetida);
+      this.decir(GUION.muscle.repetida, { categoria: 'reaccion' });
       return;
     }
 
     this.zonasActivadas.add(numeroZona);
     this.dibujarBoton(numeroZona);
-    this.reproducirSonido(SFX_APARECE);
+    audioManager.efecto(SFX_APARECE);
     this.refrescarProgreso(zona);
-    this.decir(frasesDeZona(zona.id) || GUION.muscle.animo);
+    const frasesZona = frasesDeZona(zona.id);
+    this.decir(frasesZona || GUION.muscle.animo, { categoria: frasesZona ? 'instruccion' : 'reaccion' });
   }
 
   reiniciarPrueba() {
@@ -467,7 +474,7 @@ export default class MuscleScene extends Phaser.Scene {
     this.zonasActivadas.clear();
     this.botones.forEach((_, numero) => this.dibujarBoton(numero));
     this.refrescarProgreso();
-    this.decir(GUION.muscle.reinicio);
+    this.decir(GUION.muscle.reinicio, { categoria: 'reaccion' });
   }
 
   refrescarProgreso(zona = null) {
@@ -475,21 +482,15 @@ export default class MuscleScene extends Phaser.Scene {
     this.textoZona.setText(zona ? `Zona ${zona.numero} · ${zona.etiquetaInfantil}` : '');
   }
 
-  decir(lista) {
+  // El globo de diálogo (Phaser) y la voz/subtítulo (AudioManager) muestran
+  // siempre la misma frase, elegida una sola vez (§3.2, §3.4): las frases
+  // de bienvenida y de zona son "instruccion" (las puede repetir R); las
+  // reacciones cortas son "reaccion" (se reemplazan, nunca se repiten).
+  decir(lista, { categoria = 'instruccion' } = {}) {
     const frase = siguienteFrase(lista);
-    if (frase) this.dialogo.decir(frase.texto);
-  }
-
-  // El audio definitivo pasa por AudioManager (tarea P5, regla 7 del
-  // contrato). Aquí se usa el gestor de Phaser solo para el efecto de
-  // aparición de la prueba vertical.
-  reproducirSonido(id) {
-    if (!this.cache.audio.exists(id) || this.sound.locked) return;
-    try {
-      this.sound.play(id, { volume: 0.7 });
-    } catch {
-      // Sin dispositivo de audio (p. ej. en automatización) la prueba sigue.
-    }
+    if (!frase) return;
+    this.dialogo.decir(frase.texto);
+    audioManager.decir(frase.id, { categoria, texto: frase.texto });
   }
 
   // --- Verificaciones de desarrollo --------------------------------------

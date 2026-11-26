@@ -1,0 +1,145 @@
+import audioManager from '../audio/AudioManager.js';
+
+const SOSTENER_MS = 600;
+
+// Panel oculto del facilitador (ARQUITECTURA.md §5.4). Vive fuera del
+// lienzo de Phaser porque es HTML: más simple y más nítido para texto y
+// controles que no necesitan compartir coordenadas con Max ni los
+// overlays. Se abre con F o con el botón discreto de la esquina inferior
+// derecha (25 % de opacidad, pulsación sostenida de 600 ms).
+export default class PanelFacilitador {
+  constructor({ flujo }) {
+    this.flujo = flujo;
+    this.visible = false;
+    this.inicioSesionMs = performance.now();
+
+    this._crearPanel();
+    this._crearBotonDiscreto();
+
+    this.temporizadorReloj = setInterval(() => this._actualizarReloj(), 1000);
+    this._actualizarReloj();
+  }
+
+  alternar() {
+    this.visible ? this.ocultar() : this.mostrar();
+  }
+
+  mostrar() {
+    this.visible = true;
+    this.panel.classList.add('visible');
+    this.panel.removeAttribute('inert');
+    this.panel.setAttribute('aria-hidden', 'false');
+  }
+
+  ocultar() {
+    this.visible = false;
+    this.panel.classList.remove('visible');
+    this.panel.setAttribute('inert', '');
+    this.panel.setAttribute('aria-hidden', 'true');
+  }
+
+  _crearPanel() {
+    const panel = document.createElement('div');
+    panel.className = 'panel-facilitador';
+    panel.setAttribute('aria-hidden', 'true');
+    panel.setAttribute('inert', '');
+
+    panel.innerHTML = `
+      <div class="panel-cabecera">
+        <span>MuscoLand · facilitador</span>
+        <button type="button" class="panel-boton-texto panel-cerrar" aria-label="Cerrar panel">✕</button>
+      </div>
+      <div class="panel-reloj">Sesión 00:00</div>
+      <div class="panel-acciones">
+        <button type="button" class="panel-boton" data-accion="pausa">⏸ Pausa</button>
+        <button type="button" class="panel-boton" data-accion="volver">⟵ Volver</button>
+        <button type="button" class="panel-boton" data-accion="reiniciar">⟲ Reiniciar escena</button>
+        <button type="button" class="panel-boton" data-accion="repetir">🔊 Repetir voz (R)</button>
+      </div>
+      <div class="panel-volumenes">
+        <label>Voz
+          <input type="range" min="0" max="1" step="0.05" data-canal="voz" value="${audioManager.volumenes.voz}" />
+        </label>
+        <label>Música
+          <input type="range" min="0" max="1" step="0.05" data-canal="musica" value="${audioManager.volumenes.musica}" />
+        </label>
+        <label>Efectos
+          <input type="range" min="0" max="1" step="0.05" data-canal="efectos" value="${audioManager.volumenes.efectos}" />
+        </label>
+        <button type="button" class="panel-boton" data-accion="silenciar">Silenciar</button>
+        <label class="panel-casilla">
+          <input type="checkbox" data-accion="subtitulos" />
+          Subtítulos grandes
+        </label>
+      </div>
+    `;
+
+    document.body.appendChild(panel);
+    this.panel = panel;
+
+    panel.querySelector('.panel-cerrar').addEventListener('click', () => this.ocultar());
+    panel.querySelector('[data-accion="pausa"]').addEventListener('click', (evento) => {
+      this.flujo.alternarPausa();
+      evento.currentTarget.textContent = this.flujo.pausado ? '▶ Reanudar' : '⏸ Pausa';
+    });
+    panel.querySelector('[data-accion="volver"]').addEventListener('click', () => this.flujo.retroceder());
+    panel.querySelector('[data-accion="reiniciar"]').addEventListener('click', () => this.flujo.reiniciarEtapa());
+    panel.querySelector('[data-accion="repetir"]').addEventListener('click', () => audioManager.repetirUltima());
+
+    panel.querySelector('[data-accion="silenciar"]').addEventListener('click', (evento) => {
+      const silenciado = !audioManager.silenciado;
+      audioManager.silenciarTodo(silenciado);
+      evento.currentTarget.textContent = silenciado ? 'Activar sonido' : 'Silenciar';
+    });
+
+    panel.querySelector('[data-accion="subtitulos"]').addEventListener('change', (evento) => {
+      audioManager.activarSubtitulos(evento.target.checked);
+    });
+
+    panel.querySelectorAll('input[type="range"][data-canal]').forEach((control) => {
+      control.addEventListener('input', (evento) => {
+        audioManager.setVolumen(evento.target.dataset.canal, Number(evento.target.value));
+      });
+    });
+  }
+
+  // Botón discreto al 25 % de opacidad: una pulsación sostenida de 600 ms
+  // evita que un niño que toque la esquina por curiosidad abra el panel
+  // (§1.5, §5.4).
+  _crearBotonDiscreto() {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'panel-boton-discreto';
+    boton.setAttribute('aria-label', 'Abrir panel del facilitador');
+    boton.innerHTML = '<span class="anillo"></span>';
+    document.body.appendChild(boton);
+    this.botonDiscreto = boton;
+
+    let temporizador = null;
+    const cancelar = () => {
+      if (temporizador) clearTimeout(temporizador);
+      temporizador = null;
+      boton.classList.remove('sosteniendo');
+    };
+    const iniciar = () => {
+      cancelar();
+      boton.classList.add('sosteniendo');
+      temporizador = setTimeout(() => {
+        cancelar();
+        this.alternar();
+      }, SOSTENER_MS);
+    };
+
+    boton.addEventListener('pointerdown', iniciar);
+    boton.addEventListener('pointerup', cancelar);
+    boton.addEventListener('pointerleave', cancelar);
+    boton.addEventListener('pointercancel', cancelar);
+  }
+
+  _actualizarReloj() {
+    const segundosTotales = Math.floor((performance.now() - this.inicioSesionMs) / 1000);
+    const minutos = String(Math.floor(segundosTotales / 60)).padStart(2, '0');
+    const segundos = String(segundosTotales % 60).padStart(2, '0');
+    this.panel.querySelector('.panel-reloj').textContent = `Sesión ${minutos}:${segundos}`;
+  }
+}

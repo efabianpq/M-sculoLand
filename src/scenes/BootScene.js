@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import SceneFlow from '../app/SceneFlow.js';
+import { configurarControlesGlobales } from '../app/ControlesGlobales.js';
+import audioManager from '../audio/AudioManager.js';
 import manifiesto from '../../docs/asset-manifest.json';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
@@ -19,6 +21,7 @@ export default class BootScene extends Phaser.Scene {
   create(data = {}) {
     this.flujo = data.flujo || new SceneFlow(this.game);
     this.flujo.actual = 'boot';
+    this.panel = configurarControlesGlobales(this.flujo);
 
     const { width, height } = this.scale;
     this.add.rectangle(0, 0, width, height, 0x10131a).setOrigin(0, 0);
@@ -51,13 +54,14 @@ export default class BootScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     this.crearBotonComenzar(width, height);
+    this.crearBotonProbarSonido(width, height);
     this.crearMenuTecnico(width, height);
 
     this.ejecutarDiagnostico();
   }
 
   crearBotonComenzar(width, height) {
-    this.botonComenzar = this.add.text(width / 2, height - 110, 'Comenzar', {
+    this.botonComenzar = this.add.text(width / 2 - 160, height - 110, 'Comenzar', {
       fontFamily: FUENTE,
       fontSize: '56px',
       color: '#ffffff',
@@ -65,7 +69,11 @@ export default class BootScene extends Phaser.Scene {
       padding: { x: 64, y: 32 }
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
 
+    // El gesto oficial de desbloqueo de audio (§3.6, capa 1): reanuda el
+    // AudioContext y arranca el <audio> de música en silencio antes de
+    // navegar, para que el contexto quede vivo toda la sesión.
     this.botonComenzar.on('pointerup', () => {
+      audioManager.desbloquear();
       if (!this.scale.isFullscreen) {
         try {
           this.scale.startFullscreen();
@@ -76,6 +84,28 @@ export default class BootScene extends Phaser.Scene {
       }
       const primeraEtapa = this.obtenerPrimeraEtapaTrasBoot();
       this.flujo.irA(primeraEtapa);
+    });
+  }
+
+  // Capa 2 del desbloqueo de audio (§3.6): el adulto oye un acorde y una
+  // frase de Max antes de empezar, que es la única comprobación que de
+  // verdad confirma que los parlantes del salón están encendidos.
+  crearBotonProbarSonido(width, height) {
+    this.botonProbarSonido = this.add.text(width / 2 + 160, height - 110, 'Probar sonido', {
+      fontFamily: FUENTE,
+      fontSize: '40px',
+      color: '#ffffff',
+      backgroundColor: '#2a2f3a',
+      padding: { x: 48, y: 38 }
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+    this.botonProbarSonido.on('pointerup', () => {
+      audioManager.desbloquear();
+      audioManager.efecto('sfx_overlay_aparece');
+      audioManager.decir('intro_prueba_sonido', {
+        categoria: 'instruccion',
+        texto: '¡Hola! Soy Max. Si me escuchas, ya quedó listo el sonido.'
+      });
     });
   }
 
@@ -122,6 +152,7 @@ export default class BootScene extends Phaser.Scene {
     const school = await this.verificarJson(filas, 'school.json', 'config/school.json');
     const game = await this.verificarJson(filas, 'game.json', 'config/game.json');
     this.gameConfig = game;
+    if (game?.etapas) this.flujo.establecerEtapas(game.etapas);
 
     await this.verificarAlumnos(filas);
     await this.verificarAssetsManifiesto(filas);
