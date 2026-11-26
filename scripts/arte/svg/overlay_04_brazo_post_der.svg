@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="2048" viewBox="0 0 1536 2048">
+
+<defs><clipPath id="clip_overlay_04_brazo_post_der"><rect x="1046" y="536" width="148" height="268" rx="32.56" ry="32.56" /></clipPath></defs>
+<g clip-path="url(#clip_overlay_04_brazo_post_der)">
+<ellipse cx="1120" cy="691.44" rx="68.08" ry="107.2" fill="#D98A4E" fill-opacity="1" />
+<ellipse cx="1100.9376" cy="659.2800000000001" rx="37.444" ry="48.24" fill="#F3B27A" fill-opacity="0.8" />
+<ellipse cx="1140.424" cy="728.96" rx="34.04" ry="37.519999999999996" fill="#A85F30" fill-opacity="0.55" />
+<ellipse cx="1120" cy="691.44" rx="68.08" ry="107.2" fill="none" stroke="#3D8BF0" stroke-width="7" stroke-opacity="0.65" />
+<path d="M 1075.6 616.4 Q 1120 683.4 1164.4 616.4" stroke="#A85F30" stroke-width="7" fill="none" stroke-opacity="0.6" stroke-linecap="round" />
+</g>
+</svg>

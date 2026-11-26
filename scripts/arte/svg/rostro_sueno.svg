@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+<g transform="translate(0, -30)"><path d="M 110 260 Q 145 285 180 260" stroke="#20283A" stroke-width="14" fill="none" stroke-linecap="round" />
+<path d="M 300 260 Q 335 285 370 260" stroke="#20283A" stroke-width="14" fill="none" stroke-linecap="round" />
+<ellipse cx="240" cy="350" rx="46" ry="30" fill="#20283A" fill-opacity="0.9" />
+<text x="390" y="150" font-family="Arial, sans-serif" font-size="46" font-weight="bold" fill="#20283A">Z</text></g>
+</svg>

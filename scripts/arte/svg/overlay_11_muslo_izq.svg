@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="2048" viewBox="0 0 1536 2048">
+
+<defs><clipPath id="clip_overlay_11_muslo_izq"><rect x="806" y="1186" width="148" height="358" rx="32.56" ry="32.56" /></clipPath></defs>
+<g clip-path="url(#clip_overlay_11_muslo_izq)">
+<ellipse cx="880" cy="1357.84" rx="69.56" ry="164.68" fill="#D98A4E" fill-opacity="1" />
+<ellipse cx="860.5232" cy="1308.436" rx="38.258" ry="74.10600000000001" fill="#F3B27A" fill-opacity="0.8" />
+<ellipse cx="900.868" cy="1415.4779999999998" rx="34.78" ry="57.638" fill="#A85F30" fill-opacity="0.55" />
+<ellipse cx="880" cy="1357.84" rx="69.56" ry="164.68" fill="none" stroke="#3DF0A3" stroke-width="7" stroke-opacity="0.65" />
+<line x1="853.36" y1="1239.7" x2="859.28" y2="1479.56" stroke="#F3B27A" stroke-width="6" stroke-linecap="round" stroke-opacity="0.55" />
+<line x1="880" y1="1228.96" x2="880" y2="1490.3" stroke="#F3B27A" stroke-width="6" stroke-linecap="round" stroke-opacity="0.4" />
+<line x1="906.64" y1="1239.7" x2="900.72" y2="1479.56" stroke="#A85F30" stroke-width="6" stroke-linecap="round" stroke-opacity="0.5" />
+</g>
+</svg>

@@ -21,7 +21,7 @@
       "lienzoComun": true,
       "requiereAlfa": true,
       "vista": "frontal",
-      "estado": "placeholder",
+      "estado": "final",
       "usadoPor": [
         "muscle",
         "movement",
@@ -40,7 +40,7 @@
       "lienzoComun": true,
       "requiereAlfa": true,
       "vista": "posterior",
-      "estado": "placeholder",
+      "estado": "final",
       "usadoPor": [
         "muscle",
         "movement",
@@ -59,7 +59,7 @@
       "lienzoComun": true,
       "requiereAlfa": true,
       "vista": "frontal",
-      "estado": "placeholder",
+      "estado": "final",
       "usadoPor": [
         "muscle",
         "movement",
@@ -80,7 +80,7 @@
       "zona": 1,
       "vista": "frontal",
       "lado": "izq",
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_02_brazo_sup_der",
@@ -93,7 +93,7 @@
       "zona": 2,
       "vista": "frontal",
       "lado": "der",
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_03_brazo_post_izq",
@@ -106,7 +106,7 @@
       "zona": 3,
       "vista": "posterior",
       "lado": "izq",
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_04_brazo_post_der",
@@ -119,7 +119,7 @@
       "zona": 4,
       "vista": "posterior",
       "lado": "der",
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_05_antebrazo_izq",
@@ -132,7 +132,7 @@
       "zona": 5,
       "vista": "frontal",
       "lado": "izq",
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_06_antebrazo_der",
@@ -145,7 +145,7 @@
       "zona": 6,
       "vista": "frontal",
       "lado": "der",
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_07_pecho",
@@ -158,7 +158,7 @@
       "zona": 7,
       "vista": "frontal",
       "lado": null,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_08_abdomen",
@@ -171,7 +171,7 @@
       "zona": 8,
       "vista": "frontal",
       "lado": null,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_09_espalda_sup",
@@ -184,7 +184,7 @@
       "zona": 9,
       "vista": "posterior",
       "lado": null,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_10_espalda_inf",
@@ -197,7 +197,7 @@
       "zona": 10,
       "vista": "posterior",
       "lado": null,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_11_muslo_izq",
@@ -210,7 +210,7 @@
       "zona": 11,
       "vista": "frontal",
       "lado": "izq",
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_12_muslo_der",
@@ -223,7 +223,7 @@
       "zona": 12,
       "vista": "frontal",
       "lado": "der",
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_13_isquio_izq",
@@ -236,7 +236,7 @@
       "zona": 13,
       "vista": "posterior",
       "lado": "izq",
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_14_isquio_der",
@@ -249,7 +249,7 @@
       "zona": 14,
       "vista": "posterior",
       "lado": "der",
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_15_pantorrilla_izq",
@@ -262,7 +262,7 @@
       "zona": 15,
       "vista": "posterior",
       "lado": "izq",
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "overlay_16_pantorrilla_der",
@@ -275,7 +275,7 @@
       "zona": 16,
       "vista": "posterior",
       "lado": "der",
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "bg_bedroom",
@@ -483,6 +483,108 @@
       "ruta": "assets/audio/sfx/sfx_celebracion.wav",
       "estado": "placeholder",
       "opcional": true
+    },
+    {
+      "id": "rostro_alegria",
+      "tipo": "rostro",
+      "ruta": "assets/characters/max/rostros/rostro_alegria.png",
+      "ancho": 480,
+      "alto": 480,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "vista": "frontal",
+      "expresion": "alegria",
+      "anclaLienzo": [
+        528,
+        70
+      ],
+      "usadoPor": [],
+      "estado": "final"
+    },
+    {
+      "id": "rostro_sorpresa",
+      "tipo": "rostro",
+      "ruta": "assets/characters/max/rostros/rostro_sorpresa.png",
+      "ancho": 480,
+      "alto": 480,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "vista": "frontal",
+      "expresion": "sorpresa",
+      "anclaLienzo": [
+        528,
+        70
+      ],
+      "usadoPor": [],
+      "estado": "final"
+    },
+    {
+      "id": "rostro_esfuerzo",
+      "tipo": "rostro",
+      "ruta": "assets/characters/max/rostros/rostro_esfuerzo.png",
+      "ancho": 480,
+      "alto": 480,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "vista": "frontal",
+      "expresion": "esfuerzo",
+      "anclaLienzo": [
+        528,
+        70
+      ],
+      "usadoPor": [],
+      "estado": "final"
+    },
+    {
+      "id": "rostro_cansancio",
+      "tipo": "rostro",
+      "ruta": "assets/characters/max/rostros/rostro_cansancio.png",
+      "ancho": 480,
+      "alto": 480,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "vista": "frontal",
+      "expresion": "cansancio",
+      "anclaLienzo": [
+        528,
+        70
+      ],
+      "usadoPor": [],
+      "estado": "final"
+    },
+    {
+      "id": "rostro_sueno",
+      "tipo": "rostro",
+      "ruta": "assets/characters/max/rostros/rostro_sueno.png",
+      "ancho": 480,
+      "alto": 480,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "vista": "frontal",
+      "expresion": "sueno",
+      "anclaLienzo": [
+        528,
+        70
+      ],
+      "usadoPor": [],
+      "estado": "final"
+    },
+    {
+      "id": "rostro_celebracion",
+      "tipo": "rostro",
+      "ruta": "assets/characters/max/rostros/rostro_celebracion.png",
+      "ancho": 480,
+      "alto": 480,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "vista": "frontal",
+      "expresion": "celebracion",
+      "anclaLienzo": [
+        528,
+        70
+      ],
+      "usadoPor": [],
+      "estado": "final"
     }
   ]
 }

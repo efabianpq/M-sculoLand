@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="2048" viewBox="0 0 1536 2048">
+
+<defs><clipPath id="clip_overlay_06_antebrazo_der"><rect x="282" y="846" width="148" height="248" rx="32.56" ry="32.56" /></clipPath></defs>
+<g clip-path="url(#clip_overlay_06_antebrazo_der)">
+<ellipse cx="356" cy="970" rx="65.12" ry="114.08" fill="#D98A4E" fill-opacity="1" />
+<ellipse cx="337.7664" cy="935.776" rx="35.816" ry="51.336" fill="#F3B27A" fill-opacity="0.8" />
+<ellipse cx="375.536" cy="1009.928" rx="32.56" ry="39.928" fill="#A85F30" fill-opacity="0.55" />
+<ellipse cx="356" cy="970" rx="65.12" ry="114.08" fill="none" stroke="#3DC7F0" stroke-width="7" stroke-opacity="0.65" />
+<line x1="333.8" y1="895.6" x2="348.6" y2="1044.4" stroke="#A85F30" stroke-width="5" stroke-linecap="round" stroke-opacity="0.55" />
+<line x1="378.2" y1="895.6" x2="363.4" y2="1044.4" stroke="#A85F30" stroke-width="5" stroke-linecap="round" stroke-opacity="0.55" />
+</g>
+</svg>
