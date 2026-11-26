@@ -3,10 +3,486 @@
   "lienzo": {
     "ancho": 1536,
     "alto": 2048,
-    "pivote": [0.5, 0.9668],
+    "pivote": [
+      0.5,
+      0.9668
+    ],
     "ejeSimetria": 768,
     "lineaSuelo": 1980,
     "escalaBase": 0.45
   },
-  "assets": []
+  "assets": [
+    {
+      "id": "max_frontal_delgado",
+      "tipo": "personaje",
+      "ruta": "assets/characters/max/skinny/max_frontal_delgado.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "vista": "frontal",
+      "estado": "placeholder",
+      "usadoPor": [
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
+      ]
+    },
+    {
+      "id": "max_posterior_delgado",
+      "tipo": "personaje",
+      "ruta": "assets/characters/max/skinny/max_posterior_delgado.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "vista": "posterior",
+      "estado": "placeholder",
+      "usadoPor": [
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
+      ]
+    },
+    {
+      "id": "max_frontal_musculoso",
+      "tipo": "personaje",
+      "ruta": "assets/characters/max/muscular/max_frontal_musculoso.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "vista": "frontal",
+      "estado": "placeholder",
+      "usadoPor": [
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
+      ]
+    },
+    {
+      "id": "overlay_01_brazo_sup_izq",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/front/overlay_01_brazo_sup_izq.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 1,
+      "vista": "frontal",
+      "lado": "izq",
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_02_brazo_sup_der",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/front/overlay_02_brazo_sup_der.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 2,
+      "vista": "frontal",
+      "lado": "der",
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_03_brazo_post_izq",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/back/overlay_03_brazo_post_izq.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 3,
+      "vista": "posterior",
+      "lado": "izq",
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_04_brazo_post_der",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/back/overlay_04_brazo_post_der.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 4,
+      "vista": "posterior",
+      "lado": "der",
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_05_antebrazo_izq",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/front/overlay_05_antebrazo_izq.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 5,
+      "vista": "frontal",
+      "lado": "izq",
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_06_antebrazo_der",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/front/overlay_06_antebrazo_der.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 6,
+      "vista": "frontal",
+      "lado": "der",
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_07_pecho",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/front/overlay_07_pecho.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 7,
+      "vista": "frontal",
+      "lado": null,
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_08_abdomen",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/front/overlay_08_abdomen.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 8,
+      "vista": "frontal",
+      "lado": null,
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_09_espalda_sup",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/back/overlay_09_espalda_sup.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 9,
+      "vista": "posterior",
+      "lado": null,
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_10_espalda_inf",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/back/overlay_10_espalda_inf.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 10,
+      "vista": "posterior",
+      "lado": null,
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_11_muslo_izq",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/front/overlay_11_muslo_izq.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 11,
+      "vista": "frontal",
+      "lado": "izq",
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_12_muslo_der",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/front/overlay_12_muslo_der.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 12,
+      "vista": "frontal",
+      "lado": "der",
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_13_isquio_izq",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/back/overlay_13_isquio_izq.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 13,
+      "vista": "posterior",
+      "lado": "izq",
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_14_isquio_der",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/back/overlay_14_isquio_der.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 14,
+      "vista": "posterior",
+      "lado": "der",
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_15_pantorrilla_izq",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/back/overlay_15_pantorrilla_izq.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 15,
+      "vista": "posterior",
+      "lado": "izq",
+      "estado": "placeholder"
+    },
+    {
+      "id": "overlay_16_pantorrilla_der",
+      "tipo": "overlay",
+      "ruta": "assets/muscles/back/overlay_16_pantorrilla_der.png",
+      "ancho": 1536,
+      "alto": 2048,
+      "lienzoComun": true,
+      "requiereAlfa": true,
+      "zona": 16,
+      "vista": "posterior",
+      "lado": "der",
+      "estado": "placeholder"
+    },
+    {
+      "id": "bg_bedroom",
+      "tipo": "fondo",
+      "ruta": "assets/backgrounds/bedroom/bg_bedroom.png",
+      "ancho": 1920,
+      "alto": 1080,
+      "lienzoComun": false,
+      "requiereAlfa": false,
+      "estado": "placeholder"
+    },
+    {
+      "id": "bg_finale",
+      "tipo": "fondo",
+      "ruta": "assets/backgrounds/finale/bg_finale.png",
+      "ancho": 1920,
+      "alto": 1080,
+      "lienzoComun": false,
+      "requiereAlfa": false,
+      "estado": "placeholder"
+    },
+    {
+      "id": "bg_movement_front",
+      "tipo": "fondo",
+      "ruta": "assets/backgrounds/movement-front/bg_movement_front.png",
+      "ancho": 1920,
+      "alto": 1080,
+      "lienzoComun": false,
+      "requiereAlfa": false,
+      "estado": "placeholder"
+    },
+    {
+      "id": "bg_muscle",
+      "tipo": "fondo",
+      "ruta": "assets/backgrounds/muscle/bg_muscle.png",
+      "ancho": 1920,
+      "alto": 1080,
+      "lienzoComun": false,
+      "requiereAlfa": false,
+      "estado": "placeholder"
+    },
+    {
+      "id": "bg_nutrition",
+      "tipo": "fondo",
+      "ruta": "assets/backgrounds/nutrition/bg_nutrition.png",
+      "ancho": 1920,
+      "alto": 1080,
+      "lienzoComun": false,
+      "requiereAlfa": false,
+      "estado": "placeholder"
+    },
+    {
+      "id": "food_frutas",
+      "tipo": "alimento",
+      "ruta": "assets/food/food_frutas.png",
+      "ancho": 400,
+      "alto": 400,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "estado": "placeholder"
+    },
+    {
+      "id": "food_verduras",
+      "tipo": "alimento",
+      "ruta": "assets/food/food_verduras.png",
+      "ancho": 400,
+      "alto": 400,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "estado": "placeholder"
+    },
+    {
+      "id": "food_proteina",
+      "tipo": "alimento",
+      "ruta": "assets/food/food_proteina.png",
+      "ancho": 400,
+      "alto": 400,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "estado": "placeholder"
+    },
+    {
+      "id": "food_lacteos",
+      "tipo": "alimento",
+      "ruta": "assets/food/food_lacteos.png",
+      "ancho": 400,
+      "alto": 400,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "estado": "placeholder"
+    },
+    {
+      "id": "food_granos",
+      "tipo": "alimento",
+      "ruta": "assets/food/food_granos.png",
+      "ancho": 400,
+      "alto": 400,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "estado": "placeholder"
+    },
+    {
+      "id": "ui_boton_comenzar",
+      "tipo": "ui",
+      "ruta": "assets/ui/ui_boton_comenzar.png",
+      "ancho": 420,
+      "alto": 160,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "estado": "placeholder"
+    },
+    {
+      "id": "ui_icono_zona",
+      "tipo": "ui",
+      "ruta": "assets/ui/ui_icono_zona.png",
+      "ancho": 160,
+      "alto": 160,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "estado": "placeholder"
+    },
+    {
+      "id": "ui_fondo_hud",
+      "tipo": "ui",
+      "ruta": "assets/ui/ui_fondo_hud.png",
+      "ancho": 1920,
+      "alto": 140,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "estado": "placeholder"
+    },
+    {
+      "id": "voz_generica_01",
+      "tipo": "voz",
+      "ruta": "assets/audio/voice/voz_generica_01.wav",
+      "estado": "placeholder",
+      "opcional": true
+    },
+    {
+      "id": "mus_intro",
+      "tipo": "musica",
+      "ruta": "assets/audio/music/mus_intro.wav",
+      "estado": "placeholder",
+      "opcional": true
+    },
+    {
+      "id": "mus_dialogo",
+      "tipo": "musica",
+      "ruta": "assets/audio/music/mus_dialogo.wav",
+      "estado": "placeholder",
+      "opcional": true
+    },
+    {
+      "id": "mus_muscle",
+      "tipo": "musica",
+      "ruta": "assets/audio/music/mus_muscle.wav",
+      "estado": "placeholder",
+      "opcional": true
+    },
+    {
+      "id": "mus_movement",
+      "tipo": "musica",
+      "ruta": "assets/audio/music/mus_movement.wav",
+      "estado": "placeholder",
+      "opcional": true
+    },
+    {
+      "id": "mus_nutrition",
+      "tipo": "musica",
+      "ruta": "assets/audio/music/mus_nutrition.wav",
+      "estado": "placeholder",
+      "opcional": true
+    },
+    {
+      "id": "mus_hydration",
+      "tipo": "musica",
+      "ruta": "assets/audio/music/mus_hydration.wav",
+      "estado": "placeholder",
+      "opcional": true
+    },
+    {
+      "id": "mus_sleep",
+      "tipo": "musica",
+      "ruta": "assets/audio/music/mus_sleep.wav",
+      "estado": "placeholder",
+      "opcional": true
+    },
+    {
+      "id": "mus_finale",
+      "tipo": "musica",
+      "ruta": "assets/audio/music/mus_finale.wav",
+      "estado": "placeholder",
+      "opcional": true
+    },
+    {
+      "id": "sfx_overlay_aparece",
+      "tipo": "sfx",
+      "ruta": "assets/audio/sfx/sfx_overlay_aparece.wav",
+      "estado": "placeholder",
+      "opcional": true
+    },
+    {
+      "id": "sfx_celebracion",
+      "tipo": "sfx",
+      "ruta": "assets/audio/sfx/sfx_celebracion.wav",
+      "estado": "placeholder",
+      "opcional": true
+    }
+  ]
 }
