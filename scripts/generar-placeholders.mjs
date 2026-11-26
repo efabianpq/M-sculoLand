@@ -147,20 +147,46 @@ async function generarMax() {
 
 // --- Overlays musculares (muscles/front|back) ---------------------------
 
+// El placeholder debe ocupar EXACTAMENTE la caja declarada en muscles.js:
+// la regla V7 del validador compara la caja alfa real del PNG contra la
+// esperada, y es la comprobación que garantiza la alineación sobre el lienzo
+// común. Por eso el contenido se recorta a la caja y las etiquetas se ajustan
+// a su ancho en vez de desbordarse.
+function tamanoQueCabe(texto, ancho, maximo) {
+  if (!texto) return maximo;
+  // Arial a 1 em ocupa ~0,55 em por carácter en mayúsculas.
+  return Math.max(10, Math.min(maximo, Math.floor((ancho - 16) / (texto.length * 0.55))));
+}
+
 function svgOverlay(zona) {
   const [x, y, w, h] = zona.caja;
+  const etiqueta = zona.nombre.toUpperCase();
+  const tamanoNumero = Math.min(72, Math.floor(h * 0.3), Math.floor(w * 0.45));
+  const tamanoEtiqueta = tamanoQueCabe(etiqueta, w, 22);
+  const tamanoMarca = tamanoQueCabe('PLACEHOLDER', w, 18);
+  const centroX = x + w / 2;
+  const centroY = y + h / 2;
+
   return `
 <svg xmlns="http://www.w3.org/2000/svg" width="${LIENZO.ancho}" height="${LIENZO.alto}">
-  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="${zona.color}" fill-opacity="0.55"
-        stroke="${zona.color}" stroke-width="8" />
-  <text x="${x + w / 2}" y="${y + h / 2 - 10}" font-family="Arial, sans-serif" font-size="72" font-weight="bold"
-        fill="#ffffff" text-anchor="middle">${zona.numero}</text>
-  <text x="${x + w / 2}" y="${y + h / 2 + 34}" font-family="Arial, sans-serif" font-size="22" font-weight="bold"
-        fill="#ffffff" text-anchor="middle">${escaparXml(zona.nombre.toUpperCase())}</text>
-  <text x="${x + w / 2}" y="${y + h / 2 + 62}" font-family="Arial, sans-serif" font-size="18"
-        fill="#ffffff" text-anchor="middle">PLACEHOLDER</text>
+  <defs>
+    <clipPath id="caja">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#caja)">
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="${zona.color}" fill-opacity="0.55"
+          stroke="${zona.color}" stroke-width="16" />
+    <text x="${centroX}" y="${centroY - 10}" font-family="Arial, sans-serif" font-size="${tamanoNumero}" font-weight="bold"
+          fill="#ffffff" text-anchor="middle">${zona.numero}</text>
+    <text x="${centroX}" y="${centroY + tamanoEtiqueta + 12}" font-family="Arial, sans-serif" font-size="${tamanoEtiqueta}" font-weight="bold"
+          fill="#ffffff" text-anchor="middle">${escaparXml(etiqueta)}</text>
+    <text x="${centroX}" y="${centroY + tamanoEtiqueta + tamanoMarca + 18}" font-family="Arial, sans-serif" font-size="${tamanoMarca}"
+          fill="#ffffff" text-anchor="middle">PLACEHOLDER</text>
+  </g>
 </svg>`;
 }
+
 
 async function generarOverlays() {
   const assets = [];

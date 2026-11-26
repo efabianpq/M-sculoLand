@@ -3,7 +3,7 @@
 // §4.6. Sale con código distinto de cero si hay algún error V.
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 
 const RAIZ = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
@@ -87,7 +87,7 @@ async function cajaAlfaNoTransparente(rutaAbsoluta) {
 async function cargarMuscles() {
   if (!(await existeArchivo(MUSCLES_RUTA))) return null;
   try {
-    const modulo = await import(`${MUSCLES_RUTA.replace(/\\/g, '/')}?t=${Date.now()}`);
+    const modulo = await import(`${pathToFileURL(MUSCLES_RUTA).href}?t=${Date.now()}`);
     return modulo.default || modulo.ZONAS || modulo.zonas || null;
   } catch (err) {
     aviso(`No se pudo leer src/data/muscles.js para V7/V8: ${err.message}`);
@@ -98,7 +98,7 @@ async function cargarMuscles() {
 async function cargarGuionIds() {
   if (!(await existeArchivo(GUION_RUTA))) return null;
   try {
-    const modulo = await import(`${GUION_RUTA.replace(/\\/g, '/')}?t=${Date.now()}`);
+    const modulo = await import(`${pathToFileURL(GUION_RUTA).href}?t=${Date.now()}`);
     const guion = modulo.default || modulo.GUION || modulo.guion;
     if (!guion) return null;
     return new Set(Object.keys(guion));

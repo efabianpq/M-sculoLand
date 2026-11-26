@@ -30,8 +30,8 @@ npm install
 | `npm run dev` | Levanta Vite en modo desarrollo (`http://localhost:5173`). |
 | `npm run build` | Genera la carpeta `dist/` lista para el evento. |
 | `npm run preview` | Sirve `dist/` con el servidor de Vite, para probar el build rápido. |
-| `npm run assets:placeholders` | Genera assets placeholder (se implementa en la tarea P3). |
-| `npm run assets:validar` | Valida `docs/asset-manifest.json` contra los assets en disco (se implementa en la tarea P3). |
+| `npm run assets:placeholders` | Genera los assets placeholder en `public/assets` y reescribe el manifiesto. |
+| `npm run assets:validar` | Valida `docs/asset-manifest.json` contra los assets en disco y contra `src/data/muscles.js`. |
 
 ## Ejecutar el día del evento (sin terminal)
 
@@ -66,9 +66,38 @@ botón grande «Comenzar» es el gesto que activa pantalla completa. El menú
 técnico inferior permite saltar directamente a cualquier etapa durante el
 desarrollo.
 
+## Prueba vertical de músculos (`MuscleScene`)
+
+Es la prueba vertical de la sección 19 de la especificación: valida el modelo
+del personaje, las coordenadas y el mecanismo de capas antes de producir los
+16 overlays.
+
+- Max delgado placeholder sobre el **lienzo común** de 1536 × 2048 con pivote
+  en la línea de suelo. Cuerpo y overlays son imágenes del mismo tamaño,
+  dibujadas en el mismo contenedor: comparten lienzo, escala, pivote y
+  coordenadas por construcción.
+- Panel de 16 botones numerados de 176 × 176 px (4 × 4). Solo las zonas **1 y
+  7** están activas mientras dura la prueba; las otras 14 se ven
+  deshabilitadas para comprobar la disposición definitiva. La lista está en
+  `ZONAS_HABILITADAS`, en `src/data/muscles.js`.
+- Cada activación: aparición con escala elástica y un único pulso de brillo
+  (sin parpadeos), efecto de sonido, frase de Max y contador de zonas únicas.
+  Repetir el clic no suma ni duplica la pieza.
+- Controles del facilitador, discretos en la esquina inferior derecha y al
+  25 % de opacidad: **reiniciar** (mantener pulsado 2 s, con anillo de
+  progreso) y **volver al chequeo** (mantener pulsado 0,6 s).
+- Tecla **D**: modo técnico. Dibuja la cuadrícula del lienzo cada 128 px, el
+  borde del lienzo, el eje de simetría, la línea de suelo, la caja y el ancla
+  de las 16 zonas, los FPS y el tamaño real de las zonas táctiles.
+
+Todas las posiciones salen de `src/data/muscles.js` y se convierten en un
+solo sitio, `src/app/Lienzo.js`. Los textos de Max viven en
+`src/data/guion.js` y los valida la docente antes de grabar la voz.
+
 ## Estructura
 
 Sigue la sección 9.2 de `docs/ESPECIFICACION.md` y la sección 8 de
-`docs/ARQUITECTURA.md`. Las etapas de juego (`IntroScene`, `MuscleScene`,
-etc.) son por ahora pantallas placeholder: se implementan en las tareas
-P4 en adelante.
+`docs/ARQUITECTURA.md`. Las etapas `IntroScene`, `MovementFrontScene`,
+`NutritionScene`, `HydrationScene`, `SleepScene`, `DialogueScene` y
+`FinalScene` son todavía pantallas placeholder: se implementan en las tareas
+P5 en adelante.
