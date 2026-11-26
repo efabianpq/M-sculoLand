@@ -1,0 +1,208 @@
+import Phaser from 'phaser';
+import SceneFlow from '../app/SceneFlow.js';
+import manifiesto from '../../docs/asset-manifest.json';
+
+const FUENTE = 'Segoe UI, Arial, sans-serif';
+const VERDE = '#3ecf6e';
+const ROJO = '#ff5c5c';
+const GRIS = '#9aa5b1';
+
+// BootScene — chequeo previo (ARQUITECTURA.md §1.1, fila 0; PLAN_CONSTRUCCION
+// P2). Carga la configuración, comprueba los assets no opcionales del
+// manifiesto y deja un botón «Comenzar» (gesto de pantalla completa, §6.3)
+// más un menú técnico para saltar a cualquier etapa durante el desarrollo.
+export default class BootScene extends Phaser.Scene {
+  constructor() {
+    super('boot');
+  }
+
+  create(data = {}) {
+    this.flujo = data.flujo || new SceneFlow(this.game);
+    this.flujo.actual = 'boot';
+
+    const { width, height } = this.scale;
+    this.add.rectangle(0, 0, width, height, 0x10131a).setOrigin(0, 0);
+
+    this.add.text(width / 2, 64, 'MuscoLand — Chequeo previo', {
+      fontFamily: FUENTE,
+      fontSize: '56px',
+      color: '#ffffff'
+    }).setOrigin(0.5, 0);
+
+    this.listaY = 160;
+    this.listaTexto = this.add.text(120, this.listaY, 'Cargando diagnóstico…', {
+      fontFamily: FUENTE,
+      fontSize: '28px',
+      color: GRIS,
+      lineSpacing: 14
+    });
+
+    this.resumenTexto = this.add.text(width - 120, this.listaY, '', {
+      fontFamily: FUENTE,
+      fontSize: '28px',
+      color: GRIS,
+      align: 'right'
+    }).setOrigin(1, 0);
+
+    this.estadoDiagnostico = this.add.text(width / 2, 130, 'Cargando…', {
+      fontFamily: FUENTE,
+      fontSize: '26px',
+      color: GRIS
+    }).setOrigin(0.5);
+
+    this.crearBotonComenzar(width, height);
+    this.crearMenuTecnico(width, height);
+
+    this.ejecutarDiagnostico();
+  }
+
+  crearBotonComenzar(width, height) {
+    this.botonComenzar = this.add.text(width / 2, height - 110, 'Comenzar', {
+      fontFamily: FUENTE,
+      fontSize: '56px',
+      color: '#ffffff',
+      backgroundColor: '#2f6fed',
+      padding: { x: 64, y: 32 }
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+    this.botonComenzar.on('pointerup', () => {
+      if (!this.scale.isFullscreen) {
+        try {
+          this.scale.startFullscreen();
+        } catch {
+          // El navegador puede negar el gesto (p. ej. automatización o
+          // kiosco ya a pantalla completa); el chequeo sigue su curso.
+        }
+      }
+      const primeraEtapa = this.obtenerPrimeraEtapaTrasBoot();
+      this.flujo.irA(primeraEtapa);
+    });
+  }
+
+  obtenerPrimeraEtapaTrasBoot() {
+    const etapas = this.gameConfig?.etapas || [];
+    const siguiente = etapas.find((etapa) => etapa.id !== 'boot');
+    return siguiente ? siguiente.id : 'intro';
+  }
+
+  crearMenuTecnico(width, height) {
+    this.add.text(width / 2, height - 340, 'Menú técnico — saltar a cualquier etapa', {
+      fontFamily: FUENTE,
+      fontSize: '24px',
+      color: GRIS
+    }).setOrigin(0.5);
+
+    this.filaMenuTecnico = this.add.container(0, height - 260);
+  }
+
+  pintarMenuTecnico(etapas) {
+    const otras = etapas.filter((etapa) => etapa.id !== 'boot');
+    const ancho = this.scale.width / otras.length;
+
+    otras.forEach((etapa, indice) => {
+      const x = ancho * indice + ancho / 2;
+      const boton = this.add.text(x, 0, etapa.titulo, {
+        fontFamily: FUENTE,
+        fontSize: '22px',
+        color: '#ffffff',
+        backgroundColor: '#2a2f3a',
+        align: 'center',
+        wordWrap: { width: ancho - 20 },
+        padding: { x: 16, y: 20 }
+      }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+      boton.on('pointerup', () => this.flujo.irA(etapa.id));
+      this.filaMenuTecnico.add(boton);
+    });
+  }
+
+  async ejecutarDiagnostico() {
+    const filas = [];
+
+    const school = await this.verificarJson(filas, 'school.json', 'config/school.json');
+    const game = await this.verificarJson(filas, 'game.json', 'config/game.json');
+    this.gameConfig = game;
+
+    await this.verificarAlumnos(filas);
+    await this.verificarAssetsManifiesto(filas);
+
+    this.pintarLista(filas);
+
+    if (game?.etapas) {
+      this.pintarMenuTecnico(game.etapas);
+    }
+
+    if (school && game) {
+      this.resumenTexto.setText(`${school.schoolName} · ${school.classroomName}`);
+    }
+  }
+
+  async verificarJson(filas, etiqueta, ruta) {
+    try {
+      const respuesta = await fetch(ruta);
+      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+      const datos = await respuesta.json();
+      filas.push({ ok: true, texto: `${etiqueta} — cargado` });
+      return datos;
+    } catch (error) {
+      filas.push({ ok: false, texto: `${etiqueta} — no encontrado (${error.message})` });
+      return null;
+    }
+  }
+
+  async verificarAlumnos(filas) {
+    try {
+      const respuesta = await fetch('config/students.json');
+      if (respuesta.ok) {
+        const lista = await respuesta.json();
+        filas.push({ ok: true, texto: `students.json — ${lista.length} nombres autorizados` });
+        return;
+      }
+      throw new Error('no encontrado');
+    } catch {
+      filas.push({ ok: true, texto: 'students.json ausente — se usan los marcadores de students.example.json' });
+    }
+  }
+
+  async verificarAssetsManifiesto(filas) {
+    const assets = manifiesto?.assets || [];
+    if (assets.length === 0) {
+      filas.push({ ok: true, texto: 'Manifiesto de assets vacío — se completa en la tarea P3' });
+      return;
+    }
+
+    for (const asset of assets) {
+      try {
+        const respuesta = await fetch(asset.ruta, { method: 'HEAD' });
+        if (respuesta.ok) {
+          filas.push({ ok: true, texto: `${asset.id} — ok` });
+        } else if (asset.opcional) {
+          filas.push({ ok: true, texto: `${asset.id} — falta (opcional, hay plan B)` });
+        } else {
+          filas.push({ ok: false, texto: `${asset.id} — falta: ${asset.ruta}` });
+        }
+      } catch (error) {
+        filas.push({ ok: false, texto: `${asset.id} — error al comprobar (${error.message})` });
+      }
+    }
+  }
+
+  pintarLista(filas) {
+    // Cada fila necesita su propio color (verde/rojo), así que se reemplaza
+    // el texto de "Cargando…" por un contenedor con un Text por fila.
+    this.listaTexto.destroy();
+    this.listaTexto = this.add.container(120, this.listaY);
+    filas.forEach((fila, indice) => {
+      const linea = this.add.text(0, indice * 40, `${fila.ok ? '✔' : '✘'}  ${fila.texto}`, {
+        fontFamily: FUENTE,
+        fontSize: '26px',
+        color: fila.ok ? VERDE : ROJO
+      });
+      this.listaTexto.add(linea);
+    });
+
+    const fallos = filas.filter((fila) => !fila.ok).length;
+    this.estadoDiagnostico.setText(fallos === 0 ? 'Todo listo ✔' : `${fallos} elemento(s) por revisar`);
+    this.estadoDiagnostico.setColor(fallos === 0 ? VERDE : ROJO);
+  }
+}

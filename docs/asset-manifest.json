@@ -1,0 +1,12 @@
+{
+  "esquema": 1,
+  "lienzo": {
+    "ancho": 1536,
+    "alto": 2048,
+    "pivote": [0.5, 0.9668],
+    "ejeSimetria": 768,
+    "lineaSuelo": 1980,
+    "escalaBase": 0.45
+  },
+  "assets": []
+}

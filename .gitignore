@@ -1,0 +1,5 @@
+node_modules
+dist
+public/config/students.json
+public/assets/video/*.mp4
+.muscoland-servidor.txt
