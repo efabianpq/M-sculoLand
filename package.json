@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "assets:placeholders": "node scripts/generar-placeholders.mjs",
-    "assets:validar": "node scripts/validar-assets.mjs"
+    "assets:validar": "node scripts/validar-assets.mjs",
+    "datos:validar": "node scripts/validar-datos.mjs"
   },
   "dependencies": {
     "phaser": "3.90.0"
