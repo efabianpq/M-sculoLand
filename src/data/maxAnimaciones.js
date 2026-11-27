@@ -33,11 +33,18 @@ export function ubicacionFotograma(idFotograma) {
 }
 
 // Todas las páginas de atlas a precargar (clave de textura = nombre de
-// página) para que una escena pueda hacer `MaxActor.precargar(escena)` sin
-// enumerar archivos a mano.
-export const PAGINAS_ATLAS = Object.values(manifiestoArte.grupos)
-  .flat()
-  .map((pagina) => ({ clave: pagina.pagina, imagen: pagina.imagen, json: pagina.json }));
+// página), con el grupo al que pertenecen, para que MaxActor.precargar()
+// pueda cargar solo lo que un estado necesita sin enumerar archivos a mano.
+export const PAGINAS_ATLAS = Object.entries(manifiestoArte.grupos).flatMap(([grupo, paginas]) =>
+  paginas.map((pagina) => ({ grupo, clave: pagina.pagina, imagen: pagina.imagen, json: pagina.json }))
+);
+
+// Grupos de atlas que necesita cada estado físico, además de "max-base"
+// (bases + expresiones, que ambos estados comparten siempre).
+export const GRUPOS_POR_ESTADO = {
+  delgado: ['max-delgado'],
+  musculoso: ['max-circuito', 'max-hidratacion', 'max-descanso', 'max-final']
+};
 
 function idBase(estado, vista) {
   return `base__${estado}__${vista}`;
