@@ -12,6 +12,7 @@
     "assets:arte": "node scripts/arte/generar.mjs",
     "assets:validar": "node scripts/validar-assets.mjs",
     "arte:validar-entrega": "node scripts/arte/validar-entrega.mjs",
+    "arte": "node scripts/arte/preparar-arte.mjs",
     "datos:validar": "node scripts/validar-datos.mjs",
     "pruebas": "node --test \"scripts/pruebas/*.test.mjs\""
   },

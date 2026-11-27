@@ -1,0 +1,216 @@
+{
+  "generadoEn": "2026-11-27T21:38:24.769Z",
+  "lineaPisoAnimacion": 760,
+  "factorEscalaAnimacionSobreBase": 0.64,
+  "grupos": {
+    "max-base": [
+      {
+        "pagina": "max-base__0",
+        "imagen": "assets/max/max-base__0.png",
+        "json": "assets/max/max-base__0.json",
+        "frames": [
+          "base__delgado__frontal",
+          "base__musculoso__frontal",
+          "base__delgado__posterior",
+          "base__musculoso__posterior",
+          "expresion__delgado__esfuerzo",
+          "expresion__delgado__preocupacion",
+          "expresion__delgado__risa",
+          "expresion__delgado__sorpresa",
+          "expresion__musculoso__bostezo",
+          "expresion__musculoso__cansancio",
+          "expresion__musculoso__celebracion",
+          "expresion__musculoso__dormido"
+        ]
+      },
+      {
+        "pagina": "max-base__1",
+        "imagen": "assets/max/max-base__1.png",
+        "json": "assets/max/max-base__1.json",
+        "frames": [
+          "expresion__musculoso__esfuerzo",
+          "expresion__musculoso__risa",
+          "expresion__musculoso__sed",
+          "expresion__musculoso__sorpresa"
+        ]
+      }
+    ],
+    "max-delgado": [
+      {
+        "pagina": "max-delgado__0",
+        "imagen": "assets/max/max-delgado__0.png",
+        "json": "assets/max/max-delgado__0.json",
+        "frames": [
+          "delgado__idle__01",
+          "delgado__idle__02",
+          "delgado__idle__03",
+          "delgado__idle__04",
+          "delgado__idle__05",
+          "delgado__idle__06",
+          "delgado__idle__07",
+          "delgado__idle__08",
+          "delgado__hablar__01",
+          "delgado__hablar__02",
+          "delgado__hablar__03",
+          "delgado__hablar__04",
+          "delgado__hablar__05",
+          "delgado__hablar__06",
+          "delgado__hablar__07",
+          "delgado__hablar__08"
+        ]
+      }
+    ],
+    "max-circuito": [
+      {
+        "pagina": "max-circuito__0",
+        "imagen": "assets/max/max-circuito__0.png",
+        "json": "assets/max/max-circuito__0.json",
+        "frames": [
+          "musculoso__idle__01",
+          "musculoso__idle__02",
+          "musculoso__idle__03",
+          "musculoso__idle__04",
+          "musculoso__idle__05",
+          "musculoso__idle__06",
+          "musculoso__idle__07",
+          "musculoso__idle__08",
+          "musculoso__hablar__01",
+          "musculoso__hablar__02",
+          "musculoso__hablar__03",
+          "musculoso__hablar__04",
+          "musculoso__hablar__05",
+          "musculoso__hablar__06",
+          "musculoso__hablar__07",
+          "musculoso__hablar__08",
+          "musculoso__saltar__01",
+          "musculoso__saltar__02",
+          "musculoso__saltar__03",
+          "musculoso__saltar__04",
+          "musculoso__saltar__05",
+          "musculoso__saltar__06",
+          "musculoso__saltar__07",
+          "musculoso__saltar__08",
+          "musculoso__saltar__09",
+          "musculoso__saltar__10",
+          "musculoso__saltar__11",
+          "musculoso__saltar__12",
+          "musculoso__esquivar__01",
+          "musculoso__esquivar__02"
+        ]
+      },
+      {
+        "pagina": "max-circuito__1",
+        "imagen": "assets/max/max-circuito__1.png",
+        "json": "assets/max/max-circuito__1.json",
+        "frames": [
+          "musculoso__esquivar__03",
+          "musculoso__esquivar__04",
+          "musculoso__esquivar__05",
+          "musculoso__esquivar__06",
+          "musculoso__esquivar__07",
+          "musculoso__esquivar__08",
+          "musculoso__agacharse__01",
+          "musculoso__agacharse__02",
+          "musculoso__agacharse__03",
+          "musculoso__agacharse__04",
+          "musculoso__agacharse__05",
+          "musculoso__agacharse__06",
+          "musculoso__agacharse__07",
+          "musculoso__agacharse__08",
+          "musculoso__agacharse__09",
+          "musculoso__agacharse__10",
+          "musculoso__correr__01",
+          "musculoso__correr__02",
+          "musculoso__correr__03",
+          "musculoso__correr__04",
+          "musculoso__correr__05",
+          "musculoso__correr__06",
+          "musculoso__correr__07",
+          "musculoso__correr__08",
+          "musculoso__bailar__01",
+          "musculoso__bailar__02",
+          "musculoso__bailar__03",
+          "musculoso__bailar__04",
+          "musculoso__bailar__05",
+          "musculoso__bailar__06"
+        ]
+      },
+      {
+        "pagina": "max-circuito__2",
+        "imagen": "assets/max/max-circuito__2.png",
+        "json": "assets/max/max-circuito__2.json",
+        "frames": [
+          "musculoso__bailar__07",
+          "musculoso__bailar__08",
+          "musculoso__bailar__09",
+          "musculoso__bailar__10",
+          "musculoso__bailar__11",
+          "musculoso__bailar__12",
+          "musculoso__celebrar__01",
+          "musculoso__celebrar__02",
+          "musculoso__celebrar__03",
+          "musculoso__celebrar__04",
+          "musculoso__celebrar__05",
+          "musculoso__celebrar__06",
+          "musculoso__celebrar__07",
+          "musculoso__celebrar__08",
+          "musculoso__celebrar__09",
+          "musculoso__celebrar__10"
+        ]
+      }
+    ],
+    "max-hidratacion": [
+      {
+        "pagina": "max-hidratacion__0",
+        "imagen": "assets/max/max-hidratacion__0.png",
+        "json": "assets/max/max-hidratacion__0.json",
+        "frames": [
+          "musculoso__beber__01",
+          "musculoso__beber__02",
+          "musculoso__beber__03",
+          "musculoso__beber__04",
+          "musculoso__beber__05",
+          "musculoso__beber__06",
+          "musculoso__beber__07",
+          "musculoso__beber__08",
+          "musculoso__beber__09",
+          "musculoso__beber__10"
+        ]
+      }
+    ],
+    "max-descanso": [
+      {
+        "pagina": "max-descanso__0",
+        "imagen": "assets/max/max-descanso__0.png",
+        "json": "assets/max/max-descanso__0.json",
+        "frames": [
+          "musculoso__dormir__01",
+          "musculoso__dormir__02",
+          "musculoso__dormir__03",
+          "musculoso__dormir__04",
+          "musculoso__dormir__05",
+          "musculoso__dormir__06"
+        ]
+      }
+    ],
+    "max-final": [
+      {
+        "pagina": "max-final__0",
+        "imagen": "assets/max/max-final__0.png",
+        "json": "assets/max/max-final__0.json",
+        "frames": [
+          "musculoso__flexionar__01",
+          "musculoso__flexionar__02",
+          "musculoso__flexionar__03",
+          "musculoso__flexionar__04",
+          "musculoso__flexionar__05",
+          "musculoso__flexionar__06",
+          "musculoso__flexionar__07",
+          "musculoso__flexionar__08",
+          "musculoso__flexionar__09",
+          "musculoso__flexionar__10"
+        ]
+      }
+    ]
+  }
+}

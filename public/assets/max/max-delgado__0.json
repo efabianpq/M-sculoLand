@@ -1,0 +1,348 @@
+{
+  "frames": [
+    {
+      "filename": "delgado__idle__01",
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__idle__02",
+      "frame": {
+        "x": 644,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__idle__03",
+      "frame": {
+        "x": 1286,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__idle__04",
+      "frame": {
+        "x": 1928,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__idle__05",
+      "frame": {
+        "x": 2570,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__idle__06",
+      "frame": {
+        "x": 3212,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__idle__07",
+      "frame": {
+        "x": 2,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__idle__08",
+      "frame": {
+        "x": 644,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__hablar__01",
+      "frame": {
+        "x": 1286,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__hablar__02",
+      "frame": {
+        "x": 1928,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__hablar__03",
+      "frame": {
+        "x": 2570,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__hablar__04",
+      "frame": {
+        "x": 3212,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__hablar__05",
+      "frame": {
+        "x": 2,
+        "y": 1606,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__hablar__06",
+      "frame": {
+        "x": 644,
+        "y": 1606,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__hablar__07",
+      "frame": {
+        "x": 1286,
+        "y": 1606,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "delgado__hablar__08",
+      "frame": {
+        "x": 1928,
+        "y": 1606,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    }
+  ],
+  "meta": {
+    "image": "max-delgado__0.png",
+    "size": {
+      "w": 3854,
+      "h": 2408
+    },
+    "scale": "1"
+  }
+}

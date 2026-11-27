@@ -1,0 +1,222 @@
+{
+  "frames": [
+    {
+      "filename": "musculoso__beber__01",
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__beber__02",
+      "frame": {
+        "x": 644,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__beber__03",
+      "frame": {
+        "x": 1286,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__beber__04",
+      "frame": {
+        "x": 1928,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__beber__05",
+      "frame": {
+        "x": 2570,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__beber__06",
+      "frame": {
+        "x": 3212,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__beber__07",
+      "frame": {
+        "x": 2,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__beber__08",
+      "frame": {
+        "x": 644,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__beber__09",
+      "frame": {
+        "x": 1286,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__beber__10",
+      "frame": {
+        "x": 1928,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    }
+  ],
+  "meta": {
+    "image": "max-hidratacion__0.png",
+    "size": {
+      "w": 3854,
+      "h": 1606
+    },
+    "scale": "1"
+  }
+}

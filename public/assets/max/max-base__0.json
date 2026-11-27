@@ -1,0 +1,264 @@
+{
+  "frames": [
+    {
+      "filename": "base__delgado__frontal",
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "base__musculoso__frontal",
+      "frame": {
+        "x": 1004,
+        "y": 2,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "base__delgado__posterior",
+      "frame": {
+        "x": 2006,
+        "y": 2,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "base__musculoso__posterior",
+      "frame": {
+        "x": 3008,
+        "y": 2,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "expresion__delgado__esfuerzo",
+      "frame": {
+        "x": 2,
+        "y": 1254,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "expresion__delgado__preocupacion",
+      "frame": {
+        "x": 1004,
+        "y": 1254,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "expresion__delgado__risa",
+      "frame": {
+        "x": 2006,
+        "y": 1254,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "expresion__delgado__sorpresa",
+      "frame": {
+        "x": 3008,
+        "y": 1254,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "expresion__musculoso__bostezo",
+      "frame": {
+        "x": 2,
+        "y": 2506,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "expresion__musculoso__cansancio",
+      "frame": {
+        "x": 1004,
+        "y": 2506,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "expresion__musculoso__celebracion",
+      "frame": {
+        "x": 2006,
+        "y": 2506,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "expresion__musculoso__dormido",
+      "frame": {
+        "x": 3008,
+        "y": 2506,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    }
+  ],
+  "meta": {
+    "image": "max-base__0.png",
+    "size": {
+      "w": 4010,
+      "h": 3758
+    },
+    "scale": "1"
+  }
+}

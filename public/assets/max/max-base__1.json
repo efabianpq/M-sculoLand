@@ -1,0 +1,96 @@
+{
+  "frames": [
+    {
+      "filename": "expresion__musculoso__esfuerzo",
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "expresion__musculoso__risa",
+      "frame": {
+        "x": 1004,
+        "y": 2,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "expresion__musculoso__sed",
+      "frame": {
+        "x": 2006,
+        "y": 2,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    },
+    {
+      "filename": "expresion__musculoso__sorpresa",
+      "frame": {
+        "x": 3008,
+        "y": 2,
+        "w": 1000,
+        "h": 1250
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1000,
+        "h": 1250
+      },
+      "sourceSize": {
+        "w": 1000,
+        "h": 1250
+      }
+    }
+  ],
+  "meta": {
+    "image": "max-base__1.png",
+    "size": {
+      "w": 4010,
+      "h": 1254
+    },
+    "scale": "1"
+  }
+}

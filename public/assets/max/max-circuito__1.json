@@ -1,0 +1,642 @@
+{
+  "frames": [
+    {
+      "filename": "musculoso__esquivar__03",
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__esquivar__04",
+      "frame": {
+        "x": 644,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__esquivar__05",
+      "frame": {
+        "x": 1286,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__esquivar__06",
+      "frame": {
+        "x": 1928,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__esquivar__07",
+      "frame": {
+        "x": 2570,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__esquivar__08",
+      "frame": {
+        "x": 3212,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__agacharse__01",
+      "frame": {
+        "x": 2,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__agacharse__02",
+      "frame": {
+        "x": 644,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__agacharse__03",
+      "frame": {
+        "x": 1286,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__agacharse__04",
+      "frame": {
+        "x": 1928,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__agacharse__05",
+      "frame": {
+        "x": 2570,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__agacharse__06",
+      "frame": {
+        "x": 3212,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__agacharse__07",
+      "frame": {
+        "x": 2,
+        "y": 1606,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__agacharse__08",
+      "frame": {
+        "x": 644,
+        "y": 1606,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__agacharse__09",
+      "frame": {
+        "x": 1286,
+        "y": 1606,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__agacharse__10",
+      "frame": {
+        "x": 1928,
+        "y": 1606,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__correr__01",
+      "frame": {
+        "x": 2570,
+        "y": 1606,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__correr__02",
+      "frame": {
+        "x": 3212,
+        "y": 1606,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__correr__03",
+      "frame": {
+        "x": 2,
+        "y": 2408,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__correr__04",
+      "frame": {
+        "x": 644,
+        "y": 2408,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__correr__05",
+      "frame": {
+        "x": 1286,
+        "y": 2408,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__correr__06",
+      "frame": {
+        "x": 1928,
+        "y": 2408,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__correr__07",
+      "frame": {
+        "x": 2570,
+        "y": 2408,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__correr__08",
+      "frame": {
+        "x": 3212,
+        "y": 2408,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__bailar__01",
+      "frame": {
+        "x": 2,
+        "y": 3210,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__bailar__02",
+      "frame": {
+        "x": 644,
+        "y": 3210,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__bailar__03",
+      "frame": {
+        "x": 1286,
+        "y": 3210,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__bailar__04",
+      "frame": {
+        "x": 1928,
+        "y": 3210,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__bailar__05",
+      "frame": {
+        "x": 2570,
+        "y": 3210,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__bailar__06",
+      "frame": {
+        "x": 3212,
+        "y": 3210,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    }
+  ],
+  "meta": {
+    "image": "max-circuito__1.png",
+    "size": {
+      "w": 3854,
+      "h": 4012
+    },
+    "scale": "1"
+  }
+}

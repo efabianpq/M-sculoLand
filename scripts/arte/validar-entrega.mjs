@@ -10,11 +10,11 @@
 // Sale con código distinto de cero solo ante un problema real (tamaño
 // incorrecto, falta el canal alfa, hueco de numeración): lo ausente y lo
 // provisional ya están documentados y no deben romper el build.
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import crypto from 'node:crypto';
-import sharp from 'sharp';
+
+import { cajaAlfa, csvAObjetos, medirArchivo } from './util.mjs';
 
 const RAIZ = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const REF_RAIZ = path.join(RAIZ, 'docs', 'referencias', 'MuscoLand_Entrega_Acumulada_Fases_1_2_3');
@@ -33,101 +33,6 @@ function error(msj) {
 }
 function aviso(msj) {
   avisos.push(msj);
-}
-
-// --- CSV mínimo (soporta campos entrecomillados con comas, como el
-// manifiesto de Fase 3: "AI-generated sequence, normalized") -------------
-function parseCsv(texto) {
-  const filas = [];
-  let fila = [];
-  let campo = '';
-  let enComillas = false;
-  for (let i = 0; i < texto.length; i += 1) {
-    const c = texto[i];
-    if (enComillas) {
-      if (c === '"') {
-        if (texto[i + 1] === '"') {
-          campo += '"';
-          i += 1;
-        } else {
-          enComillas = false;
-        }
-      } else {
-        campo += c;
-      }
-    } else if (c === '"') {
-      enComillas = true;
-    } else if (c === ',') {
-      fila.push(campo);
-      campo = '';
-    } else if (c === '\n' || c === '\r') {
-      if (c === '\r' && texto[i + 1] === '\n') i += 1;
-      fila.push(campo);
-      campo = '';
-      filas.push(fila);
-      fila = [];
-    } else {
-      campo += c;
-    }
-  }
-  if (campo !== '' || fila.length > 0) {
-    fila.push(campo);
-    filas.push(fila);
-  }
-  return filas.filter((f) => !(f.length === 1 && f[0] === ''));
-}
-
-function csvAObjetos(texto) {
-  const filas = parseCsv(texto.trim());
-  const encabezado = filas[0];
-  return filas.slice(1).map((fila) => Object.fromEntries(encabezado.map((clave, i) => [clave, fila[i] ?? ''])));
-}
-
-// --- Medidas de imagen ----------------------------------------------------
-function sha256DeArchivo(buffer) {
-  return crypto.createHash('sha256').update(buffer).digest('hex');
-}
-
-// Caja real del canal alfa, escaneando el buffer crudo a mano: sharp.trim()
-// compara contra el color de la esquina superior izquierda y en PNG RGBA con
-// fondo transparente da resultados inconsistentes entre fotogramas distintos
-// (se comprobó manualmente antes de escribir este validador). Esto es
-// correcto siempre porque usa el canal alfa real, no un color de referencia.
-async function cajaAlfa(rutaAbsoluta) {
-  const { data, info } = await sharp(rutaAbsoluta).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const { width, height, channels } = info;
-  let minX = width;
-  let maxX = -1;
-  let minY = height;
-  let maxY = -1;
-  for (let y = 0; y < height; y += 1) {
-    const filaBase = y * width * channels;
-    for (let x = 0; x < width; x += 1) {
-      const alfa = data[filaBase + x * channels + 3];
-      if (alfa > 10) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-  if (maxX < 0) return null;
-  return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1, abajo: maxY };
-}
-
-async function medirArchivo(rutaAbsoluta) {
-  const buffer = await readFile(rutaAbsoluta);
-  const metadatos = await sharp(buffer).metadata();
-  return {
-    buffer,
-    hash: sha256DeArchivo(buffer),
-    ancho: metadatos.width,
-    alto: metadatos.height,
-    canales: metadatos.channels,
-    tieneAlfa: Boolean(metadatos.hasAlpha),
-    bytes: buffer.length
-  };
 }
 
 // --- Registro de duplicados (por hash, en TODA la entrega) ---------------

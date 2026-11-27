@@ -1,0 +1,138 @@
+{
+  "frames": [
+    {
+      "filename": "musculoso__dormir__01",
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__dormir__02",
+      "frame": {
+        "x": 644,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__dormir__03",
+      "frame": {
+        "x": 1286,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__dormir__04",
+      "frame": {
+        "x": 1928,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__dormir__05",
+      "frame": {
+        "x": 2570,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__dormir__06",
+      "frame": {
+        "x": 3212,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    }
+  ],
+  "meta": {
+    "image": "max-descanso__0.png",
+    "size": {
+      "w": 3854,
+      "h": 804
+    },
+    "scale": "1"
+  }
+}

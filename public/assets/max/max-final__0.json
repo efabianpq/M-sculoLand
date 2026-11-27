@@ -1,0 +1,222 @@
+{
+  "frames": [
+    {
+      "filename": "musculoso__flexionar__01",
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__flexionar__02",
+      "frame": {
+        "x": 644,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__flexionar__03",
+      "frame": {
+        "x": 1286,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__flexionar__04",
+      "frame": {
+        "x": 1928,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__flexionar__05",
+      "frame": {
+        "x": 2570,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__flexionar__06",
+      "frame": {
+        "x": 3212,
+        "y": 2,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__flexionar__07",
+      "frame": {
+        "x": 2,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__flexionar__08",
+      "frame": {
+        "x": 644,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__flexionar__09",
+      "frame": {
+        "x": 1286,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    },
+    {
+      "filename": "musculoso__flexionar__10",
+      "frame": {
+        "x": 1928,
+        "y": 804,
+        "w": 640,
+        "h": 800
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 800
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 800
+      }
+    }
+  ],
+  "meta": {
+    "image": "max-final__0.png",
+    "size": {
+      "w": 3854,
+      "h": 1606
+    },
+    "scale": "1"
+  }
+}
