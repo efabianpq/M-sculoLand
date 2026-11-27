@@ -4,16 +4,29 @@ import audioManager from '../audio/AudioManager.js';
 // §5.5): se instala una sola vez en `window` y enruta a SceneFlow, a
 // AudioManager o al panel. Ninguna escena debe escuchar `keydown` por su
 // cuenta (regla 4 del contrato de escenas).
+//
+// Lo que no resuelve aquí se le pide a la escena activa por
+// `accionFacilitador(accion)`, que devuelve `true` si la entendió. Así la
+// tecla `V` gira a Max en `muscle` y no hace nada en las demás etapas, sin
+// que este archivo tenga que saber qué escena está en pantalla.
 let instalado = false;
+
+// Teclas que delegan en la escena activa. El valor es la acción del
+// contrato de escena (§1.2).
+const ACCIONES_DE_ESCENA = {
+  KeyD: 'depuracion',
+  KeyV: 'vista'
+};
 
 export function instalarAtajos({ flujo, panel }) {
   if (instalado) return;
   instalado = true;
 
+  const enEscena = (accion) => flujo.escenaActual()?.accionFacilitador?.(accion) === true;
+
   window.addEventListener('keydown', (evento) => {
     // Los atajos se ignoran con el foco en un campo de texto (§5.5); el
-    // panel no tiene ninguno hoy, pero la regla se deja escrita por si
-    // llega uno en el futuro.
+    // panel tiene deslizadores de volumen, así que la regla es real.
     const foco = document.activeElement;
     if (foco && (foco.tagName === 'INPUT' || foco.tagName === 'TEXTAREA')) {
       if (evento.code !== 'KeyF' && evento.code !== 'Escape') return;
@@ -36,6 +49,14 @@ export function instalarAtajos({ flujo, panel }) {
         flujo.alternarPausa();
         evento.preventDefault();
         break;
+      // Turno siguiente / anterior (§5.5). Mueve la ficha sin tocar el
+      // progreso: sirve cuando un niño no quiere pasar o cuando faltan dos.
+      case 'KeyT':
+        if (enEscena(evento.shiftKey ? 'turnoAnterior' : 'turnoSiguiente')) {
+          panel.refrescar?.();
+          evento.preventDefault();
+        }
+        break;
       case 'ArrowLeft':
         flujo.retroceder();
         evento.preventDefault();
@@ -45,6 +66,10 @@ export function instalarAtajos({ flujo, panel }) {
         evento.preventDefault();
         break;
       default:
+        if (ACCIONES_DE_ESCENA[evento.code] && enEscena(ACCIONES_DE_ESCENA[evento.code])) {
+          panel.refrescar?.();
+          evento.preventDefault();
+        }
         break;
     }
   });

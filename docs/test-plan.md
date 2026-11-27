@@ -2,8 +2,11 @@
 
 Este documento recoge las pruebas manuales y semiautomatizadas del
 proyecto, con un caso por riesgo de `docs/ARQUITECTURA.md` §7 y por fila de
-`docs/ESPECIFICACION.md` §15. Se amplía en cada tarea; esta entrega (tarea
-P5) añade las pruebas de **audio y controles del facilitador**.
+`docs/ESPECIFICACION.md` §15. Se amplía en cada tarea: la P5 añadió las
+pruebas de **audio y controles del facilitador**, la fase 8 del rediseño de
+Max las del **rig por capas**, y la P8 las de **overlays, progreso y
+turnos** de la escena muscular completa (última sección, con 15 casos
+automatizados en `npm run pruebas`).
 
 Cómo leer cada caso: id, precondición, pasos, resultado esperado y una
 casilla de verificado. Los casos marcados `[x]` ya se ejecutaron contra el
@@ -216,3 +219,159 @@ previo, y en la escena de zonas musculares.
 - **[x]** `V` gira la vista; `D` abre el modo técnico y la cuadrícula del
   lienzo sigue dibujándose después de girar (el rig se reconstruye dentro de
   su propio contenedor, sin tocar lo que otros añadieron al lienzo).
+
+---
+
+## Escena muscular completa — 16 zonas (tarea P8, hito 2)
+
+Pruebas de la escena `muscle` con las 16 zonas habilitadas: overlays (O),
+progreso (P) y turnos (T).
+
+**Cómo se ejecutan.** Los casos O1–O4, P1–P5 y T1–T6 están
+**automatizados** en `scripts/pruebas/muscle.test.mjs` y se lanzan con:
+
+```
+npm run pruebas
+```
+
+Prueban el estado, no el dibujo: `ProgresoMuscular`, `Turnos` y
+`Exploradores` no importan Phaser, así que corren en Node sin navegador y
+sin instalar nada. **No se usa Playwright**: habría que descargar un
+navegador propio y el proyecto tiene que poder reconstruirse offline en el
+equipo del colegio (CLAUDE.md). Lo que sí necesita navegador —el giro de
+Max, el pulso del overlay, que no haya parpadeos— se cubre con el recorrido
+**E1–E8** de más abajo, ejecutado en Chrome contra `npm run dev` con el
+gancho `window.__muscoland` (solo existe en desarrollo).
+
+Salida de `npm run pruebas` en el commit de esta tarea:
+
+```
+✔ O1 — las 16 zonas están habilitadas y repartidas 8 y 8 entre las dos vistas
+✔ O2 — las zonas posteriores solo aparecen de espaldas
+✔ O3 — girar a Max no activa, no desactiva y no reinicia nada
+✔ O4 — una zona deshabilitada no se activa ni cuenta
+✔ P1 — ninguna zona se activa dos veces, en ningún orden
+✔ P2 — el contador cuenta zonas únicas y es global a las dos vistas
+✔ P3 — completa solo con las 16, y 16/16 sobrevive a ir y volver
+✔ P4 — reiniciar deja la etapa en 0/16, de frente y en el primer turno
+✔ P5 — la instantánea conserva el orden de recuperación y el turno
+✔ T1 — el turno rota un niño por zona y la 16.ª es del salón entero
+✔ T2 — la ficha dice «Turno de [nombre]» y, en la última, «¡Todos juntos!»
+✔ T3 — los marcadores de students.example.json se muestran como «Explorador N»
+✔ T4 — T y Shift+T mueven el turno sin tocar el progreso
+✔ T5 — el turno no se sale de la lista por ninguno de los dos extremos
+✔ T6 — cambiar el número de exploradores conserva el turno en curso
+ℹ tests 15   ℹ pass 15   ℹ fail 0
+```
+
+### O — Overlays
+
+| id | Qué comprueba | Resultado |
+|----|---------------|-----------|
+| O1 | Las 16 zonas están habilitadas y repartidas 8 de frente y 8 de espaldas | **[x]** automatizada |
+| O2 | Una zona posterior pedida de frente no se activa: el estado la rechaza con el motivo `otra-vista`, y al revés | **[x]** automatizada |
+| O3 | Girar a Max no activa, no desactiva y no mueve el turno | **[x]** automatizada |
+| O4 | Una zona inexistente o deshabilitada no se activa ni suma | **[x]** automatizada |
+
+La invariante «las zonas posteriores solo aparecen de espaldas» se sostiene
+en dos sitios a la vez, y eso es a propósito: `ProgresoMuscular.activar`
+exige que la zona sea de la vista actual (prueba O2), y `montarOverlays`
+solo construye los overlays de `zonasVisibles()`, así que el overlay de una
+zona de la otra vista **ni siquiera existe** mientras tanto (prueba E3).
+
+### P — Progreso
+
+| id | Qué comprueba | Resultado |
+|----|---------------|-----------|
+| P1 | Ninguna zona se activa dos veces: doce órdenes distintas, dos vueltas completas cada una, y los órdenes de recuperación son 1…16 sin huecos | **[x]** automatizada |
+| P2 | El contador cuenta zonas únicas y es global a las dos vistas | **[x]** automatizada |
+| P3 | 16/16 solo con las 16, y sobrevive a salir y volver a la etapa | **[x]** automatizada |
+| P4 | Reiniciar deja 0/16, vista frontal y primer turno | **[x]** automatizada |
+| P5 | La instantánea conserva orden y turno, y tolera datos a medias o inválidos | **[x]** automatizada |
+
+### T — Turnos
+
+| id | Qué comprueba | Resultado |
+|----|---------------|-----------|
+| T1 | Un niño por zona; con 15 exploradores y 16 zonas, la que queda es del salón entero | **[x]** automatizada |
+| T2 | La ficha dice «Turno de [nombre]» y, en la última, «¡Todos juntos!» | **[x]** automatizada |
+| T3 | Los marcadores (`NOMBRE_7`, `nombre 7`, vacío…) se muestran como «Explorador 7»; los nombres autorizados sí se muestran | **[x]** automatizada |
+| T4 | `T` / `Shift+T` mueven la ficha sin tocar el progreso | **[x]** automatizada |
+| T5 | El turno no se sale de la lista por ninguno de los dos extremos | **[x]** automatizada |
+| T6 | Cambiar el número de exploradores al cargar `students.json` conserva el turno en curso | **[x]** automatizada |
+
+### E — Recorrido en Chrome (lo que necesita pantalla)
+
+Ejecutado el 2026-11-26 contra `npm run dev` en Chrome, ventana de
+1568 × 772 (factor de escala 0,715, el caso malo del portátil). Consola
+**limpia**: solo el banner de Phaser y los mensajes de Vite, ni un error ni
+un aviso en todo el recorrido.
+
+- **[x] E1 — Panel de 16 botones.** Los 16 aparecen numerados en orden de
+  lectura, de 176 × 176 px con 24 px de separación, cada uno con su color
+  (borde + pastilla), su número y su **ícono**: el dibujo real del músculo,
+  recortado de su propio overlay por la `cajaEsperada` de `muscles.js`. El
+  color nunca va solo (mejora M8).
+- **[x] E2 — Zona táctil real.** El modo técnico (`D`) reporta
+  `boton de zona: 176 px de diseno = 171 px reales` y
+  `boton de vista: 176 px de diseno = 171 px reales`, por encima del mínimo
+  de 120 px reales (§5.2). Ninguna advertencia en consola.
+- **[x] E3 — Cada vista monta solo sus zonas.** De frente, los overlays
+  montados son `[1,2,5,6,7,8,11,12]`; de espaldas, `[3,4,9,10,13,14,15,16]`.
+  Comprobado en los 16 pasos de un recorrido que alterna vistas a propósito
+  (`1,3,7,13,2,4,8,14,5,9,11,15,6,10,12,16`): en todos, cada overlay montado
+  pertenece a la vista actual y todas las zonas de la vista actual tienen el
+  suyo.
+- **[x] E4 — Giro suave.** Tocar una zona de la otra vista gira a Max: a los
+  200 ms el lienzo va por `scaleX ≈ 0,16` (de canto) y el cambio de piezas
+  ocurre en ese punto, así que no hay ningún fotograma con las dos vistas ni
+  un hueco en blanco. Al terminar vuelve a `scaleX = 0,45` y Max respira.
+  Con `prefers-reduced-motion` el giro es instantáneo y el montaje sigue
+  siendo el correcto.
+- **[x] E5 — Ninguna zona dos veces, en la pantalla real.** Tocar dos veces
+  la misma zona deja el contador en su sitio y Max responde «¡Ese ya lo
+  tengo, gracias!». Si la zona repetida es de la otra vista, **Max ni
+  siquiera gira**: la respuesta llega antes que el giro. Un toque a media
+  vuelta se ignora (el contador no se mueve), para que nadie active a ciegas
+  un músculo que todavía no puede ver aparecer.
+- **[x] E6 — Turnos en pantalla.** Recorrido de las 16: la ficha pasa por
+  «Turno de Explorador 1» … «Explorador 15» y, al quedar una sola zona,
+  cambia a «Esta zona la elegimos / ¡Todos juntos!» con el borde ámbar; el
+  botón que queda se marca con el distintivo «Todos». `T` y `Shift+T` mueven
+  la ficha sin tocar el contador (se quedó en 1/16 durante la prueba).
+- **[x] E7 — Transformación final.** Al llegar a 16/16 Max pasa a
+  `musculoso` con un solo pulso de escala, encadena `celebrar`, suena
+  `sfx_celebracion` y dice la frase de cierre («¡Gracias, Jardín B! Ahora
+  puedo moverme con toda mi fuerza.»). Los 16 músculos quedan compuestos
+  sobre el cuerpo —los 8 de la vista en pantalla montados sobre el rig, los
+  8 de la otra esperando al giro— y al girar siguen puestos. 60 FPS con las
+  16 texturas de overlay cargadas.
+- **[x] E8 — Reiniciar y volver (solo facilitador).** Los dos botones de la
+  esquina inferior derecha siguen al 25 % de opacidad y con pulsación
+  sostenida (2 s reiniciar, 600 ms volver); el panel (`F`) ofrece lo mismo
+  más «Turno ‹ ›» y «Vista ⟳». «Reiniciar» deja 0/16, vista frontal, primer
+  turno, Max delgado y ningún overlay visible. Salir y volver a la etapa
+  (`repetirEtapa`) restaura contador, vista, turno y overlays.
+
+### Regresión encontrada y corregida en esta tarea
+
+Registrar el recorte del ícono sobre la textura del overlay cambiaba el
+**fotograma por defecto** de esa textura: Phaser apunta `firstFrame` al
+primer fotograma que se le añade (`Textures/Texture.js:170`), y a partir de
+ahí `add.image(clave)` sin nombre de fotograma devolvía el recorte de
+448 × 280 en vez del lienzo completo. En pantalla, el músculo aparecía
+suelto en una esquina en vez de sobre el cuerpo de Max. Corregido
+devolviendo `firstFrame` a `'__BASE'` justo después de registrar el
+recorte, con el comentario que explica por qué esa línea no se puede
+borrar.
+
+### Nota de disposición
+
+El subtítulo grande (DOM) estaba centrado en la pantalla y, con el botón de
+cambio de vista ya colocado **debajo de la rejilla** (§5.2), se le acostaba
+encima. Un texto que tapa un botón es un botón que un niño de 4 años no
+encuentra, así que el subtítulo pasó a ir centrado en la mitad izquierda,
+donde están Max y el globo de diálogo, y el globo subió a `y = 348` para no
+quedar debajo de la franja. La banda del HUD bajó de 120 a 88 px, que es lo
+que deja caber la rejilla (776 px) más el botón de vista (176 px) sin que
+ningún control táctil baje de los 176 px de diseño.

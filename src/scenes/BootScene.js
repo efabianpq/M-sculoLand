@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import SceneFlow from '../app/SceneFlow.js';
 import { configurarControlesGlobales } from '../app/ControlesGlobales.js';
 import audioManager from '../audio/AudioManager.js';
+import { cargarExploradores } from '../app/Exploradores.js';
 import manifiesto from '../../docs/asset-manifest.json';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
@@ -193,17 +194,19 @@ export default class BootScene extends Phaser.Scene {
     }
   }
 
+  // La lista de exploradores la resuelve un solo módulo para toda la app
+  // (src/app/Exploradores.js), así que el chequeo previo informa justo de lo
+  // que la ficha de turno va a mostrar. Aquí se escribe el origen y el
+  // número, nunca un nombre (ARQUITECTURA.md §2.2).
   async verificarAlumnos(filas) {
-    try {
-      const respuesta = await fetch('config/students.json');
-      if (respuesta.ok) {
-        const lista = await respuesta.json();
-        filas.push({ ok: true, texto: `students.json — ${lista.length} nombres autorizados` });
-        return;
-      }
-      throw new Error('no encontrado');
-    } catch {
-      filas.push({ ok: true, texto: 'students.json ausente — se usan los marcadores de students.example.json' });
+    const { total, fuente, reales } = await cargarExploradores();
+    if (reales) {
+      filas.push({ ok: true, texto: `${fuente} — ${total} nombres autorizados` });
+    } else {
+      filas.push({
+        ok: true,
+        texto: `${fuente} — ${total} marcadores; la ficha dirá «Explorador 1…${total}»`
+      });
     }
   }
 

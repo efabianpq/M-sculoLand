@@ -60,6 +60,8 @@ export default class MaxCharacter {
     this.expresion = EXPRESIONES.includes(expresion) ? expresion : 'alegria';
     this.espejo = espejo;
     this.animacionActual = null;
+    this.girando = false;
+    this.tweenGiro = null;
     this.tweens = [];
     this.temporizadores = [];
     this.musculosVisibles = new Set();
@@ -212,6 +214,79 @@ export default class MaxCharacter {
 
     this.musculosVisibles = new Set(musculos);
     if (animacion) this.reproducirAnimacion(animacion);
+    return this;
+  }
+
+  // Giro suave entre frontal y posterior (tarea P8). Max se estrecha hasta
+  // quedar casi de canto, cambia de orientación en ese instante —cuando no
+  // hay nada que ver— y vuelve a abrirse. Se lee como un giro de verdad y,
+  // sobre todo, el cambio de piezas ocurre con el personaje a scaleX ≈ 0,06:
+  // no hay parpadeo porque no hay fotograma en el que se vean las dos vistas
+  // ni un hueco en blanco (CLAUDE.md: máximo 3 destellos por segundo).
+  //
+  // `alCambiar` se llama justo en el punto de canto: es donde la escena
+  // vuelve a montar los overlays, que cuelgan del rig y se destruyen al
+  // reconstruirlo.
+  girarA(vista, { duracionMs = 460, movimientoReducido = false, alCambiar = null, alTerminar = null } = {}) {
+    if (vista === this.vista) {
+      alCambiar?.();
+      alTerminar?.();
+      return this;
+    }
+
+    if (movimientoReducido) {
+      this.setOrientacion(vista);
+      alCambiar?.();
+      alTerminar?.();
+      return this;
+    }
+
+    // El factor se aplica a mano sobre scaleX porque `setOrientacion`
+    // reconstruye el rig y vuelve a poner la escala completa por el camino.
+    const signo = () => (this.espejo ? -1 : 1) * this.escala;
+    const canto = { factor: 1 };
+    const aplicar = () => this.lienzo.setScale(signo() * canto.factor, this.escala);
+    const mitad = duracionMs / 2;
+
+    this.girando = true;
+    this.tweenGiro = this.escena.tweens.add({
+      targets: canto,
+      factor: 0.06,
+      duration: mitad,
+      ease: 'Sine.easeIn',
+      onUpdate: aplicar,
+      onComplete: () => {
+        this.setOrientacion(vista);
+        aplicar();
+        alCambiar?.();
+        this.tweenGiro = this.escena.tweens.add({
+          targets: canto,
+          factor: 1,
+          duration: mitad,
+          ease: 'Sine.easeOut',
+          onUpdate: aplicar,
+          onComplete: () => {
+            this.girando = false;
+            this.tweenGiro = null;
+            this.aplicarEspejo();
+            alTerminar?.();
+          }
+        });
+      }
+    });
+
+    return this;
+  }
+
+  // Corta un giro a medias y deja a Max abierto del todo. Lo necesita el
+  // reinicio del facilitador: si alguien pulsa «reiniciar» justo mientras
+  // Max da la vuelta, la etapa no puede quedarse con el personaje de canto.
+  cancelarGiro() {
+    if (!this.tweenGiro) return this;
+    this.tweenGiro.remove();
+    this.tweenGiro = null;
+    this.girando = false;
+    this.aplicarEspejo();
     return this;
   }
 
@@ -443,6 +518,11 @@ export default class MaxCharacter {
 
   destruir() {
     this.detenerAnimacion({ volverAReposo: false });
+    // Un giro a medias no debe seguir escribiendo sobre un contenedor
+    // destruido si la escena se cierra justo mientras Max da la vuelta.
+    this.tweenGiro?.remove();
+    this.tweenGiro = null;
+    this.girando = false;
     this.lienzo.destroy();
   }
 }

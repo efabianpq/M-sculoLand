@@ -24,8 +24,40 @@ export default class PanelFacilitador {
     this.visible ? this.ocultar() : this.mostrar();
   }
 
+  // Pide una acción a la escena activa y vuelve a pintar lo que el panel
+  // muestra de ella. Ninguna escena está obligada a entenderla: las que no,
+  // devuelven false y el panel se queda como estaba.
+  _enEscena(accion) {
+    this.flujo.escenaActual()?.accionFacilitador?.(accion);
+    this.refrescar();
+  }
+
+  // Refresca los campos que dependen de la escena (turno y vista). Lo llama
+  // el panel al abrirse y `Atajos.js` cuando una tecla cambia el estado.
+  refrescar() {
+    const escena = this.flujo.escenaActual();
+    const turno = escena?.progreso?.turnos;
+    const vista = escena?.progreso?.vista;
+
+    const campoTurno = this.panel.querySelector('[data-campo="turno"]');
+    const campoVista = this.panel.querySelector('[data-campo="vista"]');
+    if (!campoTurno || !campoVista) return;
+
+    // Solo el número del turno, nunca el nombre: el panel es el sitio más
+    // fácil de fotografiar de toda la pantalla (§2.2).
+    campoTurno.textContent = turno
+      ? turno.esGrupal
+        ? 'Turno: todos juntos'
+        : `Turno: ${turno.numero} de ${turno.total}`
+      : 'Turno: —';
+    campoVista.textContent = vista
+      ? `Vista: ${vista === 'posterior' ? 'posterior' : 'frontal'}`
+      : 'Vista: —';
+  }
+
   mostrar() {
     this.visible = true;
+    this.refrescar();
     this.panel.classList.add('visible');
     this.panel.removeAttribute('inert');
     this.panel.setAttribute('aria-hidden', 'false');
@@ -56,6 +88,17 @@ export default class PanelFacilitador {
         <button type="button" class="panel-boton" data-accion="reiniciar">⟲ Reiniciar escena</button>
         <button type="button" class="panel-boton" data-accion="repetir">🔊 Repetir voz (R)</button>
       </div>
+      <div class="panel-etapa">
+        <div class="panel-fila">
+          <span class="panel-etiqueta" data-campo="turno">Turno: —</span>
+          <button type="button" class="panel-boton-mini" data-accion="turno-anterior" aria-label="Turno anterior">‹</button>
+          <button type="button" class="panel-boton-mini" data-accion="turno-siguiente" aria-label="Turno siguiente">›</button>
+        </div>
+        <div class="panel-fila">
+          <span class="panel-etiqueta" data-campo="vista">Vista: —</span>
+          <button type="button" class="panel-boton-mini" data-accion="vista" aria-label="Cambiar vista">⟳ V</button>
+        </div>
+      </div>
       <div class="panel-volumenes">
         <label>Voz
           <input type="range" min="0" max="1" step="0.05" data-canal="voz" value="${audioManager.volumenes.voz}" />
@@ -85,6 +128,12 @@ export default class PanelFacilitador {
     panel.querySelector('[data-accion="volver"]').addEventListener('click', () => this.flujo.retroceder());
     panel.querySelector('[data-accion="reiniciar"]').addEventListener('click', () => this.flujo.reiniciarEtapa());
     panel.querySelector('[data-accion="repetir"]').addEventListener('click', () => audioManager.repetirUltima());
+
+    // Turno y vista (ARQUITECTURA.md §5.4). Se delegan en la escena activa
+    // por `accionFacilitador`: el panel no sabe nada de zonas ni de nombres.
+    panel.querySelector('[data-accion="turno-anterior"]').addEventListener('click', () => this._enEscena('turnoAnterior'));
+    panel.querySelector('[data-accion="turno-siguiente"]').addEventListener('click', () => this._enEscena('turnoSiguiente'));
+    panel.querySelector('[data-accion="vista"]').addEventListener('click', () => this._enEscena('vista'));
 
     panel.querySelector('[data-accion="silenciar"]').addEventListener('click', (evento) => {
       const silenciado = !audioManager.silenciado;

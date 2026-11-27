@@ -58,38 +58,54 @@ export const ZONAS = DEFINICIONES.map((zona) => ({
   audio: [`muscle_${zona.id}_01`, `muscle_${zona.id}_02`, `muscle_${zona.id}_03`]
 }));
 
-// PRUEBA PILOTO (ESPECIFICACION.md §19 y fase 7 del rediseño del personaje):
-// mientras se valida el rig articulado solo se activan cuatro zonas, elegidas
-// para probar los tres montajes distintos que existen:
-//   1 bíceps izquierdo  -> colgado de un nodo que GIRA (el brazo)
-//   8 abdominales       -> colgado del tronco, debajo del cinturón
-//   7 pectorales        -> colgado del tronco, debajo del emblema
-//   9 espalda superior  -> única de vista posterior, para probar el giro
-// Las otras doce aparecen en el panel, deshabilitadas, con su disposición
-// definitiva. Se habilitan las 16 cuando la prueba quede aprobada.
-export const ZONAS_HABILITADAS = [1, 7, 8, 9];
+// Las 16 zonas están habilitadas desde la tarea P8 (hito 2). La lista sigue
+// existiendo porque es el interruptor con el que el facilitador puede dejar
+// fuera una zona si el arte de alguna falla el día del evento: la escena ya
+// sabe dibujar un botón deshabilitado y responder «ese músculo llega pronto»
+// sin que nada más se rompa.
+export const ZONAS_HABILITADAS = ZONAS.map((zona) => zona.numero);
 
 // Disposición de la escena en píxeles de diseño (1920 × 1080). El panel de 4
 // columnas × 4 filas de 176 px con 24 px de separación es la disposición
 // aprobada en ARQUITECTURA.md §5.2: 176 px de diseño garantizan los 120 px
 // reales exigidos incluso en un portátil de 1366 × 768.
+//
+// Cuentas verticales de la mitad derecha, que es la que va justa: la rejilla
+// mide 4 × 176 + 3 × 24 = 776 px y el botón de vista otros 176, con 24 px de
+// separación. 88 (HUD) + 8 + 776 + 24 + 176 + 8 (margen inferior) = 1080
+// exactos. Por eso la banda del HUD baja de 120 a 88 px en esta tarea: es lo
+// que deja caber el botón de cambio de vista DEBAJO de la rejilla, donde lo
+// pide §5.2, sin bajar de los 176 px de diseño en ningún control táctil.
 export const DISPOSICION = {
   max: { origen: { x: 800, y: 1042 }, escala: 0.45 },
   hud: {
-    alto: 120,
-    titulo: { x: 48, y: 60 },
-    contador: { x: 1872, y: 60 }
+    alto: 88,
+    titulo: { x: 48, y: 44 },
+    contador: { x: 1872, y: 44 },
+    // La etiqueta de zona vive en la banda del HUD, entre el título y el
+    // contador: dice qué músculo acaba de volver y, si no hay ninguno
+    // reciente, de qué lado estamos mirando a Max.
+    zona: { x: 620, y: 44 }
   },
-  panel: { x: 1120, y: 160, columnas: 4, filas: 4, lado: 176, separacion: 24 },
-  etiquetaZona: { x: 1120, y: 990 },
-  dialogo: { x: 40, y: 636, ancho: 500, alto: 372 },
+  // Ficha «Turno de [nombre]» (decisión D4): arriba a la izquierda, encima
+  // del globo de diálogo y lejos de los botones, para que el niño al que le
+  // toca se reconozca sin buscar.
+  fichaTurno: { x: 48, y: 128, ancho: 430, alto: 176 },
+  panel: { x: 1120, y: 96, columnas: 4, filas: 4, lado: 176, separacion: 24 },
+  // Botón de cambio de vista, debajo de la rejilla (§5.2). Es de los niños,
+  // no del facilitador: girar a Max forma parte del juego.
+  vista: { x: 1120, y: 896, ancho: 560, alto: 176, radio: 28 },
+  // El globo sube a la franja libre entre la ficha de turno y el borde
+  // inferior: así el subtítulo grande (que es DOM y vive abajo a la
+  // izquierda) no se le acuesta encima, y el rabito sigue apuntando al
+  // pecho de Max.
+  dialogo: { x: 40, y: 348, ancho: 500, alto: 372 },
   // Controles del facilitador: discretos, al 25 % de opacidad y con
   // pulsación sostenida, para que un niño que toque la esquina por
   // curiosidad no los dispare (ARQUITECTURA.md §1.5 y §5.4).
   reinicio: { x: 1856, y: 1012, lado: 72, sostenerMs: 2000 },
   volver: { x: 1760, y: 1012, lado: 72, sostenerMs: 600 },
-  girar: { x: 1664, y: 1012, lado: 72, sostenerMs: 400 },
-  depuracion: { paso: 128, info: { x: 48, y: 148 } }
+  depuracion: { paso: 128, info: { x: 48, y: 330 } }
 };
 
 export const TOTAL_ZONAS = ZONAS.length;
@@ -104,4 +120,13 @@ export function zonasDeVista(vista) {
 
 export function estaHabilitada(numero) {
   return ZONAS_HABILITADAS.includes(numero);
+}
+
+// Las ocho zonas que le corresponden a cada vista. Es la única fuente de
+// verdad de «las zonas posteriores solo aparecen de espaldas»: la escena
+// monta overlays con esta lista y nunca con una condición escrita a mano.
+export const VISTAS = ['frontal', 'posterior'];
+
+export function vistaOpuesta(vista) {
+  return vista === 'posterior' ? 'frontal' : 'posterior';
 }

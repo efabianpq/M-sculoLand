@@ -11,7 +11,8 @@
     "assets:placeholders": "node scripts/generar-placeholders.mjs",
     "assets:arte": "node scripts/arte/generar.mjs",
     "assets:validar": "node scripts/validar-assets.mjs",
-    "datos:validar": "node scripts/validar-datos.mjs"
+    "datos:validar": "node scripts/validar-datos.mjs",
+    "pruebas": "node --test \"scripts/pruebas/*.test.mjs\""
   },
   "dependencies": {
     "phaser": "3.90.0"

@@ -32,6 +32,8 @@ npm install
 | `npm run preview` | Sirve `dist/` con el servidor de Vite, para probar el build rápido. |
 | `npm run assets:placeholders` | Genera los assets placeholder en `public/assets` y reescribe el manifiesto. |
 | `npm run assets:validar` | Valida `docs/asset-manifest.json` contra los assets en disco y contra `src/data/muscles.js`. |
+| `npm run datos:validar` | Valida `src/data/*.js`: 16 zonas únicas, ids de audio sin repetir y frases de 12 palabras o menos. |
+| `npm run pruebas` | Pruebas automáticas de la escena muscular (overlays, progreso y turnos). Node puro, sin navegador. |
 
 ## Ejecutar el día del evento (sin terminal)
 

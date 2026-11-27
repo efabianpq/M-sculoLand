@@ -22,13 +22,19 @@ html, body {
 
 /* Subtítulo grande opcional (ARQUITECTURA.md §3.5). Vive fuera del canvas
    porque es texto HTML: más nítido y más simple de centrar que el texto de
-   Phaser para esta franja inferior. */
+   Phaser para esta franja inferior.
+
+   Va centrado en la MITAD IZQUIERDA, no en la pantalla entera: ahí es donde
+   están Max y el globo de diálogo, y así la franja no se acuesta nunca
+   encima de los controles táctiles de la derecha (el panel de 16 zonas y el
+   botón de cambio de vista de MuscleScene, tarea P8). Un texto que tapa un
+   botón es un botón que un niño de 4 años no encuentra. */
 .subtitulo-max {
   position: fixed;
-  left: 50%;
-  bottom: 6vh;
+  left: 30vw;
+  bottom: 3vh;
   transform: translateX(-50%);
-  max-width: 80vw;
+  max-width: 54vw;
   padding: 18px 32px;
   border-radius: 18px;
   background: rgba(11, 14, 20, 0.88);
@@ -113,11 +119,42 @@ html, body {
 }
 
 .panel-acciones,
+.panel-etapa,
 .panel-volumenes {
   display: flex;
   flex-direction: column;
   gap: 16px;
   margin-bottom: 24px;
+}
+
+/* Turno y vista (§5.4): el estado a la izquierda y los botones de ajuste a
+   la derecha, en una sola línea cada uno. */
+.panel-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-etiqueta {
+  flex: 1;
+  font-size: 22px;
+  color: #ffffff;
+}
+
+.panel-boton-mini {
+  min-width: 72px;
+  min-height: 64px;
+  font-size: 26px;
+  font-family: inherit;
+  color: #ffffff;
+  background: #2a2f3a;
+  border: 2px solid #3d4556;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.panel-boton-mini:hover {
+  background: #343b48;
 }
 
 .panel-boton,
