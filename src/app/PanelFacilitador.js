@@ -87,6 +87,7 @@ export default class PanelFacilitador {
         <button type="button" class="panel-boton" data-accion="volver">⟵ Volver</button>
         <button type="button" class="panel-boton" data-accion="reiniciar">⟲ Reiniciar escena</button>
         <button type="button" class="panel-boton" data-accion="repetir">🔊 Repetir voz (R)</button>
+        <button type="button" class="panel-boton" data-accion="prueba-max">🧪 Prueba Max</button>
       </div>
       <div class="panel-etapa">
         <div class="panel-fila">
@@ -128,6 +129,14 @@ export default class PanelFacilitador {
     panel.querySelector('[data-accion="volver"]').addEventListener('click', () => this.flujo.retroceder());
     panel.querySelector('[data-accion="reiniciar"]').addEventListener('click', () => this.flujo.reiniciarEtapa());
     panel.querySelector('[data-accion="repetir"]').addEventListener('click', () => audioManager.repetirUltima());
+    // Banco de pruebas del Max ilustrado (rama arte-animado): no es una
+    // etapa de game.json, se llega aquí igual que al banco de pruebas del
+    // Max procedural desde el chequeo previo (SceneFlow.irA con un id fuera
+    // de la lista de etapas).
+    panel.querySelector('[data-accion="prueba-max"]').addEventListener('click', () => {
+      this.flujo.irA('pruebaMax', 'salto');
+      this.ocultar();
+    });
 
     // Turno y vista (ARQUITECTURA.md §5.4). Se delegan en la escena activa
     // por `accionFacilitador`: el panel no sabe nada de zonas ni de nombres.
