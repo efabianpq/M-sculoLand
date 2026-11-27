@@ -35,6 +35,10 @@ export default class ModoTecnico {
     this.info = info;
     this.estaHabilitada = estaHabilitada;
     this.avisos = avisos;
+    // Líneas informativas de la escena (no son avisos): el circuito de
+    // movimiento publica aquí el reto, la fase y los tiempos previstos, que
+    // es con lo que se verifica que la etapa dura entre 7 y 9 minutos.
+    this.informacion = [];
     this.activo = false;
 
     this.trazos = escena.add.graphics();
@@ -151,6 +155,9 @@ export default class ModoTecnico {
       'verde: borde del lienzo | amarillo: eje | rojo: linea de suelo',
       'color de zona: caja esperada | azul: zona tactil | punto: ancla'
     ];
+    if (this.informacion.length > 0) {
+      lineas.push('', ...this.informacion);
+    }
     if (this.avisos.length > 0) {
       lineas.push('', ...this.avisos.map((aviso) => `! ${aviso}`));
     }
@@ -170,6 +177,13 @@ export default class ModoTecnico {
 
   registrarAvisos(avisos) {
     this.avisos = avisos;
+    if (this.activo) this.dibujarPanel();
+  }
+
+  // Igual que `registrarAvisos`, pero en gris y sin el «!»: lo que la escena
+  // quiere poder leer durante una prueba, no lo que está mal.
+  registrarInformacion(lineas) {
+    this.informacion = Array.isArray(lineas) ? lineas : [];
     if (this.activo) this.dibujarPanel();
   }
 

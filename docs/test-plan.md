@@ -4,9 +4,10 @@ Este documento recoge las pruebas manuales y semiautomatizadas del
 proyecto, con un caso por riesgo de `docs/ARQUITECTURA.md` §7 y por fila de
 `docs/ESPECIFICACION.md` §15. Se amplía en cada tarea: la P5 añadió las
 pruebas de **audio y controles del facilitador**, la fase 8 del rediseño de
-Max las del **rig por capas**, y la P8 las de **overlays, progreso y
-turnos** de la escena muscular completa (última sección, con 15 casos
-automatizados en `npm run pruebas`).
+Max las del **rig por capas**, la P8 las de **overlays, progreso y turnos**
+de la escena muscular completa y la P10 las del **circuito frontal de
+movimiento** (últimas dos secciones, con 31 casos automatizados en
+`npm run pruebas`).
 
 Cómo leer cada caso: id, precondición, pasos, resultado esperado y una
 casilla de verificado. Los casos marcados `[x]` ya se ejecutaron contra el
@@ -375,3 +376,142 @@ donde están Max y el globo de diálogo, y el globo subió a `y = 348` para no
 quedar debajo de la franja. La banda del HUD bajó de 120 a 88 px, que es lo
 que deja caber la rejilla (776 px) más el botón de vista (176 px) sin que
 ningún control táctil baje de los 176 px de diseño.
+
+---
+
+## Circuito frontal de movimiento — 5 retos (tarea P10, hito 3)
+
+Pruebas de la escena `movement`: los datos de los retos (R), el motor del
+circuito (C) y la perspectiva de la pista (G).
+
+**Cómo se ejecutan.** Los casos R1–R5, C1–C9 y G1–G2 están **automatizados**
+en `scripts/pruebas/movement.test.mjs` y se lanzan con `npm run pruebas`.
+Prueban el estado y los datos, no el dibujo: `ChallengeRunner`,
+`Perspectiva`, `movementChallenges.js` y `guion.js` no importan Phaser, así
+que corren en Node sin navegador. Lo visual se cubre con el recorrido
+**M1–M9** de más abajo, hecho en Chrome contra `npm run dev` con el gancho
+`window.__muscoland` (solo existe en desarrollo).
+
+Además, `npm run datos:validar` bloquea la compilación si el circuito deja
+de durar entre 7 y 9 minutos, si un reto se queda sin instrucción, tiempo,
+respuesta o alternativa de bajo impacto, si una animación declarada no
+existe, si un paso lateral usa el lado anatómico en vez del de pantalla, o
+si una zona posterior se ilumina sin su espejo.
+
+### R — Los datos de los cinco retos
+
+| id | Qué comprueba | Resultado |
+|----|---------------|-----------|
+| R1 | Cada reto tiene instrucción de voz, tiempos de las cuatro fases, respuesta visual y alternativa de bajo impacto | **[x]** automatizada |
+| R2 | El circuito completo dura entre 7 y 9 minutos a ritmo normal, con margen para dos extensiones del facilitador | **[x]** automatizada |
+| R3 | Toda zona iluminada se puede dibujar de frente: las posteriores solo por pares espejo (§4.2) | **[x]** automatizada |
+| R4 | Todos los ids de audio del circuito existen en `guion.js` y ninguno se repite | **[x]** automatizada |
+| R5 | Toda animación declarada existe en `maxAnimations.js` y los pasos solo usan `ladoPantalla` | **[x]** automatizada |
+
+### C — El motor del circuito (`ChallengeRunner`)
+
+| id | Qué comprueba | Resultado |
+|----|---------------|-----------|
+| C1 | Cada reto recorre presentación → (movimiento → respuesta) × rondas → respiración, y el circuito acaba en una sola celebración | **[x]** automatizada |
+| C2 | El recorrido real tarda lo que dicen los datos (472 s) y acaba con los 5 retos y la energía al 100 % | **[x]** automatizada |
+| C3 | La energía del equipo solo sube, nunca baja, en todo el recorrido | **[x]** automatizada |
+| C4 | Saltar un reto no penaliza: la energía no baja y el circuito acaba lleno aunque se salten los cinco | **[x]** automatizada |
+| C5 | Extender alarga el tiempo de moverse y de respirar, nunca la instrucción, y jamás acorta | **[x]** automatizada |
+| C6 | Entre dos retos siempre hay una pausa para respirar | **[x]** automatizada |
+| C7 | La instantánea conserva energía y retos, vuelve al inicio del reto y tolera datos inválidos | **[x]** automatizada |
+| C8 | Reiniciar vuelve al primer reto y a cero de energía | **[x]** automatizada |
+| C9 | Un tic enorme (pestaña que vuelve del fondo) cruza varias fases sin perder ningún aviso ni comerse tiempo | **[x]** automatizada |
+
+### G — La perspectiva de la pista
+
+| id | Qué comprueba | Resultado |
+|----|---------------|-----------|
+| G1 | El obstáculo crece y baja sin retrocesos del punto de fuga a los pies de Max, y pasar de largo sigue siendo válido | **[x]** automatizada |
+| G2 | Las líneas de la pista salen del punto de fuga, llegan al borde inferior y están centradas en Max a su profundidad | **[x]** automatizada |
+
+### M — Recorrido en Chrome (lo que necesita pantalla)
+
+Ejecutado el 2026-11-27 contra `npm run dev` en Chrome, ventana de
+1568 × 726 (factor de escala 0,673). Consola **limpia**: ni un error ni un
+aviso de la aplicación; el único mensaje propio es el informativo de
+`AudioManager` avisando de que `mus_movement` todavía es un tono de prueba.
+
+- **[x] M1 — Los cinco retos, de principio a fin.** Recorrido completo con
+  el reloj acelerado: 30 cambios de fase en el orden esperado, los cinco
+  retos cerrados, HUD en «¡Circuito completo!» y la barra al 100 %.
+- **[x] M2 — Cada reto tiene las cuatro cosas.** Voz (globo + subtítulo),
+  anillo «tiempo para moverse» contando, respuesta visible de Max (salta,
+  esquiva, corre, se agacha, baila) y la alternativa de bajo impacto en la
+  tarjeta del facilitador, visible todo el tiempo sin abrir ningún panel.
+- **[x] M3 — Obstáculos en perspectiva.** La valla, los conos, la meta, la
+  barrera y las notas salen del punto de fuga (a la derecha, nunca detrás
+  del cuerpo de Max) y crecen a paso constante hasta sus pies; al superarlos
+  pasan de largo desvaneciéndose, sin taparle la pantalla a nadie.
+- **[x] M4 — La barrera obliga a agacharse.** Su borde inferior queda en
+  `y = 252` y la coronilla de Max va de 198 (de pie) a 272 (agachado),
+  medido sobre el rig: pasa por encima de él agachado y por debajo de él de
+  pie. Con la altura inicial (`y = 462`) la barra le cruzaba la cara.
+- **[x] M5 — Efecto espejo y huellas.** En el reto de pasos laterales Max se
+  desplaza a `x = 1220` cuando el paso es «derecha» (origen 960): el MISMO
+  lado de la pantalla al que se mueven los niños. La huella de ese lado se
+  enciende y la otra se queda tenue.
+- **[x] M6 — Conexión músculo-movimiento.** Durante cada reto se iluminan
+  con suavidad las zonas que trabajan (4 al saltar y al correr, 3 al
+  esquivar y al agacharse, 5 al bailar) y Max lo dice en una frase corta.
+  Las pantorrillas, que son zonas posteriores, caen sobre las dos piernas
+  correctas gracias al montaje por zona espejo.
+- **[x] M7 — Energía cooperativa.** Sube de 20 en 20 % con cada reto
+  cerrado, enciende una marca por reto y nunca baja; al llegar al final
+  cambia a ámbar. Saltarse retos la deja igual de llena.
+- **[x] M8 — Controles del facilitador.** Los cinco botones de la esquina
+  están al 25 % de opacidad, exigen pulsación sostenida y, al pasar el
+  puntero, escriben qué hacen («mantener pulsado: extender el reto 15 s»).
+  Por teclado: `E` extiende 15 s, `Espacio` pasa al siguiente reto sin salir
+  de la etapa (y solo deja pasar de etapa cuando ya no quedan retos), `R`
+  repite la instrucción y `A` acelera el reloj **solo** con el modo técnico
+  encendido.
+- **[x] M9 — `prefers-reduced-motion`.** Las zonas se quedan en un brillo
+  fijo (sin latido), el anillo de respiración no late y la barra sube sin
+  animación. El circuito avanza igual.
+
+### Regresiones encontradas y corregidas en esta tarea
+
+1. **La barra de energía no se llenaba nunca.** La escena llama a
+   `BarraEnergia.establecer()` en cada fotograma; al no recordar el destino
+   de la subida en curso, cada llamada cancelaba el tween anterior y creaba
+   otro, y como Phaser procesa los tweens nuevos al principio del fotograma
+   siguiente, ninguno llegaba a avanzar. La barra se quedaba en cero
+   mientras la energía subía al 100 %. Corregido guardando `destino` aparte
+   de `valor` y saliendo temprano cuando no cambia nada.
+2. **El reloj del circuito se comía tiempo en los tics grandes.** `tic()`
+   recortaba el sobrante a la duración de la fase siguiente «por seguridad»:
+   un tic de 60 s avanzaba solo 32 s de fases. Corregido arrastrando el
+   sobrante entero; la red de seguridad de verdad es el contador de cambios.
+   Lo detectó la prueba C9.
+3. **La respuesta de Max se decía encima del reto siguiente.** La respuesta
+   se dispara con un retardo (espera a que le llegue el obstáculo); si el
+   facilitador saltaba de fase mientras ese retardo estaba en el aire, Max
+   decía su frase sobre la instrucción del reto nuevo. Corregido cancelando
+   el temporizador en cada cambio de fase, y cortando la voz al saltar de
+   reto o reiniciar.
+
+### Notas de disposición
+
+- Las **huellas** se apoyaban en la línea de suelo y se salían por el borde
+  inferior de la pantalla; suben 36 px y la flecha pasa a ir encima del pie.
+- La **tarjeta del facilitador** se metía debajo de la franja del subtítulo
+  grande (DOM, abajo a la izquierda, hasta dos líneas de 56 px). Ahora
+  termina en `y = 786` y sus textos están acotados a dos líneas por
+  `datos:validar`. Mientras no haya voces grabadas el subtítulo es
+  obligatorio y puede tapar unos segundos la huella izquierda; con las
+  grabaciones puestas el subtítulo deja de ser obligatorio y el problema
+  desaparece.
+- El **fondo** `bg_movement_front` es todavía un placeholder (una cuadrícula
+  gris con su nombre escrito). Mientras lo sea, la escena dibuja su propia
+  pista por código y no usa el archivo, con el mismo criterio con el que
+  `AudioManager` se salta la música de prueba; cuando el manifiesto diga
+  `final`, se usa el archivo y la pista se dibuja encima.
+- **Rendimiento**: 60 FPS con los siete overlays cargados, el modo técnico
+  encendido y el reloj a x8. Las primeras medidas dieron 30-45 fps, pero
+  eran ruido del navegador automatizado: repetidas sin captura de pantalla
+  en curso, tanto `muscle` como `movement` vuelven a 60.

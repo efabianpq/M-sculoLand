@@ -107,6 +107,90 @@ export const CLIPS = {
     ]
   },
 
+  // Agacharse y volver a subir, en un solo gesto: es el reto «¡Abajo! ¡Ahora
+  // arriba!» del circuito (ESPECIFICACION.md §6). `agacharse` deja a Max
+  // abajo a propósito (sirve para posar); este clip baja y sube.
+  agacharseYSubir: {
+    duracionMs: 620,
+    bucle: false,
+    vaiven: true,
+    ease: 'Sine.easeInOut',
+    pistas: [
+      { nodo: 'pelvis', y: [0, 150] },
+      { nodo: 'pierna_izq', grados: [0, 24] },
+      { nodo: 'pierna_der', grados: [0, -24] },
+      { nodo: 'pantorrilla_izq', grados: [0, -26] },
+      { nodo: 'pantorrilla_der', grados: [0, 26] },
+      { nodo: 'torso', grados: [0, 7], y: [0, 10] },
+      { nodo: 'cabeza', grados: [0, -5] },
+      { nodo: 'brazo_izq', grados: [0, -22] },
+      { nodo: 'brazo_der', grados: [0, 22] },
+      { nodo: 'antebrazo_izq', grados: [0, -34] },
+      { nodo: 'antebrazo_der', grados: [0, 34] }
+    ]
+  },
+
+  // Esquivar hacia un lado de la PANTALLA, no hacia un lado de Max: son los
+  // dos clips del efecto espejo del circuito (mejora M9, ARQUITECTURA.md
+  // §4.2). En este archivo los grados y las `x` son de pantalla —positivo
+  // hacia la derecha—, y por eso hay dos clips y no uno con un signo: el
+  // dato que manda es `ladoPantalla` de movementChallenges.js, que la escena
+  // no puede confundir con el `lado` anatómico de muscles.js.
+  //
+  // El desplazamiento grande (el paso en sí) lo hace la escena moviendo a
+  // Max por la pantalla; aquí vive la inclinación del cuerpo, que es lo que
+  // convierte un deslizamiento en un paso.
+  esquivarDerecha: {
+    duracionMs: 560,
+    bucle: false,
+    vaiven: true,
+    ease: 'Sine.easeOut',
+    pistas: [
+      { nodo: 'pelvis', x: [0, 90], y: [0, -14] },
+      { nodo: 'torso', grados: [0, 7] },
+      { nodo: 'cabeza', grados: [0, 5] },
+      { nodo: 'brazo_izq', grados: [0, -34] },
+      { nodo: 'brazo_der', grados: [0, 14] },
+      { nodo: 'pierna_izq', grados: [0, -14] },
+      { nodo: 'pierna_der', grados: [0, 20] }
+    ]
+  },
+
+  esquivarIzquierda: {
+    duracionMs: 560,
+    bucle: false,
+    vaiven: true,
+    ease: 'Sine.easeOut',
+    pistas: [
+      { nodo: 'pelvis', x: [0, -90], y: [0, -14] },
+      { nodo: 'torso', grados: [0, -7] },
+      { nodo: 'cabeza', grados: [0, -5] },
+      { nodo: 'brazo_izq', grados: [0, -14] },
+      { nodo: 'brazo_der', grados: [0, 34] },
+      { nodo: 'pierna_izq', grados: [0, -20] },
+      { nodo: 'pierna_der', grados: [0, 14] }
+    ]
+  },
+
+  // Vaivén de lado a lado, en bucle: es la demostración del reto de pasos
+  // laterales, la que los niños imitan mientras dura el «tiempo para
+  // moverse». Suave y lenta a propósito: nadie corre por el salón
+  // (ESPECIFICACION.md §6.1).
+  pasosLaterales: {
+    duracionMs: 1800,
+    bucle: true,
+    ease: FACIL,
+    pistas: [
+      { nodo: 'pelvis', x: [0, 110, 0, -110, 0], y: [0, -10, 0, -10, 0] },
+      { nodo: 'torso', grados: [0, 5, 0, -5, 0] },
+      { nodo: 'cabeza', grados: [0, 4, 0, -4, 0] },
+      { nodo: 'brazo_izq', grados: [0, -26, 0, -8, 0] },
+      { nodo: 'brazo_der', grados: [0, 8, 0, 26, 0] },
+      { nodo: 'pierna_izq', grados: [0, -10, 0, 12, 0] },
+      { nodo: 'pierna_der', grados: [0, 12, 0, -10, 0] }
+    ]
+  },
+
   // Señalar: el brazo cercano pasa por delante del tronco para que el gesto
   // se lea entero.
   senalar: {

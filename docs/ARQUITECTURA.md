@@ -1045,6 +1045,12 @@ muscoland/
 │   │   ├── PanelFacilitador.js +
 │   │   ├── CapaDom.js          +  escalado de la capa HTML
 │   │   ├── Lienzo.js           +  conversiones lienzo <-> pantalla
+│   │   ├── ProgresoMuscular.js +  estado de la etapa muscular (P8)
+│   │   ├── Turnos.js           +  rotación de turnos (D4)
+│   │   ├── Exploradores.js     +  nombres de la ficha, sin guardarlos
+│   │   ├── ChallengeRunner.js  +  motor del circuito: fases, rondas,
+│   │   │                          energía de equipo (P10)
+│   │   ├── Perspectiva.js      +  carril del circuito frontal (P10)
 │   │   └── ModoTecnico.js      +  cuadrícula, bordes, FPS
 │   ├── audio/
 │   │   ├── AudioManager.js
@@ -1056,7 +1062,9 @@ muscoland/
 │   │             MovementFrontScene, NutritionScene, HydrationScene,
 │   │             SleepScene, FinalScene
 │   ├── components/ MaxCharacter.js, MuscleOverlay.js, DialogueBox.js,
-│   │               HudProgreso.js +, FichaTurno.js +, Subtitulo.js +
+│   │               FichaTurno.js +, ObstaculoCircuito.js +,
+│   │               AnilloTiempo.js +, BarraEnergia.js +,
+│   │               HuellasLaterales.js +
 │   └── styles/main.css
 └── docs/
     ├── ESPECIFICACION.md

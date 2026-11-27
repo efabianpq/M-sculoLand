@@ -164,6 +164,12 @@ export const GUION = {
           { id: 'movement_jump_02', texto: '¡A saltar se dijo! Cinco saltitos suaves, vamos equipo.' },
           { id: 'movement_jump_03', texto: '¡Arriba las puntitas! Salten conmigo, uno, dos, tres.' }
         ],
+        // Conexión músculo-movimiento (mejora M6): mientras se iluminan las
+        // zonas que trabajan, Max dice en una frase corta cuáles son.
+        musculos: [
+          { id: 'movement_jump_mus_01', texto: '¡Mírenme brillar! Muslos y pantorrillas me impulsan al saltar.' },
+          { id: 'movement_jump_mus_02', texto: '¡Mis piernas se encienden! Saltar hace fuertes los muslos.' }
+        ],
         respuesta: [
           { id: 'movement_jump_resp_01', texto: '¡Lo logré! Mis piernas me ayudaron a saltar alto.' },
           { id: 'movement_jump_resp_02', texto: '¡Bum! Salté el obstáculo gracias a ustedes, gracias.' }
@@ -174,6 +180,10 @@ export const GUION = {
           { id: 'movement_dodge_01', texto: '¡Un paso a la derecha! Zuaz, zuaz, esquivemos juntos.' },
           { id: 'movement_dodge_02', texto: '¡Ahora a la izquierda! Como peces, nadamos de lado.' },
           { id: 'movement_dodge_03', texto: '¡Derecha, izquierda, derecha! Movamos las caderas con cuidado.' }
+        ],
+        musculos: [
+          { id: 'movement_dodge_mus_01', texto: '¡Se iluminan mis muslos y mi barriguita! Me mueven de lado.' },
+          { id: 'movement_dodge_mus_02', texto: 'Mi abdomen me sostiene y mis muslos me mueven. ¡Equipazo!' }
         ],
         respuesta: [
           { id: 'movement_dodge_resp_01', texto: '¡Esquivé todo! Mis piernas se mueven para los lados.' },
@@ -186,6 +196,10 @@ export const GUION = {
           { id: 'movement_run_02', texto: '¡Como ratoncitos! Piecitos rápidos, pero sin movernos de aquí.' },
           { id: 'movement_run_03', texto: '¡A trotar se dijo! Levanten las rodillas con calma.' }
         ],
+        musculos: [
+          { id: 'movement_run_mus_01', texto: '¡Trotando se encienden mis muslos y mis pantorrillas!' },
+          { id: 'movement_run_mus_02', texto: '¡Mis piernas brillan de tanto trotar! Así se hacen fuertes.' }
+        ],
         respuesta: [
           { id: 'movement_run_resp_01', texto: '¡Corrí hasta la meta! Mis piernas son muy fuertes.' },
           { id: 'movement_run_resp_02', texto: '¡Pam, pam! Llegué gracias a todo este equipo.' }
@@ -196,6 +210,10 @@ export const GUION = {
           { id: 'movement_squat_01', texto: '¡Abajo, como el sapo! Ahora arriba, bien despacito.' },
           { id: 'movement_squat_02', texto: '¡Shh, agáchense conmigo! Y ahora subimos otra vez.' },
           { id: 'movement_squat_03', texto: '¡Doblemos las rodillas despacio! Así cuidamos nuestras piernas.' }
+        ],
+        musculos: [
+          { id: 'movement_squat_mus_01', texto: '¡Al agacharme brillan mis muslos y mi abdomen! ¡Qué fuerza!' },
+          { id: 'movement_squat_mus_02', texto: 'Mis muslos me bajan y mi barriguita me sube. ¡Gracias!' }
         ],
         respuesta: [
           { id: 'movement_squat_resp_01', texto: '¡Esquivé la barrera agachándome! Mi espalda me ayudó mucho.' },
@@ -208,12 +226,23 @@ export const GUION = {
           { id: 'movement_dance_02', texto: '¡Baile de superhéroes! Muevan todo el cuerpo, libres.' },
           { id: 'movement_dance_03', texto: '¡Sacudan los brazos y las piernas! Así nos reímos.' }
         ],
+        musculos: [
+          { id: 'movement_dance_mus_01', texto: '¡Bailando brillan brazos, barriguita y pantorrillas! ¡Todo junto!' },
+          { id: 'movement_dance_mus_02', texto: '¡Mírenme! Bailar enciende muchos músculos a la vez. ¡Qué rico!' }
+        ],
         respuesta: [
           { id: 'movement_dance_resp_01', texto: '¡Qué baile tan divertido! Moverse también cuida el cuerpo.' },
           { id: 'movement_dance_resp_02', texto: '¡Tun, tun! Bailar con ustedes es mi parte favorita.' }
         ]
       }
     },
+    // Pausa de 10 segundos para respirar entre retos (mejora M9 y
+    // ESPECIFICACION.md §6.1: «dejar pausas entre instrucciones»).
+    respiracion: [
+      { id: 'movement_respiracion_01', texto: 'Respiremos juntos: aire adentro y aire afuera. ¡Qué descanso!' },
+      { id: 'movement_respiracion_02', texto: 'Inflemos la barriga como globos. Adentro, afuera. ¡Muy bien!' },
+      { id: 'movement_respiracion_03', texto: 'Descansemos un ratico. Aire adentro, aire afuera. ¡Así se recupera!' }
+    ],
     cierre: [
       { id: 'movement_cierre_01', texto: '¡Lo logramos! Movernos ayuda a que el cuerpo esté fuerte.' },
       { id: 'movement_cierre_02', texto: '¡Qué circuito tan divertido! Gracias por moverse conmigo, equipo.' }

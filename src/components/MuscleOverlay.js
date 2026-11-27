@@ -17,6 +17,23 @@ const APARICION = {
 // Fundido sobrio para `prefers-reduced-motion` (§5.3): sin rebote elástico.
 const APARICION_REDUCIDA = { fundidoMs: 200 };
 
+// Resaltado sostenido para el circuito de movimiento (mejora M6): la zona
+// que trabaja se mantiene encendida con suavidad mientras dura el reto.
+//
+// Es un brillo lento a propósito. Un ciclo completo dura 2,6 s (0,38 Hz),
+// muy por debajo del límite de 3 destellos por segundo de CLAUDE.md, la
+// amplitud es pequeña y el cambio de luminancia es local a un músculo, no de
+// pantalla completa (ARQUITECTURA.md §5.3). Con `prefers-reduced-motion` no
+// late: se queda en un brillo fijo.
+const RESALTADO = {
+  fundidoMs: 420,
+  alfaPieza: 0.8,
+  cicloMs: 2600,
+  brilloMin: 0.08,
+  brilloMax: 0.26,
+  brilloFijo: 0.16
+};
+
 // Un overlay muscular sobre el lienzo común (ARQUITECTURA.md §4.1).
 //
 // El PNG es del tamaño completo del lienzo, así que basta dibujarlo en el
@@ -40,6 +57,7 @@ export default class MuscleOverlay {
     this.escena = escena;
     this.zona = zona;
     this.activado = false;
+    this.tweenResaltado = null;
 
     const [anclaX, anclaY] = zona.ancla;
     const contenedorPadre = montaje?.contenedor ?? montaje;
@@ -124,9 +142,73 @@ export default class MuscleOverlay {
     });
   }
 
+  // --- Resaltado sostenido (circuito de movimiento, mejora M6) -------------
+
+  // Enciende la zona con suavidad y la deja latiendo despacio mientras dura
+  // el reto. No marca la zona como «activada»: aquí no se está recuperando
+  // un músculo, se está señalando el que trabaja.
+  resaltar({ movimientoReducido = false } = {}) {
+    const { tweens } = this.escena;
+    tweens.killTweensOf(this.grupo);
+    tweens.killTweensOf(this.brillo);
+
+    this.grupo.setVisible(true).setScale(1);
+    tweens.add({
+      targets: this.grupo,
+      alpha: RESALTADO.alfaPieza,
+      duration: movimientoReducido ? APARICION_REDUCIDA.fundidoMs : RESALTADO.fundidoMs,
+      ease: 'Sine.easeOut'
+    });
+
+    if (movimientoReducido) {
+      this.brillo.setAlpha(RESALTADO.brilloFijo);
+      return this;
+    }
+
+    this.brillo.setAlpha(RESALTADO.brilloMin);
+    this.tweenResaltado = tweens.add({
+      targets: this.brillo,
+      alpha: RESALTADO.brilloMax,
+      duration: RESALTADO.cicloMs / 2,
+      ease: 'Sine.easeInOut',
+      yoyo: true,
+      repeat: -1
+    });
+    return this;
+  }
+
+  // Apaga el resaltado y devuelve la zona a como estaba: puesta si era un
+  // músculo ya recuperado, invisible si solo estaba señalada.
+  apagarResaltado({ movimientoReducido = false } = {}) {
+    const { tweens } = this.escena;
+    this.detenerResaltado();
+    tweens.killTweensOf(this.grupo);
+    tweens.killTweensOf(this.brillo);
+    this.brillo.setAlpha(0);
+
+    const destino = this.activado ? 1 : 0;
+    tweens.add({
+      targets: this.grupo,
+      alpha: destino,
+      duration: movimientoReducido ? APARICION_REDUCIDA.fundidoMs : RESALTADO.fundidoMs,
+      ease: 'Sine.easeIn',
+      onComplete: () => this.grupo.setVisible(destino > 0)
+    });
+    return this;
+  }
+
+  detenerResaltado() {
+    if (this.tweenResaltado) {
+      this.tweenResaltado.remove();
+      this.tweenResaltado = null;
+    }
+    return this;
+  }
+
   // Reinicio del facilitador (ESPECIFICACION.md §5.3): la pieza desaparece sin
   // animación, para que el ensayo vuelva a cero de inmediato.
   reiniciar() {
+    this.detenerResaltado();
     this.escena.tweens.killTweensOf(this.grupo);
     this.escena.tweens.killTweensOf(this.brillo);
     this.activado = false;
@@ -137,6 +219,7 @@ export default class MuscleOverlay {
   // Restaura una zona ya activada (al volver a entrar en la etapa) sin
   // repetir la animación ni el sonido.
   mostrarSinAnimacion() {
+    this.detenerResaltado();
     this.escena.tweens.killTweensOf(this.grupo);
     this.escena.tweens.killTweensOf(this.brillo);
     this.activado = true;
@@ -145,6 +228,7 @@ export default class MuscleOverlay {
   }
 
   destruir() {
+    this.detenerResaltado();
     this.escena.tweens.killTweensOf(this.grupo);
     this.escena.tweens.killTweensOf(this.brillo);
     this.grupo.destroy();

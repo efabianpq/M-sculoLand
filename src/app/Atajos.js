@@ -15,7 +15,13 @@ let instalado = false;
 // contrato de escena (§1.2).
 const ACCIONES_DE_ESCENA = {
   KeyD: 'depuracion',
-  KeyV: 'vista'
+  KeyV: 'vista',
+  // Solo el circuito de movimiento las entiende (§5.5: las teclas de escena
+  // no hacen nada en las etapas que no las declaran). `E` extiende el reto
+  // en curso y `A` acelera el reloj del circuito, que es una herramienta de
+  // prueba y únicamente funciona con el modo técnico encendido.
+  KeyE: 'extender',
+  KeyA: 'acelerar'
 };
 
 export function instalarAtajos({ flujo, panel }) {

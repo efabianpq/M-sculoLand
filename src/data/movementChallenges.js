@@ -1,6 +1,7 @@
 // Los 5 retos del circuito frontal (ESPECIFICACION.md §6, esquema de
-// ARQUITECTURA.md §4.2-4.3). Todo dirigido por datos: la escena no contiene
-// instrucciones, tiempos ni zonas en línea.
+// ARQUITECTURA.md §4.2-4.3, mejoras M6 y M9 del plan de construcción).
+// Todo dirigido por datos: la escena no contiene instrucciones, tiempos,
+// zonas ni posiciones en línea.
 //
 // Lateralidad (ARQUITECTURA.md §4.2, decisión D10): el campo `lado` de
 // src/data/muscles.js es SIEMPRE el lado anatómico de Max. Aquí, en cambio,
@@ -11,74 +12,308 @@
 // Las frases de Max no viven aquí: están en src/data/guion.js (regla de
 // CLAUDE.md). Aquí solo se referencian por id de audio estable
 // (familia `movement_<reto>_NN`, ARQUITECTURA.md §3.7).
-export const RETOS = [
+
+// La escena entera se juega de frente: Max mira a los niños y los obstáculos
+// vienen hacia él (ESPECIFICACION.md §6, «no se construirá un juego de
+// plataformas lateral»).
+export const VISTA_CIRCUITO = 'frontal';
+
+// Las fases por las que pasa cada reto, en este orden. Un reto se compone de
+// una presentación, `rondas` vueltas de (moverse → responder) y una pausa
+// para respirar; `cierre` es la celebración del circuito, una sola vez.
+//
+// Las dos rondas no son relleno: un niño de 4 años necesita ver el
+// movimiento, hacerlo, ver que funcionó y volver a hacerlo. Es también lo
+// que convierte dos minutos de movimiento real en los 7-9 minutos de etapa
+// que pide la especificación, sin pedirle a nadie que salte un minuto
+// seguido.
+export const FASES = {
+  presentacion: 'presentacion',
+  movimiento: 'movimiento',
+  respuesta: 'respuesta',
+  respiracion: 'respiracion',
+  cierre: 'cierre'
+};
+
+// Celebración final del circuito (una vez, al terminar los 5 retos).
+export const CIERRE_SEG = 12;
+
+// Cuánto suma el facilitador cada vez que pulsa «extender» (mejora M9: puede
+// extender un reto si el salón está enganchado).
+export const EXTENSION_SEG = 15;
+
+// Colores de las huellas de los pasos laterales (mejora M9). Son guías del
+// lado de la PANTALLA, y coinciden con la pulsera de la mejora M8 tal como
+// el niño la ve de frente: roja a la derecha de la pantalla (que es la
+// izquierda anatómica de Max), azul a la izquierda.
+const HUELLA = { derecha: '#E8552D', izquierda: '#3D8BF0' };
+
+const RETOS_BASE = [
   {
     id: 'jump',
     numero: 1,
     nombre: 'Saltar',
-    accionNinos: 'Cinco saltos suaves en el sitio o elevarse sobre las puntas de los pies.',
-    alternativaBajoImpacto: 'Levantar los brazos arriba y abajo cinco veces, sin despegar los pies del piso.',
-    duracionSeg: 20,
-    pausaPrevioSeg: 10,
+    accionNinos: 'Cinco saltos suaves en el sitio.',
+    alternativaBajoImpacto: 'Brazos arriba y abajo, sin saltar.',
+    rondas: 2,
+    fases: { presentacionSeg: 12, movimientoSeg: 20, respuestaSeg: 12, respiracionSeg: 10 },
+    // Mejora M6: las zonas que de verdad trabajan al saltar. Se iluminan con
+    // suavidad sobre el cuerpo de Max y él lo dice en una frase corta.
     zonasIluminadas: ['muslo_izq', 'muslo_der', 'pantorrilla_izq', 'pantorrilla_der'],
+    // Lo que hace Max mientras los niños se mueven (demostración, en bucle)
+    // y lo que hace al final para superar el obstáculo (respuesta).
+    demostracion: { animacion: 'saltar', repetirCadaMs: 1600 },
+    respuesta: { animacion: 'saltar' },
+    obstaculo: { forma: 'valla', color: '#F0A33D', colorSecundario: '#ffffff', anchoPx: 420, altoPx: 150, elevacionPx: 0 },
     audioInstruccion: ['movement_jump_01', 'movement_jump_02', 'movement_jump_03'],
+    audioMusculos: ['movement_jump_mus_01', 'movement_jump_mus_02'],
     audioRespuesta: ['movement_jump_resp_01', 'movement_jump_resp_02']
   },
   {
     id: 'dodge',
     numero: 2,
     nombre: 'Derecha e izquierda',
-    accionNinos: 'Pasos laterales pequeños: uno a la derecha de la pantalla y uno a la izquierda.',
-    alternativaBajoImpacto: 'Inclinar el cuerpo apenas hacia cada lado, sin mover los pies.',
-    duracionSeg: 25,
-    pausaPrevioSeg: 10,
-    pasos: [
-      { ladoPantalla: 'derecha' },
-      { ladoPantalla: 'izquierda' }
-    ],
+    accionNinos: 'Un paso pequeño a cada lado.',
+    alternativaBajoImpacto: 'Inclinarse a cada lado, sin mover los pies.',
+    rondas: 2,
+    fases: { presentacionSeg: 12, movimientoSeg: 22, respuestaSeg: 12, respiracionSeg: 10 },
     zonasIluminadas: ['muslo_izq', 'muslo_der', 'abdomen'],
+    demostracion: { animacion: 'pasosLaterales' },
+    // Una ronda por paso: Max se mueve al MISMO lado de la pantalla que los
+    // niños (efecto espejo, mejora M9), nunca al contrario.
+    pasos: [
+      { ladoPantalla: 'derecha', animacion: 'esquivarDerecha', colorHuella: HUELLA.derecha },
+      { ladoPantalla: 'izquierda', animacion: 'esquivarIzquierda', colorHuella: HUELLA.izquierda }
+    ],
+    respuesta: { animacion: 'esquivarDerecha' },
+    obstaculo: { forma: 'conos', color: '#F03D8B', colorSecundario: '#ffffff', anchoPx: 240, altoPx: 230, elevacionPx: 0 },
     audioInstruccion: ['movement_dodge_01', 'movement_dodge_02', 'movement_dodge_03'],
+    audioMusculos: ['movement_dodge_mus_01', 'movement_dodge_mus_02'],
     audioRespuesta: ['movement_dodge_resp_01', 'movement_dodge_resp_02']
   },
   {
     id: 'run',
     numero: 3,
     nombre: 'Correr en el sitio',
-    accionNinos: 'Marcha o trote suave en el sitio, levantando las rodillas con calma.',
-    alternativaBajoImpacto: 'Mover los brazos como si corrieran, sin mover los pies.',
-    duracionSeg: 25,
-    pausaPrevioSeg: 10,
+    accionNinos: 'Marcha o trote suave en el sitio.',
+    alternativaBajoImpacto: 'Mover los brazos, sentados o de pie.',
+    rondas: 2,
+    fases: { presentacionSeg: 12, movimientoSeg: 24, respuestaSeg: 12, respiracionSeg: 10 },
     zonasIluminadas: ['muslo_izq', 'muslo_der', 'pantorrilla_izq', 'pantorrilla_der'],
+    demostracion: { animacion: 'correr' },
+    respuesta: { animacion: 'correr' },
+    obstaculo: { forma: 'meta', color: '#3DF0A3', colorSecundario: '#10131a', anchoPx: 620, altoPx: 320, elevacionPx: 0 },
     audioInstruccion: ['movement_run_01', 'movement_run_02', 'movement_run_03'],
+    audioMusculos: ['movement_run_mus_01', 'movement_run_mus_02'],
     audioRespuesta: ['movement_run_resp_01', 'movement_run_resp_02']
   },
   {
     id: 'squat',
     numero: 4,
     nombre: 'Agacharse',
-    accionNinos: 'Flexionar suavemente las rodillas hacia abajo y volver a subir.',
-    alternativaBajoImpacto: 'Inclinar apenas el torso hacia adelante, sin doblar las rodillas.',
-    duracionSeg: 20,
-    pausaPrevioSeg: 10,
-    zonasIluminadas: ['muslo_izq', 'muslo_der', 'espalda_inf', 'abdomen'],
+    accionNinos: 'Doblar las rodillas despacio y subir.',
+    alternativaBajoImpacto: 'Inclinar el torso, sin doblar rodillas.',
+    rondas: 2,
+    fases: { presentacionSeg: 12, movimientoSeg: 18, respuestaSeg: 12, respiracionSeg: 10 },
+    // La espalda de abajo también trabaja al agacharse, pero es una zona de
+    // la vista posterior: iluminarla de frente pondría un músculo de la
+    // espalda sobre la barriga de Max (ARQUITECTURA.md §4.2). Se ilumina
+    // solo lo que de verdad se ve de frente, y Max nombra lo que ilumina.
+    zonasIluminadas: ['muslo_izq', 'muslo_der', 'abdomen'],
+    demostracion: { animacion: 'agacharseYSubir', repetirCadaMs: 1700 },
+    respuesta: { animacion: 'agacharseYSubir' },
+    // La barrera pasa justo por encima de la cabeza de Max agachado y por
+    // debajo de la de Max de pie: su borde inferior queda en y = 252 y la
+    // coronilla va de 198 (de pie) a 272 (agachado), medido sobre el rig.
+    // Con cualquier otra altura, o no hace falta agacharse o no se libra.
+    obstaculo: { forma: 'barrera', color: '#8B3DF0', colorSecundario: '#ffd166', anchoPx: 560, altoPx: 90, elevacionPx: 790 },
     audioInstruccion: ['movement_squat_01', 'movement_squat_02', 'movement_squat_03'],
+    audioMusculos: ['movement_squat_mus_01', 'movement_squat_mus_02'],
     audioRespuesta: ['movement_squat_resp_01', 'movement_squat_resp_02']
   },
   {
     id: 'dance',
     numero: 5,
     nombre: 'Bailar',
-    accionNinos: 'Movimiento libre de brazos, cadera y piernas durante 15 a 20 segundos.',
-    alternativaBajoImpacto: 'Mover solo los brazos al ritmo de la música, sentado o de pie.',
-    duracionSeg: 18,
-    pausaPrevioSeg: 5,
+    accionNinos: 'Movimiento libre de brazos y piernas.',
+    alternativaBajoImpacto: 'Mover solo los brazos al ritmo.',
+    rondas: 2,
+    fases: { presentacionSeg: 12, movimientoSeg: 28, respuestaSeg: 14, respiracionSeg: 12 },
     zonasIluminadas: ['brazo_sup_izq', 'brazo_sup_der', 'abdomen', 'pantorrilla_izq', 'pantorrilla_der'],
+    demostracion: { animacion: 'bailar' },
+    respuesta: { animacion: 'bailar' },
+    // El último reto no trae nada que superar: vienen notas de música. Nadie
+    // esquiva nada, se baila (ESPECIFICACION.md §6: «Max baila y celebra»).
+    obstaculo: { forma: 'notas', color: '#ffd166', colorSecundario: '#C93DF0', anchoPx: 300, altoPx: 300, elevacionPx: 320 },
     audioInstruccion: ['movement_dance_01', 'movement_dance_02', 'movement_dance_03'],
+    audioMusculos: ['movement_dance_mus_01', 'movement_dance_mus_02'],
     audioRespuesta: ['movement_dance_resp_01', 'movement_dance_resp_02']
   }
 ];
 
+// Duración de un reto a ritmo normal, sin que el facilitador extienda ni
+// salte nada. Es un dato derivado: nadie escribe el total a mano y, por
+// tanto, nadie lo puede dejar desactualizado.
+export function duracionDeReto(reto) {
+  const { presentacionSeg = 0, movimientoSeg = 0, respuestaSeg = 0, respiracionSeg = 0 } = reto.fases || {};
+  const rondas = Math.max(1, reto.rondas || 1);
+  return presentacionSeg + rondas * (movimientoSeg + respuestaSeg) + respiracionSeg;
+}
+
+export const RETOS = RETOS_BASE.map((reto) => ({
+  ...reto,
+  duracionSeg: duracionDeReto(reto)
+}));
+
 export const TOTAL_RETOS = RETOS.length;
+
+// Duración del circuito completo, celebración incluida. La especificación
+// pide 7-9 minutos (420-540 s) para esta etapa; `npm run datos:validar` y
+// `npm run pruebas` lo comprueban, así que subir un tiempo de más en esta
+// tabla falla la verificación en vez de alargar la actividad en silencio.
+export const DURACION_TOTAL_SEG =
+  RETOS.reduce((suma, reto) => suma + reto.duracionSeg, 0) + CIERRE_SEG;
+
+export const DURACION_OBJETIVO_SEG = { minimo: 420, maximo: 540 };
+
+// Cuántas respuestas de Max tiene el circuito completo. La barra de energía
+// solo sube y se reparte entre todas: es cooperativa, sin puntajes
+// individuales ni penalizaciones (mejora M9, ESPECIFICACION.md §6.1).
+export const PASOS_DE_ENERGIA = RETOS.reduce(
+  (suma, reto) => suma + Math.max(1, reto.rondas || 1),
+  0
+);
+
+// Disposición de la escena en píxeles de diseño (1920 × 1080).
+//
+// Max se queda en la misma línea de suelo y a la misma escala que en las
+// demás etapas (`muscles.js` e `introDisposicion.js`: origen y = 1042,
+// escala 0,45), para que no cambie de tamaño al pasar de etapa. Lo que
+// cambia es lo que hay alrededor.
+// Max se queda en la misma línea de suelo y a la misma escala que en las
+// demás etapas (`muscles.js` e `introDisposicion.js`), para que no cambie de
+// tamaño al pasar de etapa.
+const MAX = { origen: { x: 960, y: 1042 }, escala: 0.45 };
+
+// Perspectiva frontal: los obstáculos salen del punto de fuga y crecen hasta
+// llegar a los pies de Max (src/app/Perspectiva.js).
+//
+// El punto de fuga está a la DERECHA de Max y no detrás de él, y esa es la
+// decisión que hace que la escena se entienda: con el punto de fuga sobre su
+// pecho, todo lo que viene de lejos nace tapado por su propio cuerpo y los
+// niños no ven venir nada. Desplazado, el obstáculo aparece junto a él,
+// crece en diagonal y le llega a los pies.
+const ESCENARIO = {
+  fugaX: 1400,
+  horizonteY: 620,
+  sueloY: MAX.origen.y,
+  // Las líneas de la pista se prolongan hasta el borde de la pantalla, no
+  // hasta los pies de Max: si pararan ahí se vería dónde acaba el mundo.
+  limiteY: 1080,
+  // Tamaño aparente de un obstáculo en el punto de fuga.
+  escalaLejos: 0.08,
+  carrilLejosPx: 0,
+  // El carril termina justo donde está Max, derivado de su posición: nadie
+  // tiene que mantener dos números a mano que signifiquen lo mismo.
+  carrilCercaPx: MAX.origen.x - 1400,
+  colorCielo: 0x1b2a4a,
+  colorSuelo: 0x24415c,
+  colorLineas: 0xffffff,
+  lineas: 9,
+  anchoPistaPx: 1500,
+  // Avance al que el obstáculo se queda esperando mientras los niños se
+  // mueven (0,82 = cerca y ya bien visible, todavía sin llegar), avance al
+  // que Max lo supera y avance al que acaba de pasar de largo.
+  avanceEspera: 0.82,
+  avanceLlegada: 1,
+  avanceSalida: 1.45,
+  salidaMs: 520
+};
+
+// Disposición de la escena en píxeles de diseño (1920 × 1080).
+export const DISPOSICION = {
+  max: MAX,
+  escenario: ESCENARIO,
+
+  // Pasos laterales: cuánto se mueve Max en pantalla y cómo son las huellas
+  // de colores (mejora M9).
+  pasoLateral: {
+    desplazamientoPx: 260,
+    duracionMs: 520,
+    esperaMs: 320,
+    huellaAnchoPx: 150,
+    // Las huellas van justo delante de los pies de Max, pero por encima de
+    // la línea de suelo: apoyadas en ella se salían por el borde inferior
+    // de la pantalla de 1080.
+    huellaDesplazamientoY: -36
+  },
+
+  hud: {
+    alto: 88,
+    titulo: { x: 48, y: 44 },
+    reto: { x: 1872, y: 44 }
+  },
+
+  // Barra de energía del equipo: arriba, ancha y por encima de la cabeza de
+  // Max (que empieza en y ≈ 198 con esta escala), para que se vea desde el
+  // fondo del salón.
+  energia: {
+    x: 430,
+    y: 110,
+    ancho: 1130,
+    alto: 48,
+    radio: 24,
+    rotulo: { x: 48, y: 134 }
+  },
+
+  // Anillo «tiempo para moverse» a la derecha, lejos de Max y del globo.
+  anillo: { x: 1650, y: 330, radio: 130, grosor: 26 },
+
+  // Globo de diálogo a la izquierda: el rabito apunta a Max, que está en el
+  // centro (DialogueBox dibuja la punta en su borde derecho).
+  dialogo: { x: 40, y: 180, ancho: 520, alto: 300 },
+
+  // Tarjeta del facilitador: lo que hacen los niños y la alternativa de bajo
+  // impacto, siempre a la vista (ESPECIFICACION.md §6.1).
+  //
+  // Va en la mitad izquierda, entre el globo de Max y el borde superior de
+  // la franja del subtítulo grande (que es DOM, vive abajo a la izquierda y
+  // puede ocupar dos líneas de 56 px: de y ≈ 790 para abajo). Ese hueco es
+  // el que fija su altura, y por eso sus textos están acotados a dos líneas
+  // en `datos:validar`: una tercera línea se metería debajo del subtítulo,
+  // que es justo donde el adulto no la puede leer.
+  facilitador: {
+    x: 40,
+    y: 488,
+    ancho: 560,
+    alto: 298,
+    relleno: 22,
+    // Texto para el adulto, no para los niños: la misma familia de tamaños
+    // que el chequeo previo y el panel técnico (ARQUITECTURA.md §5.2 fija
+    // los 48 px para lo que leen los niños desde el fondo del salón).
+    tamanoRotulo: 30,
+    tamanoTexto: 40,
+    // Dos líneas de 40 px más su rótulo: el bloque de «Los niños» empieza
+    // arriba y el de la alternativa, 144 px más abajo.
+    saltoBloque: 144
+  },
+
+  // Controles del facilitador: discretos, al 25 % de opacidad y con
+  // pulsación sostenida, igual que en MuscleScene (ARQUITECTURA.md §1.5 y
+  // §5.4), para que un niño que toque la esquina no los dispare.
+  controles: {
+    y: 1012,
+    lado: 72,
+    separacion: 96,
+    xDerecha: 1856,
+    ayuda: { x: 1892, y: 944 }
+  },
+
+  // El panel del modo técnico va sobre la columna izquierda (globo y
+  // tarjeta) y no sobre Max: lo que se está mirando mientras se verifica la
+  // etapa es él y el obstáculo que le llega.
+  depuracion: { paso: 128, info: { x: 48, y: 150 } }
+};
 
 export function retoPorId(id) {
   return RETOS.find((reto) => reto.id === id) || null;
@@ -86,4 +321,11 @@ export function retoPorId(id) {
 
 export function retoPorNumero(numero) {
   return RETOS.find((reto) => reto.numero === numero) || null;
+}
+
+// El paso lateral que le toca a una ronda (solo el reto de esquivar los
+// declara). Devuelve null cuando el reto no mueve a Max de lado.
+export function pasoDeRonda(reto, ronda) {
+  if (!Array.isArray(reto?.pasos) || reto.pasos.length === 0) return null;
+  return reto.pasos[(Math.max(1, ronda) - 1) % reto.pasos.length];
 }

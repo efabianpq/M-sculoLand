@@ -118,6 +118,30 @@ export function zonasDeVista(vista) {
   return ZONAS.filter((zona) => zona.vista === vista);
 }
 
+export function zonaPorId(id) {
+  return ZONAS.find((zona) => zona.id === id) || null;
+}
+
+// La zona espejo: el MISMO músculo del otro lado del cuerpo. Devuelve null
+// para las zonas centrales (pecho, abdomen, espalda), que no tienen pareja.
+//
+// Sirve para una sola cosa, y conviene decir cuál: el arte de un overlay
+// está dibujado en el sitio que le toca en SU vista, así que una zona
+// posterior dibujada sobre el rig frontal cae en el lado contrario de la
+// pantalla (§4.2, la trampa de izquierda y derecha). Colgándola de la pieza
+// de su zona espejo —que en la otra vista es justo la que ocupa ese sitio—
+// el overlay queda donde el arte lo puso y además viaja con la extremidad
+// correcta. Solo es legítimo cuando el PAR entero se dibuja a la vez: la
+// unión de las dos piezas es simétrica respecto a x = 768, y entonces
+// ninguna queda en el lado equivocado.
+export function zonaEspejoDe(id) {
+  const zona = zonaPorId(id);
+  if (!zona || !zona.lado) return null;
+  const contrario = zona.lado === 'izq' ? 'der' : 'izq';
+  const idEspejo = `${zona.id.slice(0, -zona.lado.length)}${contrario}`;
+  return zonaPorId(idEspejo);
+}
+
 export function estaHabilitada(numero) {
   return ZONAS_HABILITADAS.includes(numero);
 }

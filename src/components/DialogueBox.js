@@ -87,6 +87,11 @@ export default class DialogueBox {
     });
   }
 
+  setProfundidad(valor) {
+    this.contenedor.setDepth(valor);
+    return this;
+  }
+
   cancelarTemporizador() {
     if (this.temporizador) {
       this.temporizador.remove(false);
