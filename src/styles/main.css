@@ -78,6 +78,18 @@ html, body {
   pointer-events: auto;
 }
 
+/* Video composite de la introducción (ARQUITECTURA.md §4, tipo "video" del
+   manifiesto): se superpone exactamente sobre el canvas, que ya quedó
+   escalado en modo FIT. IntroScene actualiza left/top/width/height en cada
+   "resize" para que siga calzando si la ventana cambia de tamaño. */
+.intro-video {
+  position: fixed;
+  z-index: 40;
+  background: #000;
+  object-fit: contain;
+  pointer-events: none;
+}
+
 /* Panel del facilitador (§5.4): oculto fuera de la vista de los niños,
    `inert` + aria-hidden mientras está cerrado, se desliza desde el borde
    derecho. */
