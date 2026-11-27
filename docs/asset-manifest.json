@@ -328,6 +328,16 @@
       "estado": "placeholder"
     },
     {
+      "id": "bg_hydration",
+      "tipo": "fondo",
+      "ruta": "assets/backgrounds/hydration/bg_hydration.png",
+      "ancho": 1920,
+      "alto": 1080,
+      "lienzoComun": false,
+      "requiereAlfa": false,
+      "estado": "placeholder"
+    },
+    {
       "id": "food_frutas",
       "tipo": "alimento",
       "ruta": "assets/food/food_frutas.png",
@@ -491,6 +501,13 @@
       "id": "sfx_celebracion",
       "tipo": "sfx",
       "ruta": "assets/audio/sfx/sfx_celebracion.wav",
+      "estado": "placeholder",
+      "opcional": true
+    },
+    {
+      "id": "sfx_bebida",
+      "tipo": "sfx",
+      "ruta": "assets/audio/sfx/sfx_bebida.wav",
       "estado": "placeholder",
       "opcional": true
     },
