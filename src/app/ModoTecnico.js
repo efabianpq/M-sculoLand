@@ -1,4 +1,4 @@
-import { LIENZO, PIVOTE_PX, aLocal, aPantalla } from './Lienzo.js';
+import { LIENZO, aLocal, aPantalla, pivoteDe } from './Lienzo.js';
 
 const FUENTE = 'Consolas, Courier New, monospace';
 const COLORES = {
@@ -26,8 +26,13 @@ const COLORES = {
 // Las etiquetas van en espacio de pantalla, convertidas con Lienzo.aPantalla,
 // para que el texto no se escale a 0,45 y quede ilegible.
 export default class ModoTecnico {
-  constructor(escena, { lienzo, zonas, origen, escala, paso, info, estaHabilitada, avisos = [] }) {
+  constructor(escena, { lienzo, canvas = LIENZO, zonas, origen, escala, paso, info, estaHabilitada, avisos = [] }) {
     this.escena = escena;
+    // El lienzo que se está comprobando: el del Max ilustrado (1000 × 1250)
+    // o el del manifiesto. Todas las medidas del panel salen de aquí, así
+    // que la cuadrícula siempre es la del sistema de coordenadas real.
+    this.canvas = canvas;
+    this.pivote = pivoteDe(canvas);
     this.zonas = zonas;
     this.origen = origen;
     this.escala = escala;
@@ -84,26 +89,27 @@ export default class ModoTecnico {
     g.clear();
     this.etiquetas.removeAll(true);
 
-    const [x0, y0] = aLocal([0, 0]);
+    const { canvas } = this;
+    const [x0, y0] = aLocal([0, 0], canvas);
 
     // Cuadrícula del lienzo cada `paso` px.
     g.lineStyle(this.grosor(1), COLORES.cuadricula, 0.16);
-    for (let x = 0; x <= LIENZO.ancho; x += this.paso) {
-      g.lineBetween(x0 + x, y0, x0 + x, y0 + LIENZO.alto);
+    for (let x = 0; x <= canvas.ancho; x += this.paso) {
+      g.lineBetween(x0 + x, y0, x0 + x, y0 + canvas.alto);
     }
-    for (let y = 0; y <= LIENZO.alto; y += this.paso) {
-      g.lineBetween(x0, y0 + y, x0 + LIENZO.ancho, y0 + y);
+    for (let y = 0; y <= canvas.alto; y += this.paso) {
+      g.lineBetween(x0, y0 + y, x0 + canvas.ancho, y0 + y);
     }
 
     // Borde del lienzo común, eje de simetría y línea de suelo.
     g.lineStyle(this.grosor(3), COLORES.borde, 0.9);
-    g.strokeRect(x0, y0, LIENZO.ancho, LIENZO.alto);
+    g.strokeRect(x0, y0, canvas.ancho, canvas.alto);
 
     g.lineStyle(this.grosor(2), COLORES.eje, 0.8);
-    g.lineBetween(x0 + LIENZO.ejeSimetria, y0, x0 + LIENZO.ejeSimetria, y0 + LIENZO.alto);
+    g.lineBetween(x0 + canvas.ejeSimetria, y0, x0 + canvas.ejeSimetria, y0 + canvas.alto);
 
     g.lineStyle(this.grosor(2), COLORES.suelo, 0.9);
-    g.lineBetween(x0, y0 + LIENZO.lineaSuelo, x0 + LIENZO.ancho, y0 + LIENZO.lineaSuelo);
+    g.lineBetween(x0, y0 + canvas.lineaSuelo, x0 + canvas.ancho, y0 + canvas.lineaSuelo);
 
     this.zonas.forEach((zona) => this.dibujarZona(g, zona));
     this.dibujarPanel();
@@ -116,22 +122,22 @@ export default class ModoTecnico {
 
     // Zona táctil declarada en muscles.js.
     const [tx, ty, tw, th] = zona.zonaTactil;
-    const [tlx, tly] = aLocal([tx, ty]);
+    const [tlx, tly] = aLocal([tx, ty], this.canvas);
     g.lineStyle(this.grosor(1), COLORES.tactil, alfa * 0.6);
     g.strokeRect(tlx, tly, tw, th);
 
     // Borde de la pieza: la caja esperada del overlay.
     const [cx, cy, cw, ch] = zona.cajaEsperada;
-    const [clx, cly] = aLocal([cx, cy]);
+    const [clx, cly] = aLocal([cx, cy], this.canvas);
     g.lineStyle(this.grosor(habilitada ? 3 : 2), color, alfa);
     g.strokeRect(clx, cly, cw, ch);
 
     // Punto en el ancla.
-    const [alx, aly] = aLocal(zona.ancla);
+    const [alx, aly] = aLocal(zona.ancla, this.canvas);
     g.fillStyle(color, alfa);
     g.fillCircle(alx, aly, this.grosor(5));
 
-    const [px, py] = aPantalla(zona.ancla, { escala: this.escala, origen: this.origen });
+    const [px, py] = aPantalla(zona.ancla, { escala: this.escala, origen: this.origen, lienzo: this.canvas });
     const etiqueta = this.escena.add
       .text(px, py, `${zona.numero} ${zona.id}`, {
         fontFamily: FUENTE,
@@ -145,11 +151,11 @@ export default class ModoTecnico {
   }
 
   dibujarPanel() {
-    const { ancho, alto, ejeSimetria, lineaSuelo } = LIENZO;
+    const { ancho, alto, ejeSimetria, lineaSuelo } = this.canvas;
     const lineas = [
       'MODO TECNICO (D)',
       `lienzo  ${ancho} x ${alto}  paso ${this.paso} px`,
-      `pivote  ${PIVOTE_PX.x.toFixed(0)}, ${PIVOTE_PX.y.toFixed(0)}  (eje ${ejeSimetria}, suelo ${lineaSuelo})`,
+      `pivote  ${this.pivote.x.toFixed(0)}, ${this.pivote.y.toFixed(0)}  (eje ${ejeSimetria}, suelo ${lineaSuelo})`,
       `escala  ${this.escala}  origen ${this.origen.x}, ${this.origen.y}`,
       `zonas   ${this.zonas.length} declaradas, ${this.zonas.filter((z) => this.estaHabilitada(z.numero)).length} habilitadas`,
       'verde: borde del lienzo | amarillo: eje | rojo: linea de suelo',

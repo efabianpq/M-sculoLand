@@ -5,7 +5,7 @@ import ProgresoDescanso from '../app/ProgresoDescanso.js';
 import audioManager from '../audio/AudioManager.js';
 import { assetDe, rutaDeAsset } from '../app/Manifiesto.js';
 import DialogueBox from '../components/DialogueBox.js';
-import MaxCharacter from '../components/MaxCharacter.js';
+import MaxActor from '../game/MaxActor.js';
 import { DISPOSICION, TIEMPOS } from '../data/sleepDisposicion.js';
 import { GUION } from '../data/guion.js';
 import { zonaPorId } from '../data/muscles.js';
@@ -18,6 +18,9 @@ const PROFUNDIDAD = {
   fondo: -30,
   velo: -20,
   cama: 0,
+  // Max va POR ENCIMA de la cama: al acostarse se tumba sobre ella, y con
+  // la misma profundidad el rectángulo de la cama lo taparía por completo.
+  max: 20,
   luna: 10,
   interfaz: 100,
   controles: 800
@@ -71,7 +74,7 @@ export default class SleepScene extends Phaser.Scene {
     });
 
     this.load.image(FONDO, rutaDeAsset(FONDO));
-    MaxCharacter.precargar(this, { vista: 'frontal' });
+    MaxActor.precargar(this, { estado: 'musculoso', acciones: ['idle', 'hablar', 'dormir', 'celebrar'] });
   }
 
   create(datos = {}) {
@@ -205,7 +208,8 @@ export default class SleepScene extends Phaser.Scene {
   }
 
   construirMax() {
-    this.max = new MaxCharacter(this, { ...DISPOSICION.max, vista: 'frontal', estado: 'musculoso' });
+    this.max = new MaxActor(this, { ...DISPOSICION.max, vista: 'frontal', estado: 'musculoso' });
+    this.max.setProfundidad(PROFUNDIDAD.max);
     this.max.setExpresion('cansancio');
     this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
   }
@@ -241,10 +245,12 @@ export default class SleepScene extends Phaser.Scene {
   }
 
   construirDialogo() {
-    const { origen, escala } = DISPOSICION.max;
-    const [, anclaPechoY] = zonaPorId('pecho').ancla;
+    // El rabito del globo apunta al pecho de Max. El punto sale del ancla
+    // de la zona del pecho convertida por el propio actor, así que sigue
+    // apuntando bien aunque cambien su escala, su posición o el lienzo.
+    const pecho = this.max.puntoDelLienzo(zonaPorId('pecho').ancla);
     this.dialogo = new DialogueBox(this, DISPOSICION.dialogo, {
-      apuntarA: { x: origen.x, y: origen.y + (anclaPechoY - 1980) * escala }
+      apuntarA: pecho
     });
     this.dialogo.setProfundidad(PROFUNDIDAD.interfaz);
   }
@@ -347,9 +353,10 @@ export default class SleepScene extends Phaser.Scene {
   construirModoTecnico() {
     this.modoTecnico = new ModoTecnico(this, {
       lienzo: this.max.lienzo,
+      canvas: MaxActor.LIENZO,
       zonas: [],
       origen: DISPOSICION.max.origen,
-      escala: DISPOSICION.max.escala,
+      escala: this.max.escala,
       paso: DISPOSICION.depuracion.paso,
       info: DISPOSICION.depuracion.info,
       estaHabilitada: () => false,
@@ -394,7 +401,11 @@ export default class SleepScene extends Phaser.Scene {
       }
     });
 
-    this.max.reproducirAnimacion('dormir', {
+    // Acostarse no es un clip: la Fase 3 no entregó M14, y M15 (dormir) ya
+    // viene dibujada tumbada. MaxActor lo resuelve llevándolo a la cama con
+    // un fundido corto y dejándolo en el bucle de dormir.
+    this.max.acostar({
+      destino: DISPOSICION.max.origenAcostado,
       movimientoReducido: reducido,
       alTerminar: () => {
         if (this.cerrando) return;
@@ -420,13 +431,13 @@ export default class SleepScene extends Phaser.Scene {
       ease: 'Sine.easeInOut'
     });
 
-    this.max.detenerAnimacion();
-    this.max.setExpresion('alegria');
-    this.max.reproducirAnimacion('celebrar', {
+    this.max.despertar({
+      destino: DISPOSICION.max.origen,
       movimientoReducido: this.movimientoReducido,
       alTerminar: () => {
         if (this.cerrando || !this.max) return;
-        this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
+        this.max.setExpresion('alegria');
+        this.max.play('celebrar');
       }
     });
 
@@ -442,9 +453,10 @@ export default class SleepScene extends Phaser.Scene {
     this.progreso.reiniciar();
     this.velo.setAlpha(0);
     this.luna.setAlpha(0);
-    this.max.detenerAnimacion();
+    this.max.detenerAnimacion({ volverAReposo: false });
+    this.max.lienzo.setAngle(0).setAlpha(1);
+    this.max.setPosicion(DISPOSICION.max.origen.x, DISPOSICION.max.origen.y);
     this.max.setExpresion('cansancio');
-    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
     this.decir(GUION.sleep[0]);
   }
 

@@ -1,32 +1,32 @@
-import Phaser from 'phaser';
-
 import audioManager from '../audio/AudioManager.js';
 import {
-  ANIMACIONES,
+  ALIAS_EXPRESION,
+  DESVIO_PIES,
   EXPRESIONES,
   FACTOR_ESCALA_ANIMACION_SOBRE_BASE,
   GRUPOS_POR_ESTADO,
-  LINEA_PISO_ANIMACION,
+  LIENZO_ANIMACION,
+  LIENZO_MAX,
   PAGINAS_ATLAS,
+  PIVOTE_MAX,
+  VISTAS_BASE,
   animacion,
   fotogramaBase,
   fotogramaExpresion,
+  paginasDeAcciones,
   ubicacionFotograma
 } from '../data/maxAnimaciones.js';
 
-// Dimensiones y línea de pies de cada lienzo (docs/INFORME_ARTE.md, medidas
-// reales con validar-entrega.mjs — no asumidas del encargo). El de
-// animación viene de maxAnimaciones.js porque ahí es donde vive el dato
-// generado; el de bases es una constante propia porque Fase 1/2 no generan
-// un manifiesto de atlas con ese dato.
-const ALTO_LIENZO_BASE = 1250;
-const PIES_Y_BASE = 1190;
-const ALTURA_PERSONAJE_BASE = 940;
-const ALTO_LIENZO_ANIMACION = 800;
-
-const ALTO_POR_DEFECTO = 820;
+const ESTADOS = ['delgado', 'musculoso'];
+const EXPRESION_DE_LA_BASE = 'alegria';
 const RESPIRACION_MS = 2800;
 const RESPIRACION_ESCALA = 1.015;
+const GIRO_MS = 460;
+
+// Escala del sprite de clip dentro del lienzo común: los fotogramas de
+// animación vienen a 0,64x el tamaño de las bases, así que se agrandan para
+// que Max mida lo mismo esté quieto o animado (Tarea 4 del encargo).
+const ESCALA_CLIP = 1 / FACTOR_ESCALA_ANIMACION_SOBRE_BASE;
 
 const avisados = new Set();
 function avisarUnaVez(clave, mensaje) {
@@ -46,48 +46,108 @@ function paginasDeEstado(estado) {
   return PAGINAS_ATLAS.filter((pagina) => grupos.has(pagina.grupo));
 }
 
-// Max ilustrado: monta PNG reales (bases, expresiones y animaciones de
-// Fase 1-3) en vez del rig por código de src/components/MaxCharacter.js.
-// Sistema paralelo e independiente — las escenas de producción siguen
-// usando MaxCharacter tal cual; esto solo lo usa src/scenes/PruebaMax.js
-// hasta que una tarea futura decida migrarlas.
+// Max, el personaje protagonista: PNG ilustrados de la entrega de arte
+// (Fases 1-3) montados sobre el lienzo común de 1000 × 1250 con el pivote en
+// la línea de pies (ARQUITECTURA.md §4.1, decisión D1).
+//
+// Cómo funciona, en tres ideas:
+//
+// 1. El contenedor `lienzo` se coloca en el pivote y se escala UNA vez. Todo
+//    lo que cuelga de él —el cuerpo, los 16 overlays, la cuadrícula del modo
+//    técnico— vive en coordenadas de lienzo, así que la alineación queda
+//    garantizada por construcción y no por medir con cuidado.
+// 2. Dentro hay un solo sprite. Una pose fija (base o expresión) usa el
+//    lienzo de 1000 × 1250 con los pies en y = 1190; un clip usa el de
+//    640 × 800 con los pies en y = 760 y se agranda 1/0,64. Las dos cosas se
+//    anclan al MISMO punto del lienzo, de modo que Max no da un salto al
+//    pasar de estar quieto a moverse.
+// 3. Lo que el arte no entregó no se inventa: `maxAnimaciones.js` dice qué
+//    acción es real, cuál es provisional y cuál se resuelve con un
+//    sustituto o con un tween (girar, acostarse, despertar).
+//
+// Las escenas no tocan nada de esto: piden estado, orientación, expresión y
+// animación.
 export default class MaxActor {
-  // Carga las páginas de atlas que necesita este estado (y las que
-  // comparten max-base). Llamar una vez por estado usado en la escena,
-  // desde preload(); Phaser deduplica si ya está en caché.
-  static precargar(escena, { estados = ['delgado', 'musculoso'] } = {}) {
+  static get LIENZO() {
+    return LIENZO_MAX;
+  }
+
+  // Carga solo las páginas de atlas que la escena va a usar.
+  //
+  // `acciones` es la forma recomendada: trae las bases, las expresiones y
+  // exactamente las páginas de esos clips. `estados` carga todo lo de un
+  // estado físico y se reserva para el banco de pruebas, que sí los usa
+  // todos.
+  static precargar(escena, { estado = null, estados = null, acciones = null } = {}) {
+    const paginas =
+      acciones && estado
+        ? paginasDeAcciones(estado, acciones)
+        : (estados || [estado || 'delgado']).flatMap((e) => paginasDeEstado(e));
+
     const vistos = new Set();
-    for (const estado of estados) {
-      for (const pagina of paginasDeEstado(estado)) {
-        if (vistos.has(pagina.clave)) continue;
-        vistos.add(pagina.clave);
-        if (!escena.textures.exists(pagina.clave)) escena.load.atlas(pagina.clave, pagina.imagen, pagina.json);
-      }
+    for (const pagina of paginas) {
+      if (vistos.has(pagina.clave)) continue;
+      vistos.add(pagina.clave);
+      if (!escena.textures.exists(pagina.clave)) escena.load.atlas(pagina.clave, pagina.imagen, pagina.json);
     }
   }
 
-  constructor(scene, x, y, { estado = 'delgado', alto = ALTO_POR_DEFECTO } = {}) {
-    this.scene = scene;
-    this.estado = estado;
-    this.vista = 'frontal';
-    this.alto = alto;
+  // `escala` convierte lienzo -> pantalla, igual que la escala del Max
+  // procedural. `alto` es una comodidad para el banco de pruebas: la altura
+  // del personaje en píxeles de pantalla.
+  constructor(
+    escena,
+    {
+      origen = { x: 0, y: 0 },
+      escala = null,
+      alto = null,
+      vista = 'frontal',
+      estado = 'delgado',
+      expresion = EXPRESION_DE_LA_BASE,
+      espejo = false,
+      sombra = false
+    } = {}
+  ) {
+    this.escena = escena;
+    this.origen = { ...origen };
+    this.escala = escala ?? (alto ? alto / LIENZO_MAX.alturaPersonaje : 1);
+    this.estado = ESTADOS.includes(estado) ? estado : 'delgado';
+    this.vista = vista;
+    this.espejo = espejo;
+    this.expresion = expresion;
     this.animacionActual = null;
+    this.girando = false;
+    this.tweenGiro = null;
     this.tweenRespiracion = null;
     this.tweenSombra = null;
-
-    // Factor de tamaño (Tarea 4 del encargo): las animaciones vienen a
-    // 0,64x el tamaño de las bases, así que se les aplica 1/0,64 para que
-    // Max mida lo mismo en pantalla esté quieto o animado.
-    this.escalaBase = alto / ALTURA_PERSONAJE_BASE;
-    this.escalaAnimacion = this.escalaBase / FACTOR_ESCALA_ANIMACION_SOBRE_BASE;
+    this.musculosVisibles = new Set();
+    this._datosClipActual = null;
+    this._alTerminarExterno = null;
 
     this._contarPaginas(1);
 
-    const idInicial = fotogramaBase(estado, 'frontal');
-    const ubicacionInicial = ubicacionFotograma(idInicial);
-    this.sombra = scene.add.ellipse(x, y + 6, alto * 0.42, alto * 0.1, 0x000000, 0.28);
-    this.sprite = scene.add.sprite(x, y, ubicacionInicial.pagina, idInicial);
-    this._mostrarFotogramaBase(idInicial);
+    this.lienzo = escena.add.container(0, 0);
+    this._colocarLienzo();
+
+    // Capa de sombra: opcional porque no todas las escenas la quieren (Max
+    // acostado en la etapa de descanso no proyecta una sombra de pie).
+    this.sombra = sombra
+      ? escena.add.ellipse(0, 6 / this.escala, LIENZO_MAX.alturaPersonaje * 0.42, LIENZO_MAX.alturaPersonaje * 0.1, 0x000000, 0.28)
+      : null;
+    if (this.sombra) this.lienzo.add(this.sombra);
+
+    const idInicial = fotogramaBase(this.estado, this.vista);
+    this.sprite = escena.add.sprite(0, 0, ubicacionFotograma(idInicial)?.pagina, idInicial);
+    this.lienzo.add(this.sprite);
+
+    // Los overlays musculares cuelgan de su propia capa, encima del cuerpo:
+    // así una zona recuperada no queda tapada por el PNG del cuerpo ni se
+    // reordena cada vez que cambia el fotograma.
+    this.capaMusculos = escena.add.container(0, 0);
+    this.lienzo.add(this.capaMusculos);
+
+    this._mostrarPose(idInicial);
+    this.aplicarEspejo();
     this._iniciarRespiracion();
 
     this.sprite.on('animationcomplete', (animacionFinalizada) => this._alTerminarClip(animacionFinalizada.key));
@@ -97,80 +157,167 @@ export default class MaxActor {
 
   _contarPaginas(delta) {
     for (const pagina of paginasDeEstado(this.estado)) {
-      const actual = (referenciasPorPagina.get(pagina.clave) || 0) + delta;
-      referenciasPorPagina.set(pagina.clave, actual);
+      referenciasPorPagina.set(pagina.clave, (referenciasPorPagina.get(pagina.clave) || 0) + delta);
     }
   }
 
   destruir() {
+    this.detenerAnimacion({ volverAReposo: false });
     this._detenerRespiracion();
     this.tweenSombra?.remove();
+    this.tweenGiro?.remove();
+    this.tweenGiro = null;
+    this.girando = false;
     this._contarPaginas(-1);
     for (const [clave, cuenta] of referenciasPorPagina) {
-      if (cuenta <= 0 && this.scene.textures.exists(clave)) {
-        this.scene.textures.remove(clave);
+      if (cuenta <= 0 && this.escena.textures.exists(clave)) {
+        this.escena.textures.remove(clave);
         referenciasPorPagina.delete(clave);
       }
     }
-    this.sprite.destroy();
-    this.sombra.destroy();
+    this.lienzo.destroy();
   }
 
-  // --- Posición y tamaño -----------------------------------------------------
+  // --- Colocación ----------------------------------------------------------
 
   setPosicion(x, y) {
-    this.sprite.setPosition(x, y);
-    this.sombra.setPosition(x, y + 6);
+    this.origen = { x, y };
+    this._colocarLienzo();
+    return this;
+  }
+
+  // El lienzo se coloca `DESVIO_PIES` por debajo del origen declarado: la
+  // entrega dibuja la suela de Max unos píxeles por encima de su línea de
+  // pies nominal, y sin esta corrección Max flotaría sobre el suelo de cada
+  // escena. Es un desplazamiento del lienzo entero, así que los overlays y
+  // la cuadrícula del modo técnico viajan con él.
+  _colocarLienzo() {
+    this.lienzo.setPosition(this.origen.x, this.origen.y + DESVIO_PIES * this.escala);
+  }
+
+  setEscala(escala) {
+    this.escala = escala;
+    this._colocarLienzo();
+    this.aplicarEspejo();
+    return this;
+  }
+
+  setVisible(visible) {
+    this.lienzo.setVisible(visible);
+    return this;
+  }
+
+  setProfundidad(valor) {
+    this.lienzo.setDepth(valor);
+    return this;
+  }
+
+  // El espejo se aplica al lienzo entero, no al sprite: así los overlays y
+  // la cuadrícula del modo técnico se reflejan con él.
+  aplicarEspejo() {
+    this.lienzo.setScale(this.espejo ? -this.escala : this.escala, this.escala);
     return this;
   }
 
   get x() {
-    return this.sprite.x;
+    return this.lienzo.x;
   }
+
   get y() {
-    return this.sprite.y;
+    return this.lienzo.y;
+  }
+
+  // Un punto del lienzo común (las anclas de src/data/muscles.js, por
+  // ejemplo) en píxeles de pantalla. Lo usan los globos de diálogo para
+  // apuntar el rabito al pecho de Max sin repetir la aritmética del pivote
+  // en seis escenas.
+  puntoDelLienzo([x, y]) {
+    const signo = this.espejo ? -1 : 1;
+    return {
+      x: this.lienzo.x + signo * (x - PIVOTE_MAX[0]) * this.escala,
+      y: this.lienzo.y + (y - PIVOTE_MAX[1]) * this.escala
+    };
+  }
+
+  get tamanoLienzo() {
+    return { ancho: LIENZO_MAX.ancho, alto: LIENZO_MAX.alto };
+  }
+
+  // Caja que ocupa el lienzo en pantalla; la usa el modo de depuración.
+  get cajaEnPantalla() {
+    return {
+      x: this.origen.x - PIVOTE_MAX[0] * this.escala,
+      y: this.lienzo.y - PIVOTE_MAX[1] * this.escala,
+      ancho: LIENZO_MAX.ancho * this.escala,
+      alto: LIENZO_MAX.alto * this.escala
+    };
   }
 
   // --- Poses fijas (bases y expresiones) ------------------------------------
 
-  // Muestra un fotograma de max-base conservando el pivote en los pies.
-  // `aplicarEscala: false` lo usa girar() a mitad de tween, cuando el
-  // scaleX ya está en 0 y no se debe pisar.
-  _mostrarFotogramaBase(idFotograma, { aplicarEscala = true } = {}) {
+  // Coloca un fotograma de pose fija: lienzo de 1000 × 1250 anclado a la
+  // línea de pies. `aplicarEscala: false` lo usa el giro a mitad de tween,
+  // cuando el scaleX ya está a 0 y no se debe pisar.
+  _mostrarPose(idFotograma, { aplicarEscala = true } = {}) {
     const ubicacion = ubicacionFotograma(idFotograma);
     if (!ubicacion) {
       avisarUnaVez(`sin-fotograma-${idFotograma}`, `no se encontró el fotograma "${idFotograma}" en ningún atlas.`);
       return this;
     }
+    this.sprite.anims.stop();
     this.sprite.setTexture(ubicacion.pagina, idFotograma);
-    this.sprite.setOrigin(0.5, PIES_Y_BASE / ALTO_LIENZO_BASE);
-    if (aplicarEscala) {
-      const signo = this.sprite.flipX ? -1 : 1;
-      this.sprite.setScale(signo * this.escalaBase, this.escalaBase);
-    }
+    this.sprite.setOrigin(0.5, LIENZO_MAX.lineaSuelo / LIENZO_MAX.alto);
+    this.sprite.setPosition(0, 0);
+    if (aplicarEscala) this.sprite.setScale(1, 1);
     this.animacionActual = null;
+    this._datosClipActual = null;
+    this.capaMusculos.setVisible(true);
     return this;
   }
 
-  // API del encargo: pose fija de expresión (Fase 2). Detiene cualquier
-  // animación y vuelve a respirar en la nueva pose.
-  expresion(nombre) {
-    if (!EXPRESIONES[this.estado]?.includes(nombre)) {
-      avisarUnaVez(`expresion-${this.estado}-${nombre}`, `expresión "${nombre}" no existe para ${this.estado}; se ignora.`);
-      return this;
+  // Pose de reposo: la expresión vigente si existe para este estado, y si no
+  // la base de la vista actual (la base YA es la cara de alegría, por eso
+  // 'alegria' no tiene archivo propio).
+  _poseDeReposo() {
+    const nombre = ALIAS_EXPRESION[this.expresion] || this.expresion;
+    if (nombre !== EXPRESION_DE_LA_BASE && EXPRESIONES[this.estado]?.includes(nombre)) {
+      return fotogramaExpresion(this.estado, nombre);
     }
-    this.detenerAnimacion();
-    this._mostrarFotogramaBase(fotogramaExpresion(this.estado, nombre));
+    return fotogramaBase(this.estado, this.vista);
+  }
+
+  // Expresión: una pose fija distinta de la base. Las expresiones solo
+  // existen de frente (Fase 2), así que pedir una estando de espaldas
+  // giraría a Max sin avisar: en ese caso se queda la base posterior.
+  setExpresion(nombre) {
+    const real = ALIAS_EXPRESION[nombre] || nombre;
+    if (real !== EXPRESION_DE_LA_BASE && !EXPRESIONES[this.estado]?.includes(real)) {
+      avisarUnaVez(`expresion-${this.estado}-${real}`, `la expresión "${real}" no existe para ${this.estado}; se usa la base.`);
+      this.expresion = EXPRESION_DE_LA_BASE;
+    } else {
+      this.expresion = real;
+    }
+    this.detenerAnimacion({ volverAReposo: false });
+    this._mostrarPose(this.vista === 'frontal' ? this._poseDeReposo() : fotogramaBase(this.estado, this.vista));
     this._iniciarRespiracion();
     return this;
   }
 
+  // Nombre del encargo para lo mismo.
+  expresionDe(nombre) {
+    return this.setExpresion(nombre);
+  }
+
+  // Respiración de las poses fijas. Los clips no la llevan: ya respiran
+  // ellos (idle son 8 fotogramas dibujados), y encimarle un tween de escala
+  // haría que Max "latiera" dos veces a la vez.
   _iniciarRespiracion() {
     this._detenerRespiracion();
-    this.tweenRespiracion = this.scene.tweens.add({
+    if (this.animacionActual) return;
+    this.tweenRespiracion = this.escena.tweens.add({
       targets: this.sprite,
-      scaleX: { from: this.sprite.scaleX, to: this.sprite.scaleX * RESPIRACION_ESCALA },
-      scaleY: { from: this.sprite.scaleY, to: this.sprite.scaleY * RESPIRACION_ESCALA },
+      scaleX: { from: 1, to: RESPIRACION_ESCALA },
+      scaleY: { from: 1, to: RESPIRACION_ESCALA },
       duration: RESPIRACION_MS,
       yoyo: true,
       repeat: -1,
@@ -183,47 +330,170 @@ export default class MaxActor {
     this.tweenRespiracion = null;
   }
 
+  // --- Estado físico y orientación ------------------------------------------
+
+  setEstadoFisico(estado) {
+    if (!ESTADOS.includes(estado) || estado === this.estado) return this;
+    this._contarPaginas(-1);
+    this.estado = estado;
+    this._contarPaginas(1);
+    this.detenerAnimacion({ volverAReposo: false });
+    this._mostrarPose(this._poseDeReposo());
+    this._iniciarRespiracion();
+    return this;
+  }
+
+  setOrientacion(vista, { espejo = false } = {}) {
+    if (!VISTAS_BASE[this.estado]?.includes(vista)) {
+      avisarUnaVez(`vista-${vista}`, `la vista "${vista}" no existe en el arte ilustrado; se ignora.`);
+      return this;
+    }
+    this.vista = vista;
+    this.espejo = espejo;
+    this.detenerAnimacion({ volverAReposo: false });
+    this._mostrarPose(this._poseDeReposo());
+    this.aplicarEspejo();
+    this._iniciarRespiracion();
+    return this;
+  }
+
+  // Giro entre frontal y posterior (sustituto de D6, que la Fase 3 no
+  // entregó). Max se estrecha hasta quedar de canto, cambia de vista en ese
+  // instante —cuando no hay nada que ver— y vuelve a abrirse. No hay
+  // parpadeo: ninguna propiedad va y vuelve más de una vez.
+  //
+  // `alCambiar` se llama justo en el punto de canto: es donde la escena
+  // vuelve a montar los overlays de la vista nueva.
+  girarA(vista, { duracionMs = GIRO_MS, movimientoReducido = false, alCambiar = null, alTerminar = null } = {}) {
+    if (vista === this.vista) {
+      alCambiar?.();
+      alTerminar?.();
+      return this;
+    }
+
+    if (movimientoReducido) {
+      this.setOrientacion(vista, { espejo: this.espejo });
+      alCambiar?.();
+      alTerminar?.();
+      return this;
+    }
+
+    this.detenerAnimacion({ volverAReposo: false });
+    this._detenerRespiracion();
+
+    const signo = () => (this.espejo ? -1 : 1) * this.escala;
+    const canto = { factor: 1 };
+    const aplicar = () => this.lienzo.setScale(signo() * canto.factor, this.escala);
+    const mitad = duracionMs / 2;
+
+    this.girando = true;
+    this.tweenGiro = this.escena.tweens.add({
+      targets: canto,
+      factor: 0.06,
+      duration: mitad,
+      ease: 'Sine.easeIn',
+      onUpdate: aplicar,
+      onComplete: () => {
+        this.vista = vista;
+        this._mostrarPose(this._poseDeReposo());
+        aplicar();
+        alCambiar?.();
+        this.tweenGiro = this.escena.tweens.add({
+          targets: canto,
+          factor: 1,
+          duration: mitad,
+          ease: 'Sine.easeOut',
+          onUpdate: aplicar,
+          onComplete: () => {
+            this.girando = false;
+            this.tweenGiro = null;
+            this.aplicarEspejo();
+            this._iniciarRespiracion();
+            alTerminar?.();
+          }
+        });
+      }
+    });
+    return this;
+  }
+
+  // Alterna frontal <-> posterior (API corta del encargo).
+  girar(opciones = {}) {
+    return this.girarA(this.vista === 'posterior' ? 'frontal' : 'posterior', opciones);
+  }
+
+  // Corta un giro a medias y deja a Max abierto del todo. Lo necesita el
+  // reinicio del facilitador: si alguien pulsa «reiniciar» justo mientras
+  // Max da la vuelta, la etapa no puede quedarse con el personaje de canto.
+  cancelarGiro() {
+    if (!this.tweenGiro) return this;
+    this.tweenGiro.remove();
+    this.tweenGiro = null;
+    this.girando = false;
+    this.aplicarEspejo();
+    this._iniciarRespiracion();
+    return this;
+  }
+
   // --- Animaciones -----------------------------------------------------------
 
   idle() {
-    return this.play('idle');
+    return this.play('idle', { bucle: true });
   }
 
-  // nombre: cualquiera de las 22 acciones de maxAnimaciones.js. Si falta o
+  // `nombre`: cualquiera de las 22 acciones de maxAnimaciones.js. Si falta o
   // es provisional, se avisa una sola vez por consola y se usa el sustituto
   // — nunca rompe el juego.
   play(nombre, { bucle, alTerminar } = {}) {
     const datos = animacion(this.estado, nombre);
     if (!datos) {
       avisarUnaVez(`sin-animacion-${this.estado}-${nombre}`, `no existe "${nombre}" para ${this.estado}; se ignora.`);
+      alTerminar?.();
       return this;
     }
     if (datos.tipo === 'transicion') {
       avisarUnaVez(`transicion-${this.estado}-${nombre}`, `"${nombre}" es una transición; usa girar()/acostar()/despertar().`);
+      alTerminar?.();
       return this;
     }
     if (datos.provisional) {
       avisarUnaVez(`provisional-${this.estado}-${nombre}`, `"${nombre}" es provisional — ${datos.motivo}`);
     }
 
-    this._alTerminarExterno = alTerminar || null;
-
     // Sustituto "idle/hablar + expresión": no hay capa de cara separada en
     // el arte plano, así que en vez de animar se sostiene la pose fija de
     // esa expresión (con su respiración), que es lo que de verdad transmite
     // "cansado" o "con sueño" sin fingir un gesto que el PNG no tiene.
     if (datos.expresionSustituta && datos.bucle) {
-      return this.expresion(datos.expresionSustituta);
+      this.setExpresion(datos.expresionSustituta);
+      alTerminar?.();
+      return this;
     }
 
+    this._alTerminarExterno = alTerminar || null;
     this._reproducirClip(nombre, datos, { bucle: bucle ?? datos.bucle });
     return this;
   }
 
+  // Compatibilidad con el contrato que ya usaban las escenas. El arte
+  // ilustrado no tiene amortiguación de movimiento por pista: con
+  // `prefers-reduced-motion` lo que se hace es quedarse en la pose de
+  // reposo en vez de reproducir el clip, que es la versión sobria honesta
+  // de "menos movimiento" cuando los fotogramas vienen dibujados.
+  reproducirAnimacion(nombre, { movimientoReducido = false, alTerminar = null } = {}) {
+    const datos = animacion(this.estado, nombre);
+    if (movimientoReducido && datos?.tipo === 'clip' && !datos.bucle) {
+      this.detenerAnimacion();
+      alTerminar?.();
+      return this;
+    }
+    return this.play(nombre, { alTerminar: alTerminar || undefined });
+  }
+
   _reproducirClip(nombre, datos, { bucle }) {
     const clave = `max__${datos.estado}__${datos.accion}`;
-    if (!this.scene.anims.exists(clave)) {
-      this.scene.anims.create({
+    if (!this.escena.anims.exists(clave)) {
+      this.escena.anims.create({
         key: clave,
         frames: datos.fotogramas.map((f) => ({ key: f.pagina, frame: f.id })),
         frameRate: datos.fps,
@@ -232,111 +502,152 @@ export default class MaxActor {
     }
 
     this._detenerRespiracion();
-    this.sprite.setOrigin(0.5, LINEA_PISO_ANIMACION / ALTO_LIENZO_ANIMACION);
-    const signo = this.sprite.flipX ? -1 : 1;
-    this.sprite.setScale(signo * this.escalaAnimacion, this.escalaAnimacion);
+    // Un overlay recortado contra la base no encaja sobre un fotograma de
+    // clip (otra pose, otro lienzo): mientras Max se mueve, los músculos ya
+    // están dibujados en el propio fotograma.
+    this.capaMusculos.setVisible(false);
+    this.sprite.setOrigin(0.5, LIENZO_ANIMACION.lineaSuelo / LIENZO_ANIMACION.alto);
+    this.sprite.setPosition(0, 0);
+    this.sprite.setScale(ESCALA_CLIP, ESCALA_CLIP);
     this.animacionActual = nombre;
-    this._datosAnimacionActual = datos;
+    this._datosClipActual = datos;
     this.sprite.play({ key: clave, repeat: bucle ? -1 : 0 });
   }
 
   _alTerminarClip(claveAnimacion) {
-    const datos = this._datosAnimacionActual;
+    const datos = this._datosClipActual;
     if (!datos) return;
-    const esperada = `max__${datos.estado}__${datos.accion}`;
-    if (claveAnimacion !== esperada) return;
+    if (claveAnimacion !== `max__${datos.estado}__${datos.accion}`) return;
 
-    if (datos.expresionSustituta) this.expresion(datos.expresionSustituta);
-    else this.idle();
+    if (datos.expresionSustituta) this.setExpresion(datos.expresionSustituta);
+    else this.volverAReposo();
 
     const callback = this._alTerminarExterno;
     this._alTerminarExterno = null;
     callback?.();
   }
 
-  detenerAnimacion() {
+  detenerAnimacion({ volverAReposo = true } = {}) {
     this.sprite.anims.stop();
     this.animacionActual = null;
+    this._datosClipActual = null;
+    this._alTerminarExterno = null;
+    if (volverAReposo) this.volverAReposo();
+    return this;
+  }
+
+  // Vuelve a la pose fija que corresponde (base o expresión) y a respirar.
+  volverAReposo() {
+    this._mostrarPose(this._poseDeReposo());
+    this._iniciarRespiracion();
     return this;
   }
 
   // --- Voz -------------------------------------------------------------------
 
   // Habla en bucle mientras dura esa voz en AudioManager (cola única del
-  // juego, §3.2/§3.4 de ARQUITECTURA.md: nunca se solapa) y vuelve a idle
-  // cuando AudioManager avisa que terminó.
-  hablar(audioId) {
+  // juego, §3.2/§3.4 de ARQUITECTURA.md: nunca se solapa) y vuelve a la pose
+  // de reposo cuando AudioManager avisa que terminó.
+  hablar(idAudio, { categoria = 'instruccion', texto = '', prioridad = 'normal', alTerminar = null } = {}) {
     this.play('hablar', { bucle: true });
-    audioManager.decir(audioId, { alTerminar: () => this.idle() });
+    audioManager.decir(idAudio, {
+      categoria,
+      texto,
+      prioridad,
+      alTerminar: () => {
+        // La escena pudo cerrarse mientras sonaba la frase.
+        if (this.sprite?.scene) this.volverAReposo();
+        alTerminar?.();
+      }
+    });
     return this;
   }
 
   // --- Esquivar y saltar -------------------------------------------------
 
   // 'izq' usa la pose tal como está dibujada (M6 se grabó esquivando a la
-  // izquierda); 'der' es su espejo con flipX, como indica el LEEME de
-  // Fase 3 ("game may mirror for right").
+  // izquierda); 'der' es su espejo, como indica el LEEME de Fase 3
+  // ("game may mirror for right").
   esquivar(lado, { alTerminar } = {}) {
-    this.sprite.setFlipX(lado === 'der');
+    this.espejo = lado === 'der';
+    this.aplicarEspejo();
     return this.play('esquivar', { bucle: false, alTerminar });
   }
 
   // La altura del salto ya está en la animación (el personaje sube y baja
-  // dentro de sus propios 640x800): aquí solo se encoge la sombra mientras
+  // dentro de sus propios 640 × 800): aquí solo se encoge la sombra mientras
   // dura, sin sumar ningún desplazamiento vertical propio del actor.
   saltar({ alTerminar } = {}) {
     const datos = animacion(this.estado, 'saltar');
     const duracionMs = datos ? (datos.fotogramas.length / datos.fps) * 1000 : 1000;
-    this.tweenSombra?.remove();
-    this.tweenSombra = this.scene.tweens.add({
-      targets: this.sombra,
-      scaleX: 0.55,
-      scaleY: 0.4,
-      alpha: 0.16,
-      duration: duracionMs / 2,
-      yoyo: true,
-      ease: 'Sine.easeInOut'
-    });
+    if (this.sombra) {
+      this.tweenSombra?.remove();
+      this.tweenSombra = this.escena.tweens.add({
+        targets: this.sombra,
+        scaleX: 0.55,
+        scaleY: 0.4,
+        alpha: 0.16,
+        duration: duracionMs / 2,
+        yoyo: true,
+        ease: 'Sine.easeInOut'
+      });
+    }
     return this.play('saltar', { bucle: false, alTerminar });
   }
 
   // --- Transformación ------------------------------------------------------
 
   // Delgado -> musculoso con un rebote y un único destello suave (tope del
-  // encargo: máximo 3 destellos por segundo — aquí hay uno solo).
-  transformar({ duracionMs = 900, alTerminar } = {}) {
+  // encargo y de CLAUDE.md: máximo 3 destellos por segundo — aquí hay uno).
+  transformar({ duracionMs = 900, movimientoReducido = false, alTerminar } = {}) {
     if (this.estado === 'musculoso') {
       alTerminar?.();
       return this;
     }
-    this.detenerAnimacion();
+    if (movimientoReducido) {
+      this.setEstadoFisico('musculoso');
+      alTerminar?.();
+      return this;
+    }
+
+    this.detenerAnimacion({ volverAReposo: false });
     this._detenerRespiracion();
     const mitad = duracionMs / 2;
+    const signo = () => (this.espejo ? -1 : 1) * this.escala;
 
-    const destello = this.scene.add
-      .ellipse(this.sprite.x, this.sprite.y - this.alto / 2, this.alto * 0.9, this.alto * 1.05, 0xffffff, 0)
-      .setDepth((this.sprite.depth || 0) + 1);
+    const alturaPantalla = LIENZO_MAX.alturaPersonaje * this.escala;
+    const destello = this.escena.add
+      .ellipse(this.origen.x, this.origen.y - alturaPantalla / 2, alturaPantalla * 0.9, alturaPantalla * 1.05, 0xffffff, 0)
+      .setDepth((this.lienzo.depth || 0) + 1);
 
-    this.scene.tweens.add({
-      targets: this.sprite,
-      scaleY: this.escalaBase * 0.96,
+    this.escena.tweens.add({
+      targets: this.lienzo,
+      scaleY: this.escala * 0.96,
       duration: mitad * 0.4,
       ease: 'Sine.easeInOut',
       yoyo: true,
       onYoyo: () => {
-        this.estado = 'musculoso';
-        this._contarPaginasTrasTransformar();
-        this._mostrarFotogramaBase(fotogramaBase('musculoso', this.vista));
-        this.scene.tweens.add({ targets: destello, alpha: { from: 0, to: 0.55 }, duration: 110, yoyo: true, onComplete: () => destello.destroy() });
+        this.setEstadoFisico('musculoso');
+        this._detenerRespiracion();
+        this.escena.tweens.add({
+          targets: destello,
+          alpha: { from: 0, to: 0.55 },
+          duration: 110,
+          yoyo: true,
+          onComplete: () => destello.destroy()
+        });
       },
       onComplete: () => {
-        this.scene.tweens.add({
-          targets: this.sprite,
-          scaleX: { from: (this.sprite.flipX ? -1 : 1) * this.escalaBase * 1.05, to: (this.sprite.flipX ? -1 : 1) * this.escalaBase },
-          scaleY: { from: this.escalaBase * 1.05, to: this.escalaBase },
+        this.setEstadoFisico('musculoso');
+        this._detenerRespiracion();
+        this.escena.tweens.add({
+          targets: this.lienzo,
+          scaleX: { from: signo() * 1.05, to: signo() },
+          scaleY: { from: this.escala * 1.05, to: this.escala },
           duration: mitad,
           ease: 'Back.easeOut',
           onComplete: () => {
+            this.aplicarEspejo();
             this._iniciarRespiracion();
             alTerminar?.();
           }
@@ -346,98 +657,122 @@ export default class MaxActor {
     return this;
   }
 
-  // Al pasar a musculoso, este actor ya no necesita las páginas de
-  // "delgado" y sí necesita las suyas: se reajusta la cuenta de
-  // referencias para que destruir() libere lo correcto más adelante.
-  _contarPaginasTrasTransformar() {
-    const estadoAnterior = 'delgado';
-    for (const pagina of paginasDeEstado(estadoAnterior)) {
-      if (GRUPOS_POR_ESTADO.musculoso.includes(pagina.grupo) || pagina.grupo === 'max-base') continue;
-      referenciasPorPagina.set(pagina.clave, (referenciasPorPagina.get(pagina.clave) || 1) - 1);
-    }
-    for (const pagina of paginasDeEstado('musculoso')) {
-      referenciasPorPagina.set(pagina.clave, (referenciasPorPagina.get(pagina.clave) || 0) + 1);
-    }
+  // Mismo gesto con el nombre que ya usaban las escenas.
+  transformarEnMusculoso(opciones = {}) {
+    return this.transformar(opciones);
   }
 
-  // --- Sustitutos de transición (girar, acostar, despertar) ---------------
+  // --- Sustitutos de transición (acostarse y despertar) -------------------
 
-  // Sustituto de D6/girar: estrecha el actor hasta scaleX≈0, cambia a la
-  // base posterior en ese instante (cuando no hay nada que ver) y vuelve a
-  // abrirse — mismo truco sin parpadeo que usa el Max procedural.
-  girar({ duracionMs = 350, alTerminar } = {}) {
-    this.detenerAnimacion();
+  // Sustituto de M14/acostarse (la Fase 3 no entregó esa acción).
+  //
+  // Importante: M15 "dormir" YA viene dibujada tumbada (el LEEME de la Fase
+  // 3 lo dice y se confirma midiendo el alfa: 334 x 176 px, más ancha que
+  // alta). Así que acostarse NO puede ser una rotación de 90° encima — eso
+  // dejaría a Max de pie otra vez, pero de lado. Lo que se hace es llevarlo
+  // del sitio donde está de pie al sitio donde duerme con un fundido corto
+  // y una leve inclinación, y cambiar a la pose tumbada en mitad del
+  // fundido, cuando casi no se ve.
+  //
+  // `destino` es donde queda tumbado (lo decide la escena, que es la que
+  // sabe dónde está la cama); si no se pasa, se queda donde está.
+  acostar({ destino = null, duracionMs = 800, movimientoReducido = false, alTerminar } = {}) {
+    this.detenerAnimacion({ volverAReposo: false });
     this._detenerRespiracion();
-    const escalaXFinal = this.sprite.scaleX;
-    const mitad = duracionMs / 2;
 
-    this.scene.tweens.add({
-      targets: this.sprite,
-      scaleX: 0,
+    const tumbarse = () => {
+      if (destino) this.setPosicion(destino.x, destino.y);
+      this.lienzo.setAngle(0);
+      this.play('dormir', { bucle: true });
+    };
+
+    if (movimientoReducido) {
+      tumbarse();
+      alTerminar?.();
+      return this;
+    }
+
+    const mitad = duracionMs / 2;
+    this.escena.tweens.add({
+      targets: this.lienzo,
+      alpha: 0,
+      angle: -12,
       duration: mitad,
       ease: 'Sine.easeIn',
       onComplete: () => {
-        this.vista = this.vista === 'posterior' ? 'frontal' : 'posterior';
-        this._mostrarFotogramaBase(fotogramaBase(this.estado, this.vista), { aplicarEscala: false });
-        this.scene.tweens.add({
-          targets: this.sprite,
-          scaleX: escalaXFinal,
+        tumbarse();
+        this.escena.tweens.add({
+          targets: this.lienzo,
+          alpha: 1,
           duration: mitad,
           ease: 'Sine.easeOut',
-          onComplete: () => {
-            this._iniciarRespiracion();
-            alTerminar?.();
-          }
+          onComplete: () => alTerminar?.()
         });
       }
     });
     return this;
   }
 
-  // Sustituto de M14/acostarse: rota 90° hacia la pose de "dormir" (M15).
-  acostar({ duracionMs = 800, alTerminar } = {}) {
-    this.detenerAnimacion();
-    this._detenerRespiracion();
-    this.scene.tweens.add({
-      targets: this.sprite,
-      angle: 90,
-      duration: duracionMs,
-      ease: 'Sine.easeInOut',
+  // Sustituto de M16/despertar: el mismo fundido al revés, de vuelta a la
+  // pose de pie y al sitio donde estaba.
+  despertar({ destino = null, duracionMs = 800, movimientoReducido = false, alTerminar } = {}) {
+    const levantarse = () => {
+      this.detenerAnimacion({ volverAReposo: false });
+      if (destino) this.setPosicion(destino.x, destino.y);
+      this.lienzo.setAngle(0);
+      this.volverAReposo();
+    };
+
+    if (movimientoReducido) {
+      levantarse();
+      alTerminar?.();
+      return this;
+    }
+
+    const mitad = duracionMs / 2;
+    this.escena.tweens.add({
+      targets: this.lienzo,
+      alpha: 0,
+      duration: mitad,
+      ease: 'Sine.easeIn',
       onComplete: () => {
-        this.play('dormir', { bucle: true });
-        alTerminar?.();
+        levantarse();
+        this.escena.tweens.add({
+          targets: this.lienzo,
+          alpha: 1,
+          angle: 0,
+          duration: mitad,
+          ease: 'Sine.easeOut',
+          onComplete: () => alTerminar?.()
+        });
       }
     });
     return this;
   }
 
-  // Sustituto de M16/despertar: lo mismo al revés, y vuelve a idle.
-  despertar({ duracionMs = 800, alTerminar } = {}) {
-    this.detenerAnimacion();
-    this.scene.tweens.add({
-      targets: this.sprite,
-      angle: 0,
-      duration: duracionMs,
-      ease: 'Sine.easeInOut',
-      onComplete: () => {
-        this.idle();
-        alTerminar?.();
-      }
-    });
+  // --- Músculos ------------------------------------------------------------
+
+  // Punto de montaje de un overlay muscular: la capa de músculos del lienzo
+  // y el punto del lienzo al que corresponde su origen local. Los overlays
+  // son PNG del tamaño completo del lienzo, así que con esos dos datos
+  // quedan alineados por construcción.
+  montajeDeZona() {
+    return { contenedor: this.capaMusculos, origenCanvas: PIVOTE_MAX };
+  }
+
+  mostrarMusculo(idZona) {
+    this.musculosVisibles.add(idZona);
     return this;
   }
 
-  // --- Modo debug (tecla D; la escena decide cuándo llamar esto) ----------
-
-  dibujarDepuracion(graphics) {
-    const { x, y } = this.sprite;
-    graphics.lineStyle(2, 0x3ecf6e, 0.9);
-    graphics.lineBetween(x - 70, y, x + 70, y);
-    graphics.fillStyle(0xffd166, 1);
-    graphics.fillCircle(x, y, 5);
+  ocultarMusculo(idZona) {
+    this.musculosVisibles.delete(idZona);
+    return this;
   }
+
+  // --- Modo depuración (tecla D; la escena decide cuándo llamar esto) -----
 
   get etiquetaDepuracion() {
-    return `${this.estado} · ${this.vista} · ${this.animacionActual || 'reposo'}`;
+    return `${this.estado} · ${this.vista} · ${this.animacionActual || 'pose ' + this.expresion}`;
   }
 }

@@ -18,7 +18,11 @@ export const VASOS = [
 // y < 790 para no competir con el subtítulo grande de AudioManager
 // (comentario de DISPOSICION en foodItems.js explica la franja exacta).
 export const DISPOSICION = {
-  max: { origen: { x: 620, y: 1000 }, escala: 0.42 },
+  // `alto` es la altura del personaje en pantalla; el lienzo del Max
+  // ilustrado mide 1000 x 1250 y la escala sale de dividir. El valor es
+  // el que medía el Max anterior en esta escena, para que la composición
+  // no se moviera al cambiar de arte.
+  max: { origen: { x: 620, y: 1000 }, alto: 857 },
   dialogo: { x: 40, y: 140, ancho: 620, alto: 220 },
   vasos: {
     y: 620,

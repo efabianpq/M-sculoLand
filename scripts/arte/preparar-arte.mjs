@@ -35,6 +35,29 @@ const MANIFIESTO_RUTA = path.join(DEST_DIR, 'atlas-manifiesto.json');
 const LINEA_PISO_ANIMACION = 760;
 const LIMITE_PESO_BYTES = 40 * 1024 * 1024;
 
+// El lienzo común del Max ilustrado (ARQUITECTURA.md §4.1, decisión D1:
+// cuerpo y overlays comparten lienzo, escala y pivote).
+//
+// Son los números DECLARADOS por la entrega (Fase 1, manifiesto.csv y
+// validacion.json), no los medidos sobre el alfa. La diferencia es pequeña y
+// sistemática —el dibujo queda 7px por encima de la línea de pies y 11px más
+// bajo que los 940 nominales— y conviene quedarse con los declarados porque
+// son los que cuadran con el lienzo de animación: 1190 x 0,64 = 761,6 ≈ 760,
+// y 940 x 0,64 = 601,6, que es la altura real de los fotogramas de clip
+// (600px medidos). Mezclar medidos con declarados haría que Max cambiara de
+// tamaño al pasar de una pose fija a un clip.
+const LIENZO_BASE = {
+  ancho: 1000,
+  alto: 1250,
+  lineaSuelo: 1190,
+  // Centro medido de las cuatro bases: 497,5 a 500 px. Se usa 500 (el centro
+  // geométrico del lienzo), dentro de ±2,5px en las cuatro.
+  ejeSimetria: 500,
+  alturaPersonaje: 940
+};
+
+const LIENZO_ANIMACION = { ancho: 640, alto: 800, lineaSuelo: LINEA_PISO_ANIMACION };
+
 // Acción -> grupo de atlas. Lista exacta del circuito frontal según
 // ESPECIFICACION.md §6.2 (idle, hablar, señalar→hablar, correr, saltar,
 // esquivar, agacharse, bailar, celebrar); hidratación, descanso y el
@@ -116,6 +139,9 @@ async function construirItemsAnimacion(ids, porIdFase3) {
 
 async function construirItemsBase() {
   const items = [];
+  // Borde inferior real del dibujo en las cuatro bases: es lo que permite
+  // apoyar a Max en el suelo de cada escena sin que flote ni se hunda.
+  const bordesInferiores = [];
   // Bases y expresiones son poses fijas, no clips: no hay metadatos de fps
   // ni de bucle que generar para ellas.
 
@@ -126,6 +152,8 @@ async function construirItemsBase() {
     const partes = fila.archivo.replace('.png', '').split('_');
     const estado = partes[1];
     const vista = partes[2];
+    const caja = await cajaAlfa(buffer);
+    if (caja) bordesInferiores.push(caja.abajo);
     items.push({ id: `base__${estado}__${vista}`, ancho: Number(fila.ancho), alto: Number(fila.alto), buffer });
   }
 
@@ -142,7 +170,11 @@ async function construirItemsBase() {
     items.push({ id: `expresion__${estado}__${expresion}`, ancho, alto, buffer });
   }
 
-  return { items, clips: [] };
+  // El píxel dibujado más bajo de las cuatro bases. La entrega declara los
+  // pies en y = 1190, pero el dibujo termina unos píxeles antes; esa
+  // diferencia es la que MaxActor compensa para que la suela de Max caiga
+  // exactamente sobre la línea de suelo de la escena.
+  return { items, clips: [], bordeInferiorBase: Math.max(...bordesInferiores) };
 }
 
 async function escribirPagina(pagina, { ancho, alto, destDir }) {
@@ -179,6 +211,7 @@ async function main() {
 
   console.log('arte:preparar — construyendo grupos de atlas…');
   const porGrupo = { 'max-base': await construirItemsBase() };
+  const bordeInferiorBase = porGrupo['max-base'].bordeInferiorBase;
   for (const [grupo, ids] of Object.entries(GRUPOS_ANIMACION)) {
     porGrupo[grupo] = await construirItemsAnimacion(ids, porIdFase3);
   }
@@ -187,6 +220,8 @@ async function main() {
     generadoEn: new Date().toISOString(),
     lineaPisoAnimacion: LINEA_PISO_ANIMACION,
     factorEscalaAnimacionSobreBase: 0.64, // animación 640x800 = base 1000x1250 x 0.64 (altura 940 -> ~601px)
+    lienzo: { ...LIENZO_BASE, bordeInferior: bordeInferiorBase },
+    lienzoAnimacion: LIENZO_ANIMACION,
     grupos: {},
     clips: {}
   };

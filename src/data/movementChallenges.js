@@ -78,14 +78,14 @@ const RETOS_BASE = [
     rondas: 2,
     fases: { presentacionSeg: 12, movimientoSeg: 22, respuestaSeg: 12, respiracionSeg: 10 },
     zonasIluminadas: ['muslo_izq', 'muslo_der', 'abdomen'],
-    demostracion: { animacion: 'pasosLaterales' },
+    demostracion: { animacion: 'esquivar' },
     // Una ronda por paso: Max se mueve al MISMO lado de la pantalla que los
     // niños (efecto espejo, mejora M9), nunca al contrario.
     pasos: [
-      { ladoPantalla: 'derecha', animacion: 'esquivarDerecha', colorHuella: HUELLA.derecha },
-      { ladoPantalla: 'izquierda', animacion: 'esquivarIzquierda', colorHuella: HUELLA.izquierda }
+      { ladoPantalla: 'derecha', animacion: 'esquivar', colorHuella: HUELLA.derecha },
+      { ladoPantalla: 'izquierda', animacion: 'esquivar', colorHuella: HUELLA.izquierda }
     ],
-    respuesta: { animacion: 'esquivarDerecha' },
+    respuesta: { animacion: 'esquivar' },
     obstaculo: { forma: 'conos', color: '#F03D8B', colorSecundario: '#ffffff', anchoPx: 240, altoPx: 230, elevacionPx: 0 },
     audioInstruccion: ['movement_dodge_01', 'movement_dodge_02', 'movement_dodge_03'],
     audioMusculos: ['movement_dodge_mus_01', 'movement_dodge_mus_02'],
@@ -120,8 +120,8 @@ const RETOS_BASE = [
     // espalda sobre la barriga de Max (ARQUITECTURA.md §4.2). Se ilumina
     // solo lo que de verdad se ve de frente, y Max nombra lo que ilumina.
     zonasIluminadas: ['muslo_izq', 'muslo_der', 'abdomen'],
-    demostracion: { animacion: 'agacharseYSubir', repetirCadaMs: 1700 },
-    respuesta: { animacion: 'agacharseYSubir' },
+    demostracion: { animacion: 'agacharse', repetirCadaMs: 1700 },
+    respuesta: { animacion: 'agacharse' },
     // La barrera pasa justo por encima de la cabeza de Max agachado y por
     // debajo de la de Max de pie: su borde inferior queda en y = 252 y la
     // coronilla va de 198 (de pie) a 272 (agachado), medido sobre el rig.
@@ -193,7 +193,9 @@ export const PASOS_DE_ENERGIA = RETOS.reduce(
 // Max se queda en la misma línea de suelo y a la misma escala que en las
 // demás etapas (`muscles.js` e `introDisposicion.js`), para que no cambie de
 // tamaño al pasar de etapa.
-const MAX = { origen: { x: 960, y: 1042 }, escala: 0.45 };
+// `alto` es la altura del personaje en pantalla: 918 px, lo mismo que medía
+// el Max anterior a escala 0,45 sobre su lienzo de 1536 × 2048.
+const MAX = { origen: { x: 960, y: 1042 }, alto: 918 };
 
 // Perspectiva frontal: los obstáculos salen del punto de fuga y crecen hasta
 // llegar a los pies de Max (src/app/Perspectiva.js).

@@ -77,7 +77,12 @@ export const ZONAS_HABILITADAS = ZONAS.map((zona) => zona.numero);
 // que deja caber el botón de cambio de vista DEBAJO de la rejilla, donde lo
 // pide §5.2, sin bajar de los 176 px de diseño en ningún control táctil.
 export const DISPOSICION = {
-  max: { origen: { x: 800, y: 1042 }, escala: 0.45 },
+  // `alto` es la altura del personaje en píxeles de pantalla, no una escala
+  // abstracta: el lienzo del Max ilustrado mide 1000 × 1250 y la escala sale
+  // de dividir. 918 px es exactamente lo que medía el Max anterior aquí
+  // (2017 px de dibujo sobre su lienzo de 2048, a escala 0,45), así que la
+  // composición de la etapa no se movió al cambiar de arte.
+  max: { origen: { x: 800, y: 1042 }, alto: 918 },
   hud: {
     alto: 88,
     titulo: { x: 48, y: 44 },

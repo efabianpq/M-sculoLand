@@ -42,6 +42,8 @@ export default class PruebaMax extends Phaser.Scene {
   }
 
   preload() {
+    // El banco sí los usa todos: aquí se piden por estado a propósito, al
+    // revés que las escenas de la actividad, que piden solo sus acciones.
     MaxActor.precargar(this, { estados: ['delgado', 'musculoso'] });
   }
 
@@ -53,8 +55,8 @@ export default class PruebaMax extends Phaser.Scene {
       .text(40, 24, 'Prueba de Max ilustrado — arte real (Fases 1-3)', { fontFamily: FUENTE, fontSize: '34px', color: '#ffffff' })
       .setOrigin(0, 0);
 
-    this.maxDelgado = new MaxActor(this, 300, 560, { estado: 'delgado', alto: 420 });
-    this.maxMusculoso = new MaxActor(this, 980, 560, { estado: 'musculoso', alto: 420 });
+    this.maxDelgado = new MaxActor(this, { origen: { x: 300, y: 560 }, estado: 'delgado', alto: 420, sombra: true });
+    this.maxMusculoso = new MaxActor(this, { origen: { x: 980, y: 560 }, estado: 'musculoso', alto: 420, sombra: true });
 
     this.textoDelgado = this.add.text(140, 760, '', { fontFamily: FUENTE, fontSize: '18px', color: GRIS, wordWrap: { width: 320 } });
     this.textoMusculoso = this.add.text(820, 760, '', { fontFamily: FUENTE, fontSize: '18px', color: GRIS, wordWrap: { width: 320 } });
@@ -108,7 +110,7 @@ export default class PruebaMax extends Phaser.Scene {
     return EXPRESIONES[estado].map((nombre) => ({
       etiqueta: nombre,
       alPulsar: () => {
-        actor.expresion(nombre);
+        actor.setExpresion(nombre);
         this.refrescar();
       }
     }));

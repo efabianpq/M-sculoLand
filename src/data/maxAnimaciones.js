@@ -7,14 +7,33 @@
 // señalar, cansado, bostezar, acostarse, despertar, agradecer): ese mapa de
 // sustitutos es una decisión de producto, no un dato medible.
 //
-// Independiente del Max procedural (src/data/maxAnimations.js,
-// src/data/maxRig.js, src/components/MaxCharacter.js): ese sigue
-// dibujándose por código y las escenas de producción lo siguen usando. Este
-// archivo alimenta a src/game/MaxActor.js, que monta PNG ilustrados.
-import manifiestoArte from '../../public/assets/max/atlas-manifiesto.json';
+// Alimenta a src/game/MaxActor.js, el único componente que dibuja a Max en
+// todas las escenas.
+//
+// El atributo `with { type: 'json' }` no es decorativo: sin él, Node se
+// niega a importar un JSON y este archivo dejaría de poder validarse fuera
+// del navegador (npm run datos:validar y npm run pruebas lo cargan tal cual).
+import manifiestoArte from '../../public/assets/max/atlas-manifiesto.json' with { type: 'json' };
 
 export const LINEA_PISO_ANIMACION = manifiestoArte.lineaPisoAnimacion;
 export const FACTOR_ESCALA_ANIMACION_SOBRE_BASE = manifiestoArte.factorEscalaAnimacionSobreBase;
+
+// El lienzo común del Max ilustrado (1000 × 1250, pies en y = 1190, eje de
+// simetría en x = 500). Lo genera preparar-arte.mjs a partir de la entrega,
+// no se escribe a mano aquí: es el sistema de coordenadas en el que viven el
+// cuerpo, los 16 overlays y las anclas de src/data/muscles.js, igual que el
+// lienzo de 1536 × 2048 lo era para el Max procedural (ARQUITECTURA.md §4.1,
+// decisión D1).
+export const LIENZO_MAX = manifiestoArte.lienzo;
+export const LIENZO_ANIMACION = manifiestoArte.lienzoAnimacion;
+
+export const PIVOTE_MAX = [LIENZO_MAX.ejeSimetria, LIENZO_MAX.lineaSuelo];
+
+// Cuántos píxeles de lienzo hay entre la línea de pies declarada (1190) y el
+// píxel dibujado más bajo de las bases (1183, medido al empaquetar). Es lo
+// que MaxActor baja el lienzo entero para que la suela de Max caiga sobre la
+// línea de suelo de la escena en vez de flotar por encima de ella.
+export const DESVIO_PIES = LIENZO_MAX.lineaSuelo - LIENZO_MAX.bordeInferior;
 
 // id de fotograma (de cualquier grupo: base, expresión o clip) -> página de
 // atlas donde vive (grupo, página, imagen, json). Un mismo clip puede
@@ -71,6 +90,15 @@ export const VISTAS_BASE = {
 export const EXPRESIONES = {
   delgado: nombresConPrefijo('expresion__delgado__'),
   musculoso: nombresConPrefijo('expresion__musculoso__')
+};
+
+// La entrega de arte nombró dos expresiones distinto de como las llamaban
+// las escenas. No es un detalle de traducción: 'alegria' NO tiene archivo
+// propio porque la cara de alegría es la de las cuatro bases, así que pedir
+// alegría significa «vuelve a la base», no «pon otra imagen».
+export const ALIAS_EXPRESION = {
+  preocupado: 'preocupacion',
+  sueno: 'dormido'
 };
 
 export function fotogramaBase(estado, vista) {
@@ -197,4 +225,25 @@ export const NOMBRES_ACCION = {
 
 export function animacion(estado, nombre) {
   return ANIMACIONES[estado]?.[nombre] || null;
+}
+
+// Páginas de atlas estrictamente necesarias para una lista de acciones.
+//
+// Por qué existe: precargar por ESTADO trae los cuatro grupos del musculoso
+// (circuito + hidratación + descanso + final), unos 300 MiB de memoria de
+// textura que `npm run assets:validar` ya señala con el aviso A5. Casi
+// ninguna escena los usa todos: la de alimentación solo necesita las bases y
+// la página de idle/hablar. Las páginas de "max-base" van siempre porque
+// ahí viven las poses fijas y las expresiones, que cualquier escena puede
+// pedir.
+//
+// Las acciones que son transiciones (girar, acostarse, despertar) no aportan
+// páginas: las resuelve un tween sobre la pose que ya esté puesta.
+export function paginasDeAcciones(estado, acciones = []) {
+  const claves = new Set(manifiestoArte.grupos['max-base'].map((pagina) => pagina.pagina));
+  for (const nombre of acciones) {
+    const datos = animacion(estado, nombre);
+    for (const fotograma of datos?.fotogramas || []) claves.add(fotograma.pagina);
+  }
+  return PAGINAS_ATLAS.filter((pagina) => claves.has(pagina.clave));
 }

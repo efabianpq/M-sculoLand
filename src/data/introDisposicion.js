@@ -9,7 +9,9 @@ export const DISPOSICION = {
     // Max no "flote" distinto si se compara una escena con otra.
     origenFuera: { x: -260, y: 1042 },
     origenCentro: { x: 960, y: 1042 },
-    escala: 0.45
+    // Altura del personaje en pantalla (el lienzo del Max ilustrado mide
+    // 1000 × 1250): 918 px es lo que medía el Max anterior a escala 0,45.
+    alto: 918
   },
   texto: { x: 960, y: 140, tamano: 72 },
   dialogo: { x: 40, y: 700, ancho: 760, alto: 300 }

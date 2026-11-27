@@ -5,7 +5,7 @@ import ProgresoNutricion from '../app/ProgresoNutricion.js';
 import audioManager from '../audio/AudioManager.js';
 import { assetDe, rutaDeAsset } from '../app/Manifiesto.js';
 import DialogueBox from '../components/DialogueBox.js';
-import MaxCharacter from '../components/MaxCharacter.js';
+import MaxActor from '../game/MaxActor.js';
 import PlatoNutricion from '../components/PlatoNutricion.js';
 import { DISPOSICION, GRUPOS } from '../data/foodItems.js';
 import { GUION, frasesDeGrupo, siguienteFrase } from '../data/guion.js';
@@ -87,7 +87,7 @@ export default class NutritionScene extends Phaser.Scene {
 
     this.load.image(FONDO, rutaDeAsset(FONDO));
     // Una sola vista: en esta mesa Max siempre está de frente.
-    MaxCharacter.precargar(this, { vista: 'frontal' });
+    MaxActor.precargar(this, { estado: 'musculoso', acciones: ['idle', 'hablar', 'flexionar', 'celebrar'] });
 
     for (const grupo of GRUPOS) this.load.image(grupo.asset, rutaDeAsset(grupo.asset));
   }
@@ -204,7 +204,7 @@ export default class NutritionScene extends Phaser.Scene {
   }
 
   construirMax() {
-    this.max = new MaxCharacter(this, { ...DISPOSICION.max, vista: 'frontal', estado: 'musculoso' });
+    this.max = new MaxActor(this, { ...DISPOSICION.max, vista: 'frontal', estado: 'musculoso' });
     this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
   }
 
@@ -235,10 +235,12 @@ export default class NutritionScene extends Phaser.Scene {
   }
 
   construirDialogo() {
-    const { origen, escala } = DISPOSICION.max;
-    const [, anclaPechoY] = zonaPorId('pecho').ancla;
+    // El rabito del globo apunta al pecho de Max. El punto sale del ancla
+    // de la zona del pecho convertida por el propio actor, así que sigue
+    // apuntando bien aunque cambien su escala, su posición o el lienzo.
+    const pecho = this.max.puntoDelLienzo(zonaPorId('pecho').ancla);
     this.dialogo = new DialogueBox(this, DISPOSICION.dialogo, {
-      apuntarA: { x: origen.x, y: origen.y + (anclaPechoY - 1980) * escala }
+      apuntarA: pecho
     });
     this.dialogo.setProfundidad(PROFUNDIDAD.interfaz);
   }
@@ -461,9 +463,10 @@ export default class NutritionScene extends Phaser.Scene {
   construirModoTecnico() {
     this.modoTecnico = new ModoTecnico(this, {
       lienzo: this.max.lienzo,
+      canvas: MaxActor.LIENZO,
       zonas: [],
       origen: DISPOSICION.max.origen,
-      escala: DISPOSICION.max.escala,
+      escala: this.max.escala,
       paso: DISPOSICION.depuracion.paso,
       info: DISPOSICION.depuracion.info,
       estaHabilitada: () => false,

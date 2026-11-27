@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 
 import audioManager from '../audio/AudioManager.js';
 import { existeAsset, rutaDeAsset } from '../app/Manifiesto.js';
-import MaxCharacter from '../components/MaxCharacter.js';
+import MaxActor from '../game/MaxActor.js';
 import DialogueBox from '../components/DialogueBox.js';
 import { GUION, siguienteFrase } from '../data/guion.js';
 import { DISPOSICION, DURACION_CAMINATA_MS, ESPERA_MAXIMA_VIDEO_MS } from '../data/introDisposicion.js';
@@ -52,7 +52,7 @@ export default class IntroScene extends Phaser.Scene {
   }
 
   preload() {
-    MaxCharacter.precargar(this, { vista: 'frontal' });
+    MaxActor.precargar(this, { estado: 'musculoso', acciones: ['idle', 'hablar'] });
   }
 
   create(datos = {}) {
@@ -171,9 +171,9 @@ export default class IntroScene extends Phaser.Scene {
   }
 
   construirMax() {
-    this.max = new MaxCharacter(this, {
+    this.max = new MaxActor(this, {
       origen: { ...DISPOSICION.max.origenFuera },
-      escala: DISPOSICION.max.escala,
+      alto: DISPOSICION.max.alto,
       vista: 'frontal',
       // Max todavía no perdió sus músculos: eso lo cuenta DialogueScene justo
       // después (ARQUITECTURA.md §1.1, filas 1-2).
@@ -319,7 +319,7 @@ export default class IntroScene extends Phaser.Scene {
       return;
     }
 
-    this.max.reproducirAnimacion('caminar', { movimientoReducido: false });
+    this.max.reproducirAnimacion('idle', { movimientoReducido: false });
     this.tweens.add({
       targets: this.max.lienzo,
       x: destino.x,

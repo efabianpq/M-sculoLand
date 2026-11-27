@@ -9,7 +9,7 @@ import AnilloTiempo from '../components/AnilloTiempo.js';
 import BarraEnergia from '../components/BarraEnergia.js';
 import DialogueBox from '../components/DialogueBox.js';
 import HuellasLaterales from '../components/HuellasLaterales.js';
-import MaxCharacter from '../components/MaxCharacter.js';
+import MaxActor from '../game/MaxActor.js';
 import MuscleOverlay from '../components/MuscleOverlay.js';
 import ObstaculoCircuito from '../components/ObstaculoCircuito.js';
 import { GUION, frasesDeReto, siguienteFrase } from '../data/guion.js';
@@ -146,7 +146,12 @@ export default class MovementFrontScene extends Phaser.Scene {
     this.load.image(FONDO, rutaDeAsset(FONDO));
     // Una sola vista: el circuito es frontal de principio a fin
     // (ESPECIFICACION.md §6), así que no hay giro ni atlas posterior.
-    MaxCharacter.precargar(this, { vista: VISTA_CIRCUITO });
+    // Las cinco acciones del circuito (§6.2) más idle y hablar. Pedirlas una
+    // por una deja fuera las páginas de hidratación, descanso y final.
+    MaxActor.precargar(this, {
+      estado: 'musculoso',
+      acciones: ['idle', 'hablar', 'senalar', 'correr', 'saltar', 'esquivar', 'agacharse', 'bailar', 'celebrar']
+    });
 
     // Solo los overlays que algún reto ilumina (siete de los dieciséis), y
     // todos de una vez al entrar: cargar un PNG del tamaño del lienzo a
@@ -331,7 +336,7 @@ export default class MovementFrontScene extends Phaser.Scene {
   }
 
   construirMax() {
-    this.max = new MaxCharacter(this, {
+    this.max = new MaxActor(this, {
       ...DISPOSICION.max,
       vista: VISTA_CIRCUITO,
       // Llega del reto anterior con sus dieciséis músculos recuperados
@@ -396,11 +401,12 @@ export default class MovementFrontScene extends Phaser.Scene {
   }
 
   construirDialogo() {
-    const { origen, escala } = DISPOSICION.max;
-    const [, anclaPechoY] = zonaPorId('pecho').ancla;
+    // El rabito del globo apunta al pecho de Max. El punto sale del ancla
+    // de la zona del pecho convertida por el propio actor, así que sigue
+    // apuntando bien aunque cambien su escala, su posición o el lienzo.
+    const pecho = this.max.puntoDelLienzo(zonaPorId('pecho').ancla);
     this.dialogo = new DialogueBox(this, DISPOSICION.dialogo, {
-      // El rabito del globo apunta a la altura del pecho de Max.
-      apuntarA: { x: origen.x, y: origen.y + (anclaPechoY - 1980) * escala }
+      apuntarA: pecho
     });
     this.dialogo.setProfundidad(PROFUNDIDAD.interfaz);
   }
@@ -566,9 +572,10 @@ export default class MovementFrontScene extends Phaser.Scene {
   construirModoTecnico() {
     this.modoTecnico = new ModoTecnico(this, {
       lienzo: this.max.lienzo,
+      canvas: MaxActor.LIENZO,
       zonas: ZONAS_DEL_CIRCUITO,
       origen: DISPOSICION.max.origen,
-      escala: DISPOSICION.max.escala,
+      escala: this.max.escala,
       paso: DISPOSICION.depuracion.paso,
       info: DISPOSICION.depuracion.info,
       // En esta etapa «habilitada» significa «la ilumina el reto en curso»:
@@ -714,13 +721,23 @@ export default class MovementFrontScene extends Phaser.Scene {
     this.temporizadorRespuesta = this.time.delayedCall(Math.max(0, LLEGADA_MS - 420), () => {
       this.temporizadorRespuesta = null;
       if (this.cerrando) return;
-      if (animacion) {
-        this.max.reproducirAnimacion(animacion, { movimientoReducido: this.movimientoReducido });
-      }
+      if (animacion) this.reproducirRespuesta(animacion, paso);
       if (paso) this.darPasoLateral(paso);
       audioManager.efecto(SFX_PASO);
       this.decir(frasesDeReto(reto.id, 'respuesta'), { categoria: 'reaccion' });
     });
+  }
+
+  // Esquivar es la única acción del circuito con lado: M6 está dibujada
+  // hacia un lado y el juego la refleja para el otro (LEEME de la Fase 3).
+  // El lado sale del paso que toca, que es el mismo que el de las huellas,
+  // para que Max se mueva al MISMO lado que los niños (efecto espejo).
+  reproducirRespuesta(animacion, paso) {
+    if (animacion === 'esquivar') {
+      this.max.esquivar(paso?.ladoPantalla === 'izquierda' ? 'izq' : 'der');
+      return;
+    }
+    this.max.reproducirAnimacion(animacion, { movimientoReducido: this.movimientoReducido });
   }
 
   // Pausa de respiración entre retos (mejora M9 y ESPECIFICACION.md §6.1).

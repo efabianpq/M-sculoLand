@@ -125,7 +125,11 @@ export function grupoPorId(id) {
 // MuscleScene), y puede extenderse hacia abajo sin miedo porque esa franja
 // nunca tapa los controles de la derecha (comentario de `.subtitulo-max`).
 export const DISPOSICION = {
-  max: { origen: { x: 340, y: 1000 }, escala: 0.38 },
+  // `alto` es la altura del personaje en pantalla; el lienzo del Max
+  // ilustrado mide 1000 x 1250 y la escala sale de dividir. El valor es
+  // el que medía el Max anterior en esta escena, para que la composición
+  // no se moviera al cambiar de arte.
+  max: { origen: { x: 340, y: 1000 }, alto: 776 },
   hud: {
     alto: 88,
     titulo: { x: 48, y: 44 },

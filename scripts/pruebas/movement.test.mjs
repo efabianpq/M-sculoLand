@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 
 import ChallengeRunner from '../../src/app/ChallengeRunner.js';
 import { lineasDePista, proyectarAvance } from '../../src/app/Perspectiva.js';
-import { CLIPS } from '../../src/data/maxAnimations.js';
+import { ANIMACIONES } from '../../src/data/maxAnimaciones.js';
 import { GUION, frasesDeReto } from '../../src/data/guion.js';
 import {
   CIERRE_SEG,
@@ -163,14 +163,14 @@ test('R4 — todos los ids de audio del circuito existen en guion.js y no se rep
 test('R5 — toda animación declarada existe y los pasos solo usan lados de pantalla', () => {
   for (const reto of RETOS) {
     for (const nombre of [reto.demostracion.animacion, reto.respuesta.animacion]) {
-      assert.ok(CLIPS[nombre], `${reto.id}: la animación ${nombre} no existe`);
+      assert.ok(ANIMACIONES.musculoso[nombre], `${reto.id}: la animación ${nombre} no existe`);
     }
     for (const paso of reto.pasos || []) {
       assert.ok(
         ['derecha', 'izquierda'].includes(paso.ladoPantalla),
         `${reto.id}: ladoPantalla inválido (${paso.ladoPantalla})`
       );
-      assert.ok(CLIPS[paso.animacion], `${reto.id}: la animación ${paso.animacion} no existe`);
+      assert.ok(ANIMACIONES.musculoso[paso.animacion], `${reto.id}: la animación ${paso.animacion} no existe`);
       assert.match(paso.colorHuella, /^#[0-9A-Fa-f]{6}$/);
     }
     // El reto de pasos laterales tiene una ronda por paso: así Max se mueve

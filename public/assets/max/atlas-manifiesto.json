@@ -1,7 +1,20 @@
 {
-  "generadoEn": "2026-11-27T21:42:08.590Z",
+  "generadoEn": "2026-11-27T22:53:59.078Z",
   "lineaPisoAnimacion": 760,
   "factorEscalaAnimacionSobreBase": 0.64,
+  "lienzo": {
+    "ancho": 1000,
+    "alto": 1250,
+    "lineaSuelo": 1190,
+    "ejeSimetria": 500,
+    "alturaPersonaje": 940,
+    "bordeInferior": 1183
+  },
+  "lienzoAnimacion": {
+    "ancho": 640,
+    "alto": 800,
+    "lineaSuelo": 760
+  },
   "grupos": {
     "max-base": [
       {

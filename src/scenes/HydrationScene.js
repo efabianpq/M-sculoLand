@@ -5,7 +5,7 @@ import ProgresoHidratacion from '../app/ProgresoHidratacion.js';
 import audioManager from '../audio/AudioManager.js';
 import { assetDe, rutaDeAsset } from '../app/Manifiesto.js';
 import DialogueBox from '../components/DialogueBox.js';
-import MaxCharacter from '../components/MaxCharacter.js';
+import MaxActor from '../game/MaxActor.js';
 import { DISPOSICION, VASOS } from '../data/hydrationDisposicion.js';
 import { GUION } from '../data/guion.js';
 import { zonaPorId } from '../data/muscles.js';
@@ -68,7 +68,7 @@ export default class HydrationScene extends Phaser.Scene {
     });
 
     this.load.image(FONDO, rutaDeAsset(FONDO));
-    MaxCharacter.precargar(this, { vista: 'frontal' });
+    MaxActor.precargar(this, { estado: 'musculoso', acciones: ['idle', 'hablar', 'beber'] });
   }
 
   create(datos = {}) {
@@ -175,16 +175,18 @@ export default class HydrationScene extends Phaser.Scene {
   }
 
   construirMax() {
-    this.max = new MaxCharacter(this, { ...DISPOSICION.max, vista: 'frontal', estado: 'musculoso' });
+    this.max = new MaxActor(this, { ...DISPOSICION.max, vista: 'frontal', estado: 'musculoso' });
     this.max.setExpresion('cansancio');
     this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
   }
 
   construirDialogo() {
-    const { origen, escala } = DISPOSICION.max;
-    const [, anclaPechoY] = zonaPorId('pecho').ancla;
+    // El rabito del globo apunta al pecho de Max. El punto sale del ancla
+    // de la zona del pecho convertida por el propio actor, así que sigue
+    // apuntando bien aunque cambien su escala, su posición o el lienzo.
+    const pecho = this.max.puntoDelLienzo(zonaPorId('pecho').ancla);
     this.dialogo = new DialogueBox(this, DISPOSICION.dialogo, {
-      apuntarA: { x: origen.x, y: origen.y + (anclaPechoY - 1980) * escala }
+      apuntarA: pecho
     });
     this.dialogo.setProfundidad(PROFUNDIDAD.interfaz);
   }
@@ -355,9 +357,10 @@ export default class HydrationScene extends Phaser.Scene {
   construirModoTecnico() {
     this.modoTecnico = new ModoTecnico(this, {
       lienzo: this.max.lienzo,
+      canvas: MaxActor.LIENZO,
       zonas: [],
       origen: DISPOSICION.max.origen,
-      escala: DISPOSICION.max.escala,
+      escala: this.max.escala,
       paso: DISPOSICION.depuracion.paso,
       info: DISPOSICION.depuracion.info,
       estaHabilitada: () => false,
@@ -380,7 +383,7 @@ export default class HydrationScene extends Phaser.Scene {
 
     const reducido = this.movimientoReducido;
     this.max.setExpresion('alegria');
-    this.max.reproducirAnimacion('beberAgua', {
+    this.max.reproducirAnimacion('beber', {
       movimientoReducido: reducido,
       alTerminar: () => {
         if (this.cerrando || !this.max) return;

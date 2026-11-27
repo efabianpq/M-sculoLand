@@ -80,7 +80,8 @@ async function main() {
     VISTA_CIRCUITO
   } = await cargar('movementChallenges.js');
   const { zonaEspejoDe, zonaPorId } = await cargar('muscles.js');
-  const { CLIPS } = await cargar('maxAnimations.js');
+  const { ANIMACIONES } = await cargar('maxAnimaciones.js');
+  const ACCIONES_MAX = ANIMACIONES.musculoso;
 
   if (TOTAL_RETOS !== 5) {
     error(`movementChallenges.js — se esperaban 5 retos, hay ${TOTAL_RETOS}`);
@@ -127,8 +128,8 @@ async function main() {
     for (const nombre of [reto.demostracion?.animacion, reto.respuesta?.animacion]) {
       if (!nombre) {
         error(`movementChallenges.js — el reto "${reto.id}" no declara animación de demostración o de respuesta`);
-      } else if (!CLIPS[nombre]) {
-        error(`movementChallenges.js — el reto "${reto.id}" usa la animación "${nombre}", que no existe en maxAnimations.js`);
+      } else if (!ACCIONES_MAX[nombre]) {
+        error(`movementChallenges.js — el reto "${reto.id}" usa la animación "${nombre}", que Max no sabe hacer de musculoso (maxAnimaciones.js)`);
       }
     }
     if (!reto.obstaculo?.forma) {
@@ -144,7 +145,7 @@ async function main() {
       if (paso.lado) {
         error(`movementChallenges.js — el reto "${reto.id}" usa "lado" (anatómico) donde va "ladoPantalla" (§4.2)`);
       }
-      if (!CLIPS[paso.animacion]) {
+      if (!ACCIONES_MAX[paso.animacion]) {
         error(`movementChallenges.js — el paso de "${reto.id}" usa la animación "${paso.animacion}", que no existe`);
       }
     }

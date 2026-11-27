@@ -7,7 +7,7 @@ import { cargarExploradores, etiquetaDeTurno } from '../app/Exploradores.js';
 import { rutaDeAsset } from '../app/Manifiesto.js';
 import DialogueBox from '../components/DialogueBox.js';
 import FichaTurno from '../components/FichaTurno.js';
-import MaxCharacter from '../components/MaxCharacter.js';
+import MaxActor from '../game/MaxActor.js';
 import MuscleOverlay from '../components/MuscleOverlay.js';
 import { GUION, siguienteFrase, frasesDeZona } from '../data/guion.js';
 import {
@@ -112,9 +112,12 @@ export default class MuscleScene extends Phaser.Scene {
     });
 
     this.load.image(FONDO, rutaDeAsset(FONDO));
-    // Las dos vistas del rig: la escena gira a Max para enseñar los músculos
-    // de la espalda (§1.2, acción 'vista').
-    MaxCharacter.precargar(this, { vistas: ['frontal', 'posterior'] });
+    // Max empieza delgado y termina musculoso, así que esta etapa necesita
+    // las dos. Se pide por ACCIONES y no por estado: por estado entrarían
+    // también el circuito, la hidratación y el descanso, que aquí no se usan
+    // (unos 200 MiB de textura de más — el aviso A5 de assets:validar).
+    MaxActor.precargar(this, { estado: 'delgado', acciones: ['idle', 'hablar'] });
+    MaxActor.precargar(this, { estado: 'musculoso', acciones: ['idle', 'hablar', 'flexionar', 'celebrar'] });
 
     // Los 16 overlays se cargan de una vez, al entrar. Son 16 PNG del tamaño
     // del lienzo y pesan en memoria de textura (el aviso A5 del validador ya
@@ -272,20 +275,23 @@ export default class MuscleScene extends Phaser.Scene {
   }
 
   construirMax() {
-    this.max = new MaxCharacter(this, {
+    this.max = new MaxActor(this, {
       ...DISPOSICION.max,
       vista: this.progreso.vista,
       estado: 'delgado'
     });
     this.montarOverlays();
-    // Respiración: Max está vivo desde el primer segundo, aunque nadie toque
-    // nada todavía.
-    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
+    // Aquí Max NO reproduce el clip de idle: sostiene su pose base con la
+    // respiración suave de MaxActor. Es lo que hace posible la etapa, no una
+    // preferencia estética — los 16 overlays están recortados contra la base
+    // de 1000 × 1250, y sobre un fotograma de clip (otra pose, otro lienzo)
+    // caerían fuera del cuerpo. El movimiento de la escena lo ponen los
+    // overlays al aparecer y el giro entre frontal y posterior.
   }
 
-  // Cada overlay se cuelga de la ranura de SU pieza del rig: el bíceps del
-  // brazo, los abdominales del tronco. Así el músculo acompaña al cuerpo
-  // cuando Max respira o flexiona, en vez de quedarse pegado al fondo.
+  // Los overlays cuelgan de la capa de músculos del lienzo de Max, que
+  // comparte sistema de coordenadas con el cuerpo: un PNG del tamaño del
+  // lienzo dibujado en el origen queda alineado por construcción.
   //
   // Solo se montan las ocho zonas de la vista actual (`zonasVisibles`): esa
   // es la razón mecánica de que las zonas posteriores no puedan aparecer de
@@ -528,11 +534,12 @@ export default class MuscleScene extends Phaser.Scene {
   }
 
   construirDialogo() {
-    const { origen, escala } = DISPOSICION.max;
-    const [, anclaPechoY] = zonaPorNumero(7).ancla;
+    // El rabito del globo apunta al pecho de Max. El punto sale del ancla
+    // de la zona 7 convertida por el propio actor, así que sigue apuntando
+    // bien aunque cambien su escala, su posición o el lienzo del arte.
+    const pecho = this.max.puntoDelLienzo(zonaPorNumero(7).ancla);
     this.dialogo = new DialogueBox(this, DISPOSICION.dialogo, {
-      // El rabito del globo apunta a la altura del pecho de Max.
-      apuntarA: { x: origen.x, y: origen.y + (anclaPechoY - 1980) * escala }
+      apuntarA: pecho
     });
   }
 
@@ -635,9 +642,10 @@ export default class MuscleScene extends Phaser.Scene {
   construirModoTecnico() {
     this.modoTecnico = new ModoTecnico(this, {
       lienzo: this.max.lienzo,
+      canvas: MaxActor.LIENZO,
       zonas: ZONAS,
       origen: DISPOSICION.max.origen,
-      escala: DISPOSICION.max.escala,
+      escala: this.max.escala,
       paso: DISPOSICION.depuracion.paso,
       info: DISPOSICION.depuracion.info,
       estaHabilitada,
@@ -662,7 +670,6 @@ export default class MuscleScene extends Phaser.Scene {
       },
       alTerminar: () => {
         if (this.cerrando) return;
-        this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
         alTerminar?.();
       }
     });
@@ -719,19 +726,15 @@ export default class MuscleScene extends Phaser.Scene {
     });
   }
 
-  // Max reacciona a cada músculo recuperado: flexiona y vuelve a respirar.
-  // Es lo que convierte la aparición del overlay en una escena, y no en un
-  // simple cambio de imagen (§9 del rediseño del personaje).
+  // Max reacciona a cada músculo recuperado. De delgado no flexiona: el arte
+  // ilustrado no entregó esa acción para el estado delgado, y fingirla con
+  // un clip del musculoso enseñaría a Max ya recuperado antes de tiempo. La
+  // reacción es la aparición del overlay sobre su cuerpo, con su sonido y su
+  // frase; el cuerpo entero solo cambia al llegar a 16/16.
   reaccionarAZona() {
-    const reducido = this.movimientoReducido;
-    this.max.reproducirAnimacion('flexionar', { movimientoReducido: reducido });
     this.time.delayedCall(RITMO.reaccionMs, () => {
       if (this.cerrando || !this.max) return;
-      if (this.progreso.completa) {
-        this.transformacionFinal();
-        return;
-      }
-      this.max.reproducirAnimacion('idle', { movimientoReducido: reducido });
+      if (this.progreso.completa) this.transformacionFinal();
     });
   }
 
@@ -746,7 +749,14 @@ export default class MuscleScene extends Phaser.Scene {
       movimientoReducido: reducido,
       alTerminar: () => {
         if (this.cerrando || !this.max) return;
-        this.max.reproducirAnimacion('celebrar', { movimientoReducido: reducido });
+        // Ya musculoso: flexiona enseñando los músculos nuevos y se queda
+        // con la cara de celebración (M4 + expresión, mapa del encargo).
+        this.max.play('flexionar', {
+          alTerminar: () => {
+            if (this.cerrando || !this.max) return;
+            this.max.setExpresion('celebracion');
+          }
+        });
         audioManager.efecto(SFX_CELEBRACION);
         this.time.delayedCall(RITMO.cierreMs, () => {
           if (this.cerrando) return;
@@ -767,10 +777,10 @@ export default class MuscleScene extends Phaser.Scene {
     this.overlays.forEach((overlay) => overlay.reiniciar());
     for (const zona of ZONAS) this.max.ocultarMusculo(zona.id);
     this.progreso.reiniciar();
+    this.max.setExpresion('alegria');
     this.max.setEstadoFisico('delgado');
     if (this.max.vista !== this.progreso.vista) this.max.setOrientacion(this.progreso.vista);
     this.montarOverlays();
-    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
     this.refrescarTodo();
     this.decir(GUION.muscle.reinicio, { categoria: 'reaccion' });
   }
