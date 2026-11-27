@@ -1,4 +1,4 @@
-import { existeAsset, rutaDeAsset } from '../app/Manifiesto.js';
+import { assetDe, existeAsset, rutaDeAsset } from '../app/Manifiesto.js';
 import { encolar } from './ColaVoz.js';
 import { hablar } from './VozRespaldo.js';
 
@@ -264,6 +264,14 @@ class AudioManager {
     if (this.idMusicaActual === idAsset) return;
     if (!existeAsset(idAsset)) {
       console.info(`AudioManager: música "${idAsset}" no está en el manifiesto; se omite (plan B silencioso).`);
+      return;
+    }
+    // El placeholder es un tono puro en bucle (scripts/generar-placeholders.mjs):
+    // sirve para distinguir etapas durante pruebas de silencio, pero en bucle
+    // real suena como un zumbido constante. Mientras no llegue la música
+    // final, mejor silencio que ese zumbido (mismo plan B que un asset ausente).
+    if (assetDe(idAsset).estado === 'placeholder') {
+      console.info(`AudioManager: música "${idAsset}" es un tono de prueba (placeholder); se omite hasta tener el archivo final.`);
       return;
     }
 
