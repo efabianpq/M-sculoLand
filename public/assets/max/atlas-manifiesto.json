@@ -1,5 +1,5 @@
 {
-  "generadoEn": "2026-11-27T21:38:24.769Z",
+  "generadoEn": "2026-11-27T21:42:08.590Z",
   "lineaPisoAnimacion": 760,
   "factorEscalaAnimacionSobreBase": 0.64,
   "grupos": {
@@ -212,5 +212,596 @@
         ]
       }
     ]
+  },
+  "clips": {
+    "delgado__idle": {
+      "id": "D1",
+      "estado": "delgado",
+      "accion": "idle",
+      "fps": 12,
+      "bucle": true,
+      "fotogramas": [
+        {
+          "id": "delgado__idle__01",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__idle__02",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__idle__03",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__idle__04",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__idle__05",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__idle__06",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__idle__07",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__idle__08",
+          "pagina": "max-delgado__0"
+        }
+      ]
+    },
+    "delgado__hablar": {
+      "id": "D2",
+      "estado": "delgado",
+      "accion": "hablar",
+      "fps": 12,
+      "bucle": true,
+      "fotogramas": [
+        {
+          "id": "delgado__hablar__01",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__hablar__02",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__hablar__03",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__hablar__04",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__hablar__05",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__hablar__06",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__hablar__07",
+          "pagina": "max-delgado__0"
+        },
+        {
+          "id": "delgado__hablar__08",
+          "pagina": "max-delgado__0"
+        }
+      ]
+    },
+    "musculoso__idle": {
+      "id": "M1",
+      "estado": "musculoso",
+      "accion": "idle",
+      "fps": 12,
+      "bucle": true,
+      "fotogramas": [
+        {
+          "id": "musculoso__idle__01",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__idle__02",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__idle__03",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__idle__04",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__idle__05",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__idle__06",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__idle__07",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__idle__08",
+          "pagina": "max-circuito__0"
+        }
+      ]
+    },
+    "musculoso__hablar": {
+      "id": "M2",
+      "estado": "musculoso",
+      "accion": "hablar",
+      "fps": 12,
+      "bucle": true,
+      "fotogramas": [
+        {
+          "id": "musculoso__hablar__01",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__hablar__02",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__hablar__03",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__hablar__04",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__hablar__05",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__hablar__06",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__hablar__07",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__hablar__08",
+          "pagina": "max-circuito__0"
+        }
+      ]
+    },
+    "musculoso__saltar": {
+      "id": "M5",
+      "estado": "musculoso",
+      "accion": "saltar",
+      "fps": 12,
+      "bucle": false,
+      "fotogramas": [
+        {
+          "id": "musculoso__saltar__01",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__saltar__02",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__saltar__03",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__saltar__04",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__saltar__05",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__saltar__06",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__saltar__07",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__saltar__08",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__saltar__09",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__saltar__10",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__saltar__11",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__saltar__12",
+          "pagina": "max-circuito__0"
+        }
+      ]
+    },
+    "musculoso__esquivar": {
+      "id": "M6",
+      "estado": "musculoso",
+      "accion": "esquivar",
+      "fps": 12,
+      "bucle": false,
+      "fotogramas": [
+        {
+          "id": "musculoso__esquivar__01",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__esquivar__02",
+          "pagina": "max-circuito__0"
+        },
+        {
+          "id": "musculoso__esquivar__03",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__esquivar__04",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__esquivar__05",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__esquivar__06",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__esquivar__07",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__esquivar__08",
+          "pagina": "max-circuito__1"
+        }
+      ]
+    },
+    "musculoso__agacharse": {
+      "id": "M7",
+      "estado": "musculoso",
+      "accion": "agacharse",
+      "fps": 12,
+      "bucle": false,
+      "fotogramas": [
+        {
+          "id": "musculoso__agacharse__01",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__agacharse__02",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__agacharse__03",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__agacharse__04",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__agacharse__05",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__agacharse__06",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__agacharse__07",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__agacharse__08",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__agacharse__09",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__agacharse__10",
+          "pagina": "max-circuito__1"
+        }
+      ]
+    },
+    "musculoso__correr": {
+      "id": "M8",
+      "estado": "musculoso",
+      "accion": "correr",
+      "fps": 12,
+      "bucle": true,
+      "fotogramas": [
+        {
+          "id": "musculoso__correr__01",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__correr__02",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__correr__03",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__correr__04",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__correr__05",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__correr__06",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__correr__07",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__correr__08",
+          "pagina": "max-circuito__1"
+        }
+      ]
+    },
+    "musculoso__bailar": {
+      "id": "M9",
+      "estado": "musculoso",
+      "accion": "bailar",
+      "fps": 12,
+      "bucle": true,
+      "fotogramas": [
+        {
+          "id": "musculoso__bailar__01",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__bailar__02",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__bailar__03",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__bailar__04",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__bailar__05",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__bailar__06",
+          "pagina": "max-circuito__1"
+        },
+        {
+          "id": "musculoso__bailar__07",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__bailar__08",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__bailar__09",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__bailar__10",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__bailar__11",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__bailar__12",
+          "pagina": "max-circuito__2"
+        }
+      ]
+    },
+    "musculoso__celebrar": {
+      "id": "M10",
+      "estado": "musculoso",
+      "accion": "celebrar",
+      "fps": 12,
+      "bucle": false,
+      "fotogramas": [
+        {
+          "id": "musculoso__celebrar__01",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__celebrar__02",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__celebrar__03",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__celebrar__04",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__celebrar__05",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__celebrar__06",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__celebrar__07",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__celebrar__08",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__celebrar__09",
+          "pagina": "max-circuito__2"
+        },
+        {
+          "id": "musculoso__celebrar__10",
+          "pagina": "max-circuito__2"
+        }
+      ]
+    },
+    "musculoso__beber": {
+      "id": "M12",
+      "estado": "musculoso",
+      "accion": "beber",
+      "fps": 12,
+      "bucle": false,
+      "fotogramas": [
+        {
+          "id": "musculoso__beber__01",
+          "pagina": "max-hidratacion__0"
+        },
+        {
+          "id": "musculoso__beber__02",
+          "pagina": "max-hidratacion__0"
+        },
+        {
+          "id": "musculoso__beber__03",
+          "pagina": "max-hidratacion__0"
+        },
+        {
+          "id": "musculoso__beber__04",
+          "pagina": "max-hidratacion__0"
+        },
+        {
+          "id": "musculoso__beber__05",
+          "pagina": "max-hidratacion__0"
+        },
+        {
+          "id": "musculoso__beber__06",
+          "pagina": "max-hidratacion__0"
+        },
+        {
+          "id": "musculoso__beber__07",
+          "pagina": "max-hidratacion__0"
+        },
+        {
+          "id": "musculoso__beber__08",
+          "pagina": "max-hidratacion__0"
+        },
+        {
+          "id": "musculoso__beber__09",
+          "pagina": "max-hidratacion__0"
+        },
+        {
+          "id": "musculoso__beber__10",
+          "pagina": "max-hidratacion__0"
+        }
+      ]
+    },
+    "musculoso__dormir": {
+      "id": "M15",
+      "estado": "musculoso",
+      "accion": "dormir",
+      "fps": 12,
+      "bucle": true,
+      "fotogramas": [
+        {
+          "id": "musculoso__dormir__01",
+          "pagina": "max-descanso__0"
+        },
+        {
+          "id": "musculoso__dormir__02",
+          "pagina": "max-descanso__0"
+        },
+        {
+          "id": "musculoso__dormir__03",
+          "pagina": "max-descanso__0"
+        },
+        {
+          "id": "musculoso__dormir__04",
+          "pagina": "max-descanso__0"
+        },
+        {
+          "id": "musculoso__dormir__05",
+          "pagina": "max-descanso__0"
+        },
+        {
+          "id": "musculoso__dormir__06",
+          "pagina": "max-descanso__0"
+        }
+      ]
+    },
+    "musculoso__flexionar": {
+      "id": "M4",
+      "estado": "musculoso",
+      "accion": "flexionar",
+      "fps": 12,
+      "bucle": false,
+      "fotogramas": [
+        {
+          "id": "musculoso__flexionar__01",
+          "pagina": "max-final__0"
+        },
+        {
+          "id": "musculoso__flexionar__02",
+          "pagina": "max-final__0"
+        },
+        {
+          "id": "musculoso__flexionar__03",
+          "pagina": "max-final__0"
+        },
+        {
+          "id": "musculoso__flexionar__04",
+          "pagina": "max-final__0"
+        },
+        {
+          "id": "musculoso__flexionar__05",
+          "pagina": "max-final__0"
+        },
+        {
+          "id": "musculoso__flexionar__06",
+          "pagina": "max-final__0"
+        },
+        {
+          "id": "musculoso__flexionar__07",
+          "pagina": "max-final__0"
+        },
+        {
+          "id": "musculoso__flexionar__08",
+          "pagina": "max-final__0"
+        },
+        {
+          "id": "musculoso__flexionar__09",
+          "pagina": "max-final__0"
+        },
+        {
+          "id": "musculoso__flexionar__10",
+          "pagina": "max-final__0"
+        }
+      ]
+    }
   }
 }

@@ -58,7 +58,7 @@ async function leerManifiestoFase3() {
   const porId = new Map();
   for (const fila of filas) {
     if (!porId.has(fila.id)) {
-      porId.set(fila.id, { id: fila.id, estado: fila.estado, accion: fila.accion, fotogramas: [] });
+      porId.set(fila.id, { id: fila.id, estado: fila.estado, accion: fila.accion, fps: Number(fila.fps), bucle: fila.bucle === 'True', fotogramas: [] });
     }
     porId.get(fila.id).fotogramas.push({ numero: Number(fila.fotograma), ruta: path.join(FASE3_DIR, fila.archivo) });
   }
@@ -89,29 +89,35 @@ async function calcularDesplazamientos(clip) {
   return bordes.map(() => 0);
 }
 
+// Devuelve los items a empaquetar y, por separado, los metadatos de cada
+// clip (fps, bucle, lista ordenada de ids de fotograma) para que
+// src/data/maxAnimaciones.js no tenga que adivinarlos ni repetirlos a mano.
 async function construirItemsAnimacion(ids, porIdFase3) {
   const items = [];
+  const clips = [];
   for (const id of ids) {
     const clip = porIdFase3.get(id);
     if (!clip) throw new Error(`preparar-arte: no se encontró el clip ${id} en el manifiesto de Fase 3`);
     const desplazamientos = await calcularDesplazamientos(clip);
+    const idsFotograma = [];
 
     for (const [indice, fotograma] of clip.fotogramas.entries()) {
       const bufferOriginal = await readFile(fotograma.ruta);
       const buffer = await desplazarVertical(bufferOriginal, 640, 800, desplazamientos[indice]);
-      items.push({
-        id: nombreFotogramaAnimacion(clip.estado, clip.accion, fotograma.numero),
-        ancho: 640,
-        alto: 800,
-        buffer
-      });
+      const idFotograma = nombreFotogramaAnimacion(clip.estado, clip.accion, fotograma.numero);
+      items.push({ id: idFotograma, ancho: 640, alto: 800, buffer });
+      idsFotograma.push(idFotograma);
     }
+
+    clips.push({ id: clip.id, estado: clip.estado, accion: clip.accion, fps: clip.fps, bucle: clip.bucle, idsFotograma });
   }
-  return items;
+  return { items, clips };
 }
 
 async function construirItemsBase() {
   const items = [];
+  // Bases y expresiones son poses fijas, no clips: no hay metadatos de fps
+  // ni de bucle que generar para ellas.
 
   const basesFase1 = await csvAObjetos(await readFile(path.join(FASE1_DIR, 'manifiesto.csv'), 'utf8'));
   for (const fila of basesFase1) {
@@ -136,7 +142,7 @@ async function construirItemsBase() {
     items.push({ id: `expresion__${estado}__${expresion}`, ancho, alto, buffer });
   }
 
-  return items;
+  return { items, clips: [] };
 }
 
 async function escribirPagina(pagina, { ancho, alto, destDir }) {
@@ -147,7 +153,7 @@ async function escribirPagina(pagina, { ancho, alto, destDir }) {
   await writeFile(path.join(destDir, archivoImagen), png);
   const json = jsonDeAtlas(pagina, { archivoImagen });
   await writeFile(path.join(destDir, `${pagina.nombre}.json`), JSON.stringify(json, null, 2));
-  return { archivoImagen, bytes: png.length, frames: pagina.colocados.map((c) => c.id) };
+  return { nombre: pagina.nombre, archivoImagen, bytes: png.length, frames: pagina.colocados.map((c) => c.id) };
 }
 
 async function optimizarConPaleta(destDir, paginasEscritas) {
@@ -172,40 +178,62 @@ async function main() {
   const porIdFase3 = await leerManifiestoFase3();
 
   console.log('arte:preparar — construyendo grupos de atlas…');
-  const itemsPorGrupo = { 'max-base': await construirItemsBase() };
+  const porGrupo = { 'max-base': await construirItemsBase() };
   for (const [grupo, ids] of Object.entries(GRUPOS_ANIMACION)) {
-    itemsPorGrupo[grupo] = await construirItemsAnimacion(ids, porIdFase3);
+    porGrupo[grupo] = await construirItemsAnimacion(ids, porIdFase3);
   }
 
   const manifiestoSalida = {
     generadoEn: new Date().toISOString(),
     lineaPisoAnimacion: LINEA_PISO_ANIMACION,
     factorEscalaAnimacionSobreBase: 0.64, // animación 640x800 = base 1000x1250 x 0.64 (altura 940 -> ~601px)
-    grupos: {}
+    grupos: {},
+    clips: {}
   };
 
   const paginasEscritas = [];
+  const clipsPendientes = []; // { id, estado, accion, fps, bucle, idsFotograma }
   let pesoTotal = 0;
 
-  for (const [grupo, items] of Object.entries(itemsPorGrupo)) {
+  for (const [grupo, { items, clips }] of Object.entries(porGrupo)) {
     const paginas = empaquetarGrupo(grupo, items);
     manifiestoSalida.grupos[grupo] = [];
+    clipsPendientes.push(...clips);
     for (const pagina of paginas) {
       const escrita = await escribirPagina(pagina, { ancho: pagina.ancho, alto: pagina.alto, destDir: DEST_DIR });
       pesoTotal += escrita.bytes;
       paginasEscritas.push(escrita);
       manifiestoSalida.grupos[grupo].push({
-        pagina: pagina.nombre,
+        pagina: escrita.nombre,
         imagen: `assets/max/${escrita.archivoImagen}`,
-        json: `assets/max/${pagina.nombre}.json`,
+        json: `assets/max/${escrita.nombre}.json`,
         frames: escrita.frames
       });
-      console.log(`  ${pagina.nombre}: ${pagina.ancho}x${pagina.alto}, ${escrita.frames.length} fotogramas, ${(escrita.bytes / 1024).toFixed(0)} KB`);
+      console.log(`  ${escrita.nombre}: ${pagina.ancho}x${pagina.alto}, ${escrita.frames.length} fotogramas, ${(escrita.bytes / 1024).toFixed(0)} KB`);
     }
   }
 
   if (pesoTotal > LIMITE_PESO_BYTES) {
     await optimizarConPaleta(DEST_DIR, paginasEscritas);
+  }
+
+  // Un mismo clip puede repartirse entre dos páginas si cae justo en el
+  // borde de una (pasó con "esquivar"): por eso la ubicación se resuelve por
+  // fotograma, no una sola vez por clip.
+  const paginaDeFotograma = new Map();
+  for (const pagina of paginasEscritas) {
+    for (const id of pagina.frames) paginaDeFotograma.set(id, pagina.nombre);
+  }
+  for (const clip of clipsPendientes) {
+    const nombreClip = `${clip.estado}__${clip.accion}`;
+    manifiestoSalida.clips[nombreClip] = {
+      id: clip.id,
+      estado: clip.estado,
+      accion: clip.accion,
+      fps: clip.fps,
+      bucle: clip.bucle,
+      fotogramas: clip.idsFotograma.map((idFotograma) => ({ id: idFotograma, pagina: paginaDeFotograma.get(idFotograma) }))
+    };
   }
 
   await writeFile(MANIFIESTO_RUTA, JSON.stringify(manifiestoSalida, null, 2));
