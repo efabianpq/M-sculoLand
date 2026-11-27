@@ -1,0 +1,5 @@
+﻿archivo,ancho,alto,modo,bbox_origen,alto_personaje_normalizado,transparencia,tamano_bytes
+max_delgado_frontal_alegria.png,1000,1250,RGBA,"(96, 13, 444, 712)",940,True,431384
+max_musculoso_frontal_alegria.png,1000,1250,RGBA,"(88, 13, 455, 713)",940,True,460493
+max_delgado_posterior.png,1000,1250,RGBA,"(96, 13, 447, 708)",940,True,374068
+max_musculoso_posterior.png,1000,1250,RGBA,"(79, 13, 458, 708)",940,True,406333

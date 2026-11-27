@@ -1,0 +1,17 @@
+﻿archivo,dimensiones,modo,validacion
+base/max_delgado_frontal_alegria.png,1000x1250,RGBA,Imagen base aprobada
+base/max_delgado_posterior.png,1000x1250,RGBA,Imagen base aprobada
+base/max_musculoso_frontal_alegria.png,1000x1250,RGBA,Imagen base aprobada
+base/max_musculoso_posterior.png,1000x1250,RGBA,Imagen base aprobada
+expresiones/max_delgado_frontal_esfuerzo.png,1000x1250,RGBA,Región ocular reemplazada por referencia base para eliminar ojos duplicados
+expresiones/max_delgado_frontal_preocupacion.png,1000x1250,RGBA,Región ocular reemplazada por referencia base para eliminar ojos duplicados
+expresiones/max_delgado_frontal_risa.png,1000x1250,RGBA,Región ocular reemplazada por referencia base para eliminar ojos duplicados
+expresiones/max_delgado_frontal_sorpresa.png,1000x1250,RGBA,Región ocular reemplazada por referencia base para eliminar ojos duplicados
+expresiones/max_musculoso_frontal_bostezo.png,1000x1250,RGBA,Región ocular reemplazada por referencia base para eliminar ojos duplicados
+expresiones/max_musculoso_frontal_cansancio.png,1000x1250,RGBA,Región ocular reemplazada por referencia base para eliminar ojos duplicados
+expresiones/max_musculoso_frontal_celebracion.png,1000x1250,RGBA,Región ocular reemplazada por referencia base para eliminar ojos duplicados
+expresiones/max_musculoso_frontal_dormido.png,1000x1250,RGBA,Región ocular reemplazada por referencia base para eliminar ojos duplicados
+expresiones/max_musculoso_frontal_esfuerzo.png,1000x1250,RGBA,Región ocular reemplazada por referencia base para eliminar ojos duplicados
+expresiones/max_musculoso_frontal_risa.png,1000x1250,RGBA,Región ocular reemplazada por referencia base para eliminar ojos duplicados
+expresiones/max_musculoso_frontal_sed.png,1000x1250,RGBA,Región ocular reemplazada por referencia base para eliminar ojos duplicados
+expresiones/max_musculoso_frontal_sorpresa.png,1000x1250,RGBA,Región ocular reemplazada por referencia base para eliminar ojos duplicados

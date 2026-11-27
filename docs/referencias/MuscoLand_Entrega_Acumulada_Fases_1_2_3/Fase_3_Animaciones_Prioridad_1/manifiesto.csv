@@ -1,0 +1,119 @@
+﻿id,estado,accion,archivo,fotograma,total,ancho,alto,formato,fps,bucle,metodo
+D1,delgado,idle,animaciones/delgado/idle/max_delgado_idle_01.png,1,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D1,delgado,idle,animaciones/delgado/idle/max_delgado_idle_02.png,2,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D1,delgado,idle,animaciones/delgado/idle/max_delgado_idle_03.png,3,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D1,delgado,idle,animaciones/delgado/idle/max_delgado_idle_04.png,4,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D1,delgado,idle,animaciones/delgado/idle/max_delgado_idle_05.png,5,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D1,delgado,idle,animaciones/delgado/idle/max_delgado_idle_06.png,6,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D1,delgado,idle,animaciones/delgado/idle/max_delgado_idle_07.png,7,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D1,delgado,idle,animaciones/delgado/idle/max_delgado_idle_08.png,8,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D2,delgado,hablar,animaciones/delgado/hablar/max_delgado_hablar_01.png,1,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D2,delgado,hablar,animaciones/delgado/hablar/max_delgado_hablar_02.png,2,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D2,delgado,hablar,animaciones/delgado/hablar/max_delgado_hablar_03.png,3,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D2,delgado,hablar,animaciones/delgado/hablar/max_delgado_hablar_04.png,4,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D2,delgado,hablar,animaciones/delgado/hablar/max_delgado_hablar_05.png,5,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D2,delgado,hablar,animaciones/delgado/hablar/max_delgado_hablar_06.png,6,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D2,delgado,hablar,animaciones/delgado/hablar/max_delgado_hablar_07.png,7,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+D2,delgado,hablar,animaciones/delgado/hablar/max_delgado_hablar_08.png,8,8,640,800,PNG RGBA,12,True,"AI-generated sequence, normalized"
+M1,musculoso,idle,animaciones/musculoso/idle/max_musculoso_idle_01.png,1,8,640,800,PNG RGBA,12,True,Base pose with breathing scale cycle
+M1,musculoso,idle,animaciones/musculoso/idle/max_musculoso_idle_02.png,2,8,640,800,PNG RGBA,12,True,Base pose with breathing scale cycle
+M1,musculoso,idle,animaciones/musculoso/idle/max_musculoso_idle_03.png,3,8,640,800,PNG RGBA,12,True,Base pose with breathing scale cycle
+M1,musculoso,idle,animaciones/musculoso/idle/max_musculoso_idle_04.png,4,8,640,800,PNG RGBA,12,True,Base pose with breathing scale cycle
+M1,musculoso,idle,animaciones/musculoso/idle/max_musculoso_idle_05.png,5,8,640,800,PNG RGBA,12,True,Base pose with breathing scale cycle
+M1,musculoso,idle,animaciones/musculoso/idle/max_musculoso_idle_06.png,6,8,640,800,PNG RGBA,12,True,Base pose with breathing scale cycle
+M1,musculoso,idle,animaciones/musculoso/idle/max_musculoso_idle_07.png,7,8,640,800,PNG RGBA,12,True,Base pose with breathing scale cycle
+M1,musculoso,idle,animaciones/musculoso/idle/max_musculoso_idle_08.png,8,8,640,800,PNG RGBA,12,True,Base pose with breathing scale cycle
+M2,musculoso,hablar,animaciones/musculoso/hablar/max_musculoso_hablar_01.png,1,8,640,800,PNG RGBA,12,True,Base pose with mouth-shape variation approximation
+M2,musculoso,hablar,animaciones/musculoso/hablar/max_musculoso_hablar_02.png,2,8,640,800,PNG RGBA,12,True,Base pose with mouth-shape variation approximation
+M2,musculoso,hablar,animaciones/musculoso/hablar/max_musculoso_hablar_03.png,3,8,640,800,PNG RGBA,12,True,Base pose with mouth-shape variation approximation
+M2,musculoso,hablar,animaciones/musculoso/hablar/max_musculoso_hablar_04.png,4,8,640,800,PNG RGBA,12,True,Base pose with mouth-shape variation approximation
+M2,musculoso,hablar,animaciones/musculoso/hablar/max_musculoso_hablar_05.png,5,8,640,800,PNG RGBA,12,True,Base pose with mouth-shape variation approximation
+M2,musculoso,hablar,animaciones/musculoso/hablar/max_musculoso_hablar_06.png,6,8,640,800,PNG RGBA,12,True,Base pose with mouth-shape variation approximation
+M2,musculoso,hablar,animaciones/musculoso/hablar/max_musculoso_hablar_07.png,7,8,640,800,PNG RGBA,12,True,Base pose with mouth-shape variation approximation
+M2,musculoso,hablar,animaciones/musculoso/hablar/max_musculoso_hablar_08.png,8,8,640,800,PNG RGBA,12,True,Base pose with mouth-shape variation approximation
+M4,musculoso,flexionar,animaciones/musculoso/flexionar/max_musculoso_flexionar_01.png,1,10,640,800,PNG RGBA,12,False,AI-generated flex sequence; interpolated to 10 frames
+M4,musculoso,flexionar,animaciones/musculoso/flexionar/max_musculoso_flexionar_02.png,2,10,640,800,PNG RGBA,12,False,AI-generated flex sequence; interpolated to 10 frames
+M4,musculoso,flexionar,animaciones/musculoso/flexionar/max_musculoso_flexionar_03.png,3,10,640,800,PNG RGBA,12,False,AI-generated flex sequence; interpolated to 10 frames
+M4,musculoso,flexionar,animaciones/musculoso/flexionar/max_musculoso_flexionar_04.png,4,10,640,800,PNG RGBA,12,False,AI-generated flex sequence; interpolated to 10 frames
+M4,musculoso,flexionar,animaciones/musculoso/flexionar/max_musculoso_flexionar_05.png,5,10,640,800,PNG RGBA,12,False,AI-generated flex sequence; interpolated to 10 frames
+M4,musculoso,flexionar,animaciones/musculoso/flexionar/max_musculoso_flexionar_06.png,6,10,640,800,PNG RGBA,12,False,AI-generated flex sequence; interpolated to 10 frames
+M4,musculoso,flexionar,animaciones/musculoso/flexionar/max_musculoso_flexionar_07.png,7,10,640,800,PNG RGBA,12,False,AI-generated flex sequence; interpolated to 10 frames
+M4,musculoso,flexionar,animaciones/musculoso/flexionar/max_musculoso_flexionar_08.png,8,10,640,800,PNG RGBA,12,False,AI-generated flex sequence; interpolated to 10 frames
+M4,musculoso,flexionar,animaciones/musculoso/flexionar/max_musculoso_flexionar_09.png,9,10,640,800,PNG RGBA,12,False,AI-generated flex sequence; interpolated to 10 frames
+M4,musculoso,flexionar,animaciones/musculoso/flexionar/max_musculoso_flexionar_10.png,10,10,640,800,PNG RGBA,12,False,AI-generated flex sequence; interpolated to 10 frames
+M5,musculoso,saltar,animaciones/musculoso/saltar/max_musculoso_saltar_01.png,1,12,640,800,PNG RGBA,12,False,"Pose-based jump: squash, rise, hold and landing"
+M5,musculoso,saltar,animaciones/musculoso/saltar/max_musculoso_saltar_02.png,2,12,640,800,PNG RGBA,12,False,"Pose-based jump: squash, rise, hold and landing"
+M5,musculoso,saltar,animaciones/musculoso/saltar/max_musculoso_saltar_03.png,3,12,640,800,PNG RGBA,12,False,"Pose-based jump: squash, rise, hold and landing"
+M5,musculoso,saltar,animaciones/musculoso/saltar/max_musculoso_saltar_04.png,4,12,640,800,PNG RGBA,12,False,"Pose-based jump: squash, rise, hold and landing"
+M5,musculoso,saltar,animaciones/musculoso/saltar/max_musculoso_saltar_05.png,5,12,640,800,PNG RGBA,12,False,"Pose-based jump: squash, rise, hold and landing"
+M5,musculoso,saltar,animaciones/musculoso/saltar/max_musculoso_saltar_06.png,6,12,640,800,PNG RGBA,12,False,"Pose-based jump: squash, rise, hold and landing"
+M5,musculoso,saltar,animaciones/musculoso/saltar/max_musculoso_saltar_07.png,7,12,640,800,PNG RGBA,12,False,"Pose-based jump: squash, rise, hold and landing"
+M5,musculoso,saltar,animaciones/musculoso/saltar/max_musculoso_saltar_08.png,8,12,640,800,PNG RGBA,12,False,"Pose-based jump: squash, rise, hold and landing"
+M5,musculoso,saltar,animaciones/musculoso/saltar/max_musculoso_saltar_09.png,9,12,640,800,PNG RGBA,12,False,"Pose-based jump: squash, rise, hold and landing"
+M5,musculoso,saltar,animaciones/musculoso/saltar/max_musculoso_saltar_10.png,10,12,640,800,PNG RGBA,12,False,"Pose-based jump: squash, rise, hold and landing"
+M5,musculoso,saltar,animaciones/musculoso/saltar/max_musculoso_saltar_11.png,11,12,640,800,PNG RGBA,12,False,"Pose-based jump: squash, rise, hold and landing"
+M5,musculoso,saltar,animaciones/musculoso/saltar/max_musculoso_saltar_12.png,12,12,640,800,PNG RGBA,12,False,"Pose-based jump: squash, rise, hold and landing"
+M6,musculoso,esquivar,animaciones/musculoso/esquivar/max_musculoso_esquivar_01.png,1,8,640,800,PNG RGBA,12,False,Pose-based left dodge and return; game may mirror for right
+M6,musculoso,esquivar,animaciones/musculoso/esquivar/max_musculoso_esquivar_02.png,2,8,640,800,PNG RGBA,12,False,Pose-based left dodge and return; game may mirror for right
+M6,musculoso,esquivar,animaciones/musculoso/esquivar/max_musculoso_esquivar_03.png,3,8,640,800,PNG RGBA,12,False,Pose-based left dodge and return; game may mirror for right
+M6,musculoso,esquivar,animaciones/musculoso/esquivar/max_musculoso_esquivar_04.png,4,8,640,800,PNG RGBA,12,False,Pose-based left dodge and return; game may mirror for right
+M6,musculoso,esquivar,animaciones/musculoso/esquivar/max_musculoso_esquivar_05.png,5,8,640,800,PNG RGBA,12,False,Pose-based left dodge and return; game may mirror for right
+M6,musculoso,esquivar,animaciones/musculoso/esquivar/max_musculoso_esquivar_06.png,6,8,640,800,PNG RGBA,12,False,Pose-based left dodge and return; game may mirror for right
+M6,musculoso,esquivar,animaciones/musculoso/esquivar/max_musculoso_esquivar_07.png,7,8,640,800,PNG RGBA,12,False,Pose-based left dodge and return; game may mirror for right
+M6,musculoso,esquivar,animaciones/musculoso/esquivar/max_musculoso_esquivar_08.png,8,8,640,800,PNG RGBA,12,False,Pose-based left dodge and return; game may mirror for right
+M7,musculoso,agacharse,animaciones/musculoso/agacharse/max_musculoso_agacharse_01.png,1,10,640,800,PNG RGBA,12,False,Pose-based crouch using vertical compression
+M7,musculoso,agacharse,animaciones/musculoso/agacharse/max_musculoso_agacharse_02.png,2,10,640,800,PNG RGBA,12,False,Pose-based crouch using vertical compression
+M7,musculoso,agacharse,animaciones/musculoso/agacharse/max_musculoso_agacharse_03.png,3,10,640,800,PNG RGBA,12,False,Pose-based crouch using vertical compression
+M7,musculoso,agacharse,animaciones/musculoso/agacharse/max_musculoso_agacharse_04.png,4,10,640,800,PNG RGBA,12,False,Pose-based crouch using vertical compression
+M7,musculoso,agacharse,animaciones/musculoso/agacharse/max_musculoso_agacharse_05.png,5,10,640,800,PNG RGBA,12,False,Pose-based crouch using vertical compression
+M7,musculoso,agacharse,animaciones/musculoso/agacharse/max_musculoso_agacharse_06.png,6,10,640,800,PNG RGBA,12,False,Pose-based crouch using vertical compression
+M7,musculoso,agacharse,animaciones/musculoso/agacharse/max_musculoso_agacharse_07.png,7,10,640,800,PNG RGBA,12,False,Pose-based crouch using vertical compression
+M7,musculoso,agacharse,animaciones/musculoso/agacharse/max_musculoso_agacharse_08.png,8,10,640,800,PNG RGBA,12,False,Pose-based crouch using vertical compression
+M7,musculoso,agacharse,animaciones/musculoso/agacharse/max_musculoso_agacharse_09.png,9,10,640,800,PNG RGBA,12,False,Pose-based crouch using vertical compression
+M7,musculoso,agacharse,animaciones/musculoso/agacharse/max_musculoso_agacharse_10.png,10,10,640,800,PNG RGBA,12,False,Pose-based crouch using vertical compression
+M8,musculoso,correr,animaciones/musculoso/correr/max_musculoso_correr_01.png,1,8,640,800,PNG RGBA,12,True,"AI-generated running sequence, normalized"
+M8,musculoso,correr,animaciones/musculoso/correr/max_musculoso_correr_02.png,2,8,640,800,PNG RGBA,12,True,"AI-generated running sequence, normalized"
+M8,musculoso,correr,animaciones/musculoso/correr/max_musculoso_correr_03.png,3,8,640,800,PNG RGBA,12,True,"AI-generated running sequence, normalized"
+M8,musculoso,correr,animaciones/musculoso/correr/max_musculoso_correr_04.png,4,8,640,800,PNG RGBA,12,True,"AI-generated running sequence, normalized"
+M8,musculoso,correr,animaciones/musculoso/correr/max_musculoso_correr_05.png,5,8,640,800,PNG RGBA,12,True,"AI-generated running sequence, normalized"
+M8,musculoso,correr,animaciones/musculoso/correr/max_musculoso_correr_06.png,6,8,640,800,PNG RGBA,12,True,"AI-generated running sequence, normalized"
+M8,musculoso,correr,animaciones/musculoso/correr/max_musculoso_correr_07.png,7,8,640,800,PNG RGBA,12,True,"AI-generated running sequence, normalized"
+M8,musculoso,correr,animaciones/musculoso/correr/max_musculoso_correr_08.png,8,8,640,800,PNG RGBA,12,True,"AI-generated running sequence, normalized"
+M9,musculoso,bailar,animaciones/musculoso/bailar/max_musculoso_bailar_01.png,1,12,640,800,PNG RGBA,12,True,Pose-based dance with alternating lean and bounce
+M9,musculoso,bailar,animaciones/musculoso/bailar/max_musculoso_bailar_02.png,2,12,640,800,PNG RGBA,12,True,Pose-based dance with alternating lean and bounce
+M9,musculoso,bailar,animaciones/musculoso/bailar/max_musculoso_bailar_03.png,3,12,640,800,PNG RGBA,12,True,Pose-based dance with alternating lean and bounce
+M9,musculoso,bailar,animaciones/musculoso/bailar/max_musculoso_bailar_04.png,4,12,640,800,PNG RGBA,12,True,Pose-based dance with alternating lean and bounce
+M9,musculoso,bailar,animaciones/musculoso/bailar/max_musculoso_bailar_05.png,5,12,640,800,PNG RGBA,12,True,Pose-based dance with alternating lean and bounce
+M9,musculoso,bailar,animaciones/musculoso/bailar/max_musculoso_bailar_06.png,6,12,640,800,PNG RGBA,12,True,Pose-based dance with alternating lean and bounce
+M9,musculoso,bailar,animaciones/musculoso/bailar/max_musculoso_bailar_07.png,7,12,640,800,PNG RGBA,12,True,Pose-based dance with alternating lean and bounce
+M9,musculoso,bailar,animaciones/musculoso/bailar/max_musculoso_bailar_08.png,8,12,640,800,PNG RGBA,12,True,Pose-based dance with alternating lean and bounce
+M9,musculoso,bailar,animaciones/musculoso/bailar/max_musculoso_bailar_09.png,9,12,640,800,PNG RGBA,12,True,Pose-based dance with alternating lean and bounce
+M9,musculoso,bailar,animaciones/musculoso/bailar/max_musculoso_bailar_10.png,10,12,640,800,PNG RGBA,12,True,Pose-based dance with alternating lean and bounce
+M9,musculoso,bailar,animaciones/musculoso/bailar/max_musculoso_bailar_11.png,11,12,640,800,PNG RGBA,12,True,Pose-based dance with alternating lean and bounce
+M9,musculoso,bailar,animaciones/musculoso/bailar/max_musculoso_bailar_12.png,12,12,640,800,PNG RGBA,12,True,Pose-based dance with alternating lean and bounce
+M10,musculoso,celebrar,animaciones/musculoso/celebrar/max_musculoso_celebrar_01.png,1,10,640,800,PNG RGBA,12,False,Derived from flex sequence with raised-arm victory
+M10,musculoso,celebrar,animaciones/musculoso/celebrar/max_musculoso_celebrar_02.png,2,10,640,800,PNG RGBA,12,False,Derived from flex sequence with raised-arm victory
+M10,musculoso,celebrar,animaciones/musculoso/celebrar/max_musculoso_celebrar_03.png,3,10,640,800,PNG RGBA,12,False,Derived from flex sequence with raised-arm victory
+M10,musculoso,celebrar,animaciones/musculoso/celebrar/max_musculoso_celebrar_04.png,4,10,640,800,PNG RGBA,12,False,Derived from flex sequence with raised-arm victory
+M10,musculoso,celebrar,animaciones/musculoso/celebrar/max_musculoso_celebrar_05.png,5,10,640,800,PNG RGBA,12,False,Derived from flex sequence with raised-arm victory
+M10,musculoso,celebrar,animaciones/musculoso/celebrar/max_musculoso_celebrar_06.png,6,10,640,800,PNG RGBA,12,False,Derived from flex sequence with raised-arm victory
+M10,musculoso,celebrar,animaciones/musculoso/celebrar/max_musculoso_celebrar_07.png,7,10,640,800,PNG RGBA,12,False,Derived from flex sequence with raised-arm victory
+M10,musculoso,celebrar,animaciones/musculoso/celebrar/max_musculoso_celebrar_08.png,8,10,640,800,PNG RGBA,12,False,Derived from flex sequence with raised-arm victory
+M10,musculoso,celebrar,animaciones/musculoso/celebrar/max_musculoso_celebrar_09.png,9,10,640,800,PNG RGBA,12,False,Derived from flex sequence with raised-arm victory
+M10,musculoso,celebrar,animaciones/musculoso/celebrar/max_musculoso_celebrar_10.png,10,10,640,800,PNG RGBA,12,False,Derived from flex sequence with raised-arm victory
+M12,musculoso,beber,animaciones/musculoso/beber/max_musculoso_beber_01.png,1,10,640,800,PNG RGBA,12,False,Base pose plus bottle prop and head/body tilt approximation
+M12,musculoso,beber,animaciones/musculoso/beber/max_musculoso_beber_02.png,2,10,640,800,PNG RGBA,12,False,Base pose plus bottle prop and head/body tilt approximation
+M12,musculoso,beber,animaciones/musculoso/beber/max_musculoso_beber_03.png,3,10,640,800,PNG RGBA,12,False,Base pose plus bottle prop and head/body tilt approximation
+M12,musculoso,beber,animaciones/musculoso/beber/max_musculoso_beber_04.png,4,10,640,800,PNG RGBA,12,False,Base pose plus bottle prop and head/body tilt approximation
+M12,musculoso,beber,animaciones/musculoso/beber/max_musculoso_beber_05.png,5,10,640,800,PNG RGBA,12,False,Base pose plus bottle prop and head/body tilt approximation
+M12,musculoso,beber,animaciones/musculoso/beber/max_musculoso_beber_06.png,6,10,640,800,PNG RGBA,12,False,Base pose plus bottle prop and head/body tilt approximation
+M12,musculoso,beber,animaciones/musculoso/beber/max_musculoso_beber_07.png,7,10,640,800,PNG RGBA,12,False,Base pose plus bottle prop and head/body tilt approximation
+M12,musculoso,beber,animaciones/musculoso/beber/max_musculoso_beber_08.png,8,10,640,800,PNG RGBA,12,False,Base pose plus bottle prop and head/body tilt approximation
+M12,musculoso,beber,animaciones/musculoso/beber/max_musculoso_beber_09.png,9,10,640,800,PNG RGBA,12,False,Base pose plus bottle prop and head/body tilt approximation
+M12,musculoso,beber,animaciones/musculoso/beber/max_musculoso_beber_10.png,10,10,640,800,PNG RGBA,12,False,Base pose plus bottle prop and head/body tilt approximation
+M15,musculoso,dormir,animaciones/musculoso/dormir/max_musculoso_dormir_01.png,1,6,640,800,PNG RGBA,12,True,Base pose rotated to horizontal with closed-eye overlay approximation
+M15,musculoso,dormir,animaciones/musculoso/dormir/max_musculoso_dormir_02.png,2,6,640,800,PNG RGBA,12,True,Base pose rotated to horizontal with closed-eye overlay approximation
+M15,musculoso,dormir,animaciones/musculoso/dormir/max_musculoso_dormir_03.png,3,6,640,800,PNG RGBA,12,True,Base pose rotated to horizontal with closed-eye overlay approximation
+M15,musculoso,dormir,animaciones/musculoso/dormir/max_musculoso_dormir_04.png,4,6,640,800,PNG RGBA,12,True,Base pose rotated to horizontal with closed-eye overlay approximation
+M15,musculoso,dormir,animaciones/musculoso/dormir/max_musculoso_dormir_05.png,5,6,640,800,PNG RGBA,12,True,Base pose rotated to horizontal with closed-eye overlay approximation
+M15,musculoso,dormir,animaciones/musculoso/dormir/max_musculoso_dormir_06.png,6,6,640,800,PNG RGBA,12,True,Base pose rotated to horizontal with closed-eye overlay approximation

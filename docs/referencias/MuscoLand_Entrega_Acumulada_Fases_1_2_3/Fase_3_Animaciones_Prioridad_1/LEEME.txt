@@ -1,0 +1,16 @@
+MuscoLand — Fase 3 — Prioridad 1
+Incluye las 13 animaciones de prioridad 1, con sus cantidades ideales de fotogramas y PNG RGBA de 640x800 a 12 FPS.
+
+IMPORTANTE SOBRE EL MÉTODO:
+- D1, D2, M4 y M8 parten de secuencias visuales generadas y normalizadas.
+- M1, M2, M5, M6, M7, M9, M10, M12 y M15 son aproximaciones construidas a partir de las imágenes base aprobadas mediante transformaciones, interpolación y algunos elementos superpuestos.
+- Estas aproximaciones permiten probar el flujo de animación en Phaser, pero NO equivalen a ilustraciones independientes de cada pose dibujadas por un animador.
+- M10 reutiliza la secuencia de flexión como celebración.
+- M12 utiliza una botella simple dibujada como objeto superpuesto.
+- M15 rota el personaje completo para simular la posición horizontal; requiere revisión artística.
+
+Especificación: PNG RGBA, 640x800, 12 FPS, fotogramas individuales numerados _01...; personaje centrado y con márgenes uniformes en la medida que permite cada acción.
+La cámara permanece fija. Los movimientos de salto y esquive se mantienen dentro del lienzo.
+Los efectos de escena (brillos, sombras, texto, zZz, notas, partículas) deben agregarse en el juego.
+
+Antes de integrar en producción, revisar visualmente cada hoja de contacto y ajustar las animaciones aproximadas que requieran poses anatómicas específicas.

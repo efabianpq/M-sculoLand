@@ -1,0 +1,18 @@
+MuscoLand - Fase 2 corregida
+Incluye las 12 expresiones PNG y las dos bases frontales aprobadas como referencia.
+
+Corrección aplicada:
+- La región de ojos/máscara interior de cada expresión se sustituyó por la región
+  correspondiente de la imagen base aprobada (delgado o musculoso).
+- Esto elimina la duplicación de ojos/pupilas presente en la entrega anterior.
+- Se conservan las demás partes de cada imagen, incluidas boca, cuerpo y vestuario.
+
+Especificaciones:
+- PNG RGBA
+- 1000 x 1250 px
+- Nombres MuscoLand sin tildes.
+
+Nota de control artístico:
+Las expresiones de cansancio y sueño pueden requerir una revisión facial adicional
+para recuperar párpados cerrados sin volver a duplicar los ojos.
+La fase 2 queda pendiente de aprobación del usuario.

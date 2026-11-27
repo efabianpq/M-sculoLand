@@ -11,6 +11,7 @@
     "assets:placeholders": "node scripts/generar-placeholders.mjs",
     "assets:arte": "node scripts/arte/generar.mjs",
     "assets:validar": "node scripts/validar-assets.mjs",
+    "arte:validar-entrega": "node scripts/arte/validar-entrega.mjs",
     "datos:validar": "node scripts/validar-datos.mjs",
     "pruebas": "node --test \"scripts/pruebas/*.test.mjs\""
   },

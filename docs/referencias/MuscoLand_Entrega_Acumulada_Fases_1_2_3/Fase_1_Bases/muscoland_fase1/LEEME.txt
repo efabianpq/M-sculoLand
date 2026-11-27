@@ -1,0 +1,21 @@
+MUSCOLAND — FASE 1: IMÁGENES BASE DE MAX
+
+Incluye las cuatro imágenes base solicitadas en el documento MuscoLand.
+
+Archivos:
+- max_delgado_frontal_alegria.png
+- max_musculoso_frontal_alegria.png
+- max_delgado_posterior.png
+- max_musculoso_posterior.png
+
+Especificaciones normalizadas:
+- 1000 x 1250 px
+- PNG RGBA con transparencia real
+- Personaje centrado y pies alineados a la misma línea
+- Altura del personaje normalizada a 940 px
+- Sin texto ni efectos añadidos
+
+IMPORTANTE — REVISIÓN ARTÍSTICA:
+Estos archivos se extrajeron de una única lámina generada con cuatro vistas. La normalización de lienzo, escala y alineación es automática. Aún requieren aprobación visual del usuario, especialmente la superposición al 50% entre frontal delgado/musculoso y posterior delgado/musculoso. La IA puede introducir pequeñas diferencias en rostro, traje y contorno; no se declara coincidencia pixel a pixel.
+
+La carpeta fuente conserva la lámina original para trazabilidad. La previsualización muestra las cuatro piezas sobre fondo neutro; los PNG individuales sí tienen transparencia.

@@ -1,0 +1,14 @@
+{
+  "fase": "1 - Imágenes base",
+  "cantidad": 4,
+  "validaciones": {
+    "nombres_correctos": true,
+    "dimensiones_1000x1250": true,
+    "formato_png_rgba": true,
+    "canal_alfa_presente": true,
+    "altura_personaje_normalizada_940px": true,
+    "alineacion_pies_y_1190px": true
+  },
+  "requiere_aprobacion_artistica": true,
+  "observacion": "La normalización geométrica no garantiza identidad pixel a pixel entre las cuatro vistas."
+}
