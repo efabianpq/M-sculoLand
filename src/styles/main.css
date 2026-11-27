@@ -246,3 +246,72 @@ html, body {
 .panel-boton-discreto.sosteniendo .anillo {
   transform: scale(1);
 }
+
+/* Diplomas finales (§8, tarea P13): modal centrado sobre el lienzo, mismo
+   criterio que .panel-facilitador pero centrado en pantalla en vez de
+   deslizarse desde el borde, porque aquí no hay nada que esconder de los
+   niños: ver el propio diploma es parte de la fiesta. */
+.panel-diplomas {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.95);
+  width: min(720px, 92vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: rgba(11, 14, 20, 0.97);
+  color: #ffffff;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 28px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  border: 2px solid rgba(255, 209, 102, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+  z-index: 110;
+}
+
+.panel-diplomas.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.panel-diplomas-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.panel-diplomas-vista {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.diploma-canvas {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+.panel-diplomas-navegacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+.panel-diplomas-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
