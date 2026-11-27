@@ -1,13 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1536" height="2048" viewBox="0 0 1536 2048">
-
-<defs><clipPath id="clip_overlay_11_muslo_izq"><rect x="806" y="1186" width="148" height="358" rx="32.56" ry="32.56" /></clipPath></defs>
-<g clip-path="url(#clip_overlay_11_muslo_izq)">
-<ellipse cx="880" cy="1357.84" rx="69.56" ry="164.68" fill="#D98A4E" fill-opacity="1" />
-<ellipse cx="860.5232" cy="1308.436" rx="38.258" ry="74.10600000000001" fill="#F3B27A" fill-opacity="0.8" />
-<ellipse cx="900.868" cy="1415.4779999999998" rx="34.78" ry="57.638" fill="#A85F30" fill-opacity="0.55" />
-<ellipse cx="880" cy="1357.84" rx="69.56" ry="164.68" fill="none" stroke="#3DF0A3" stroke-width="7" stroke-opacity="0.65" />
-<line x1="853.36" y1="1239.7" x2="859.28" y2="1479.56" stroke="#F3B27A" stroke-width="6" stroke-linecap="round" stroke-opacity="0.55" />
-<line x1="880" y1="1228.96" x2="880" y2="1490.3" stroke="#F3B27A" stroke-width="6" stroke-linecap="round" stroke-opacity="0.4" />
-<line x1="906.64" y1="1239.7" x2="900.72" y2="1479.56" stroke="#A85F30" stroke-width="6" stroke-linecap="round" stroke-opacity="0.5" />
-</g>
+<path d="M 872 1189.4 C 797.23 1267.73 797.23 1445.75 872 1545.44 C 946.77 1445.75 946.77 1267.73 872 1189.4 Z" fill="#2E8AD0" fill-opacity="0.96" stroke="#4A2B1A" stroke-width="6" stroke-opacity="0.5" stroke-linejoin="round" />
+<path d="M 872 1189.4 C 797.23 1267.73 797.23 1445.75 872 1545.44 C 946.77 1445.75 946.77 1267.73 872 1189.4 Z" fill="none" stroke="#3DF0A3" stroke-width="6" stroke-opacity="0.55" stroke-linejoin="round" />
+<path d="M 847.65 1200.59 C 866.4 1201.57 879.08 1250.65 875.95 1310.22 C 872.83 1369.79 855.1 1417.27 836.35 1416.29 C 817.6 1415.31 804.92 1366.23 808.05 1306.66 C 811.17 1247.09 828.9 1199.61 847.65 1200.59 Z" fill="#5FB3E8" fill-opacity="0.4" stroke-linejoin="round" />
+<path d="M 913.76 1258.59 C 929.2 1259.4 939.14 1309.24 935.96 1369.91 C 932.78 1430.58 917.69 1479.1 902.24 1478.29 C 886.8 1477.48 876.86 1427.64 880.04 1366.97 C 883.22 1306.3 898.31 1257.78 913.76 1258.59 Z" fill="#0A3659" fill-opacity="0.24" stroke-linejoin="round" />
+<path d="M 878 1222.52 C 890 1355, 884 1470.92, 872 1528.88" fill="none" stroke="#0A3659" stroke-width="9" stroke-opacity="0.38" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

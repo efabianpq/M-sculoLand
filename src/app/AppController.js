@@ -9,6 +9,7 @@ import NutritionScene from '../scenes/NutritionScene.js';
 import HydrationScene from '../scenes/HydrationScene.js';
 import SleepScene from '../scenes/SleepScene.js';
 import FinalScene from '../scenes/FinalScene.js';
+import MaxLabScene from '../scenes/MaxLabScene.js';
 
 // Escalado FIT a 1920x1080 (ARQUITECTURA.md §5.1): el lienzo se adapta sin
 // recortar ni deformar, centrado en la ventana o en la pantalla del kiosco.
@@ -32,7 +33,11 @@ export function iniciar() {
       NutritionScene,
       HydrationScene,
       SleepScene,
-      FinalScene
+      FinalScene,
+      // Banco de pruebas del personaje: no está en game.json, así que no
+      // forma parte del recorrido de los niños. Solo se llega desde el menú
+      // técnico del chequeo previo.
+      MaxLabScene
     ]
   };
 

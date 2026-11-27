@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1536" height="2048" viewBox="0 0 1536 2048">
-
-<defs><clipPath id="clip_overlay_13_isquio_izq"><rect x="582" y="1186" width="148" height="358" rx="32.56" ry="32.56" /></clipPath></defs>
-<g clip-path="url(#clip_overlay_13_isquio_izq)">
-<ellipse cx="656" cy="1372.16" rx="69.56" ry="164.68" fill="#D98A4E" fill-opacity="1" />
-<ellipse cx="636.5232" cy="1322.756" rx="38.258" ry="74.10600000000001" fill="#F3B27A" fill-opacity="0.8" />
-<ellipse cx="676.868" cy="1429.798" rx="34.78" ry="57.638" fill="#A85F30" fill-opacity="0.55" />
-<ellipse cx="656" cy="1372.16" rx="69.56" ry="164.68" fill="none" stroke="#3DF0A3" stroke-width="7" stroke-opacity="0.65" />
-<path d="M 611.6 1454.5 Q 656 1526.1 700.4 1454.5" stroke="#A85F30" stroke-width="7" fill="none" stroke-opacity="0.55" stroke-linecap="round" />
-</g>
+<path d="M 664 1197.68 C 596.1 1282.55 596.1 1452.29 664 1537.16 C 731.9 1452.29 731.9 1282.55 664 1197.68 Z" fill="#2E8AD0" fill-opacity="0.96" stroke="#4A2B1A" stroke-width="6" stroke-opacity="0.5" stroke-linejoin="round" />
+<path d="M 664 1197.68 C 596.1 1282.55 596.1 1452.29 664 1537.16 C 731.9 1452.29 731.9 1282.55 664 1197.68 Z" fill="none" stroke="#3DF0A3" stroke-width="6" stroke-opacity="0.55" stroke-linejoin="round" />
+<path d="M 686.77 1235.14 C 703.31 1234.27 719.07 1278.28 721.96 1333.43 C 724.85 1388.58 713.78 1434 697.23 1434.86 C 680.69 1435.73 664.93 1391.72 662.04 1336.57 C 659.15 1281.42 670.22 1236 686.77 1235.14 Z" fill="#5FB3E8" fill-opacity="0.4" stroke-linejoin="round" />
+<path d="M 664 1214.24 L 664 1520.6" fill="none" stroke="#0A3659" stroke-width="9" stroke-opacity="0.4" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

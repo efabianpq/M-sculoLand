@@ -123,6 +123,18 @@ export default class BootScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     this.filaMenuTecnico = this.add.container(0, height - 260);
+
+    // Banco de pruebas del personaje: fuera del recorrido de los niños, solo
+    // para revisar el rig de Max antes de la actividad.
+    const banco = this.add.text(width - 60, 64, 'Banco de pruebas de Max', {
+      fontFamily: FUENTE,
+      fontSize: '22px',
+      color: '#ffffff',
+      backgroundColor: '#2a2f3a',
+      padding: { x: 18, y: 12 }
+    }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
+
+    banco.on('pointerup', () => this.flujo.irA('maxlab', 'salto'));
   }
 
   pintarMenuTecnico(etapas) {

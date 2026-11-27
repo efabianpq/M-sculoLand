@@ -499,7 +499,13 @@
         70
       ],
       "usadoPor": [],
-      "estado": "final"
+      "estado": "final",
+      "ventanaLienzo": [
+        512,
+        0,
+        512,
+        512
+      ]
     },
     {
       "id": "rostro_sorpresa",
@@ -516,7 +522,13 @@
         70
       ],
       "usadoPor": [],
-      "estado": "final"
+      "estado": "final",
+      "ventanaLienzo": [
+        512,
+        0,
+        512,
+        512
+      ]
     },
     {
       "id": "rostro_esfuerzo",
@@ -533,7 +545,13 @@
         70
       ],
       "usadoPor": [],
-      "estado": "final"
+      "estado": "final",
+      "ventanaLienzo": [
+        512,
+        0,
+        512,
+        512
+      ]
     },
     {
       "id": "rostro_cansancio",
@@ -550,7 +568,13 @@
         70
       ],
       "usadoPor": [],
-      "estado": "final"
+      "estado": "final",
+      "ventanaLienzo": [
+        512,
+        0,
+        512,
+        512
+      ]
     },
     {
       "id": "rostro_sueno",
@@ -567,7 +591,13 @@
         70
       ],
       "usadoPor": [],
-      "estado": "final"
+      "estado": "final",
+      "ventanaLienzo": [
+        512,
+        0,
+        512,
+        512
+      ]
     },
     {
       "id": "rostro_celebracion",
@@ -584,7 +614,164 @@
         70
       ],
       "usadoPor": [],
-      "estado": "final"
+      "estado": "final",
+      "ventanaLienzo": [
+        512,
+        0,
+        512,
+        512
+      ]
+    },
+    {
+      "id": "max_piezas_frontal",
+      "tipo": "atlas",
+      "ruta": "assets/characters/max/rig/max_piezas_frontal.png",
+      "ancho": 2048,
+      "alto": 816,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "vista": "frontal",
+      "estado": "final",
+      "usadoPor": [
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
+      ]
+    },
+    {
+      "id": "max_piezas_frontal_json",
+      "tipo": "atlas-datos",
+      "ruta": "assets/characters/max/rig/max_piezas_frontal.json",
+      "estado": "final",
+      "usadoPor": [
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
+      ]
+    },
+    {
+      "id": "max_piezas_posterior",
+      "tipo": "atlas",
+      "ruta": "assets/characters/max/rig/max_piezas_posterior.png",
+      "ancho": 2048,
+      "alto": 690,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "vista": "posterior",
+      "estado": "final",
+      "usadoPor": [
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
+      ]
+    },
+    {
+      "id": "max_piezas_posterior_json",
+      "tipo": "atlas-datos",
+      "ruta": "assets/characters/max/rig/max_piezas_posterior.json",
+      "estado": "final",
+      "usadoPor": [
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
+      ]
+    },
+    {
+      "id": "max_piezas_lateral",
+      "tipo": "atlas",
+      "ruta": "assets/characters/max/rig/max_piezas_lateral.png",
+      "ancho": 2048,
+      "alto": 683,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "vista": "lateral",
+      "estado": "final",
+      "usadoPor": [
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
+      ]
+    },
+    {
+      "id": "max_piezas_lateral_json",
+      "tipo": "atlas-datos",
+      "ruta": "assets/characters/max/rig/max_piezas_lateral.json",
+      "estado": "final",
+      "usadoPor": [
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
+      ]
+    },
+    {
+      "id": "max_geometria",
+      "tipo": "atlas-datos",
+      "ruta": "assets/characters/max/rig/max_geometria.json",
+      "estado": "final",
+      "usadoPor": [
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
+      ]
+    },
+    {
+      "id": "rostro_preocupado",
+      "tipo": "rostro",
+      "ruta": "assets/characters/max/rostros/rostro_preocupado.png",
+      "ancho": 480,
+      "alto": 480,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "vista": "frontal",
+      "expresion": "preocupado",
+      "ventanaLienzo": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "estado": "final",
+      "usadoPor": []
+    },
+    {
+      "id": "rostro_risa",
+      "tipo": "rostro",
+      "ruta": "assets/characters/max/rostros/rostro_risa.png",
+      "ancho": 480,
+      "alto": 480,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "vista": "frontal",
+      "expresion": "risa",
+      "ventanaLienzo": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "estado": "final",
+      "usadoPor": []
     }
   ]
 }

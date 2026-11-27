@@ -155,3 +155,64 @@ posterior (por ejemplo, cuando lleguen voces grabadas en P6/P7).
   audio ahora pasa por `AudioManager` (música `mus_muscle` arrancando al
   entrar, efecto `sfx_overlay_aparece` por `audio.efecto()`, voz por
   `audio.decir()`) en vez de `this.sound` de Phaser.
+
+---
+
+## Personaje Max — rig 2D por capas (docs/PERSONAJE_MAX.md)
+
+Pruebas de la fase 8 del rediseño. Se ejecutan en el **Banco de pruebas de
+Max**, al que se llega desde el botón de arriba a la derecha del chequeo
+previo, y en la escena de zonas musculares.
+
+### M1 — El generador de arte es la primera línea de defensa
+
+- **[x]** `npm run assets:arte` termina sin errores. Si algún músculo se
+  saliera de su `cajaEsperada` de `src/data/muscles.js`, el script falla y
+  nombra la zona: el error aparece al dibujar, no el día del evento.
+- **[x]** `npm run assets:validar` deja V1–V10 en verde. Queda el aviso A5
+  (memoria de textura estimada 296 MiB sobre un umbral de 256), que ya
+  existía antes del rediseño (277 MiB) y no bloquea.
+- **[x]** `npm run datos:validar` en verde: 16 zonas, 130 frases.
+
+### M2 — Las cuatro orientaciones
+
+- **[x]** Frontal 0°, Lateral 90°, Posterior 180° y Lateral 270°. La
+  posterior tiene sus propias piezas (nuca, cinta de la máscara, espalda),
+  no es la frontal volteada.
+- **[x]** En las cuatro, Max conserva pelo, máscara, traje, cinturón,
+  guantes y botas: es el mismo niño.
+
+### M3 — Articulaciones sin huecos
+
+- **[x]** Con `flexionar`, `correr` y `bailar` en marcha, ningún hombro,
+  codo, cadera ni rodilla deja ver el fondo entre dos piezas.
+- **[x]** En la vista lateral el brazo cercano pasa por delante del tronco;
+  en frontal y posterior va por detrás, que es lo que tapa la articulación
+  del hombro.
+
+### M4 — Los dos estados son el mismo personaje
+
+- **[x]** «Delgado» y «Musculoso» cambian hombros, brazos, torso y piernas,
+  pero la cabeza es idéntica (se comparte el mismo fotograma).
+- **[x]** «Transformar ▶» hace un solo pulso de escala, sin parpadeo y sin
+  cambios de luminancia de pantalla completa.
+
+### M5 — Expresiones y habla
+
+- **[x]** Las ocho expresiones se intercambian sin reconstruir la cabeza:
+  solo cambian los fotogramas de ojos, cejas y boca.
+- **[x]** La animación `hablar` mueve la boca cada 170 ms sin tocar la
+  expresión que esté puesta.
+
+### M6 — Músculos montados sobre el rig
+
+- **[x]** En el banco de pruebas, «Mostrar todos» enciende los ocho músculos
+  de la vista actual, cada uno sobre su parte del cuerpo.
+- **[x]** Con los músculos encendidos y `flexionar` en marcha, el bíceps
+  **viaja con el brazo**: no se queda flotando sobre el fondo.
+- **[x]** En `MuscleScene`, las zonas 1, 7, 8 y 9 se activan desde el panel;
+  al tocar la 9 (vista posterior) Max se gira solo. Al completar las cuatro
+  se transforma y celebra. El contador cuenta zonas únicas.
+- **[x]** `V` gira la vista; `D` abre el modo técnico y la cuadrícula del
+  lienzo sigue dibujándose después de girar (el rig se reconstruye dentro de
+  su propio contenedor, sin tocar lo que otros añadieron al lienzo).

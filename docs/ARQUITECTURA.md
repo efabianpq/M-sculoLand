@@ -522,6 +522,12 @@ Lienzo.aLienzo(punto,   { escala, origen })  // inversa, para depurar clics
 Lienzo.espejo(punto)                         // x -> 1536 − x
 ```
 
+Sobre este lienzo se monta el **rig 2D por capas** del personaje: un árbol de
+contenedores que reproduce el esqueleto de `src/data/maxRig.js`, con los
+overlays musculares colgados de la pieza que les toca en vez de una capa
+suelta. El contrato del lienzo no cambia; el rig vive dentro de él. Está
+documentado en `docs/PERSONAJE_MAX.md`.
+
 ### 4.2 Lateralidad: la trampa de izquierda y derecha (D10)
 
 En el mapa de la especificación 5.1, «brazo superior izquierdo» es el brazo
@@ -567,27 +573,33 @@ Las 16 zonas, dirigidas por datos, sin nada hardcodeado en la escena:
 }
 ```
 
-Anclas de referencia (indicativas, se ajustan en P7 contra el arte real; las
-zonas `der` son el espejo exacto respecto a `x = 768`):
+Anclas y cajas **ya ajustadas contra el arte real** del personaje (lo que
+esta sección dejaba previsto para P7). Las zonas `der` son el espejo exacto
+respecto a `x = 768`:
 
 | N.º | Zona | Vista | Ancla (lienzo) | Caja esperada |
 |-----|------|-------|----------------|---------------|
-| 1 | Brazo superior izq. | frontal | 1120, 640 | 1030, 520, 180, 300 |
-| 2 | Brazo superior der. | frontal | 416, 640 | 326, 520, 180, 300 |
-| 3 | Brazo posterior izq. | posterior | 416, 640 | 326, 520, 180, 300 |
-| 4 | Brazo posterior der. | posterior | 1120, 640 | 1030, 520, 180, 300 |
-| 5 | Antebrazo izq. | frontal | 1180, 940 | 1090, 830, 180, 280 |
-| 6 | Antebrazo der. | frontal | 356, 940 | 266, 830, 180, 280 |
-| 7 | Pecho | frontal | 768, 660 | 548, 520, 440, 290 |
-| 8 | Abdomen | frontal | 768, 930 | 598, 810, 340, 250 |
-| 9 | Espalda superior | posterior | 768, 660 | 538, 510, 460, 310 |
-| 10 | Espalda inferior | posterior | 768, 940 | 588, 820, 360, 260 |
-| 11 | Muslo izq. | frontal | 880, 1360 | 790, 1170, 180, 390 |
-| 12 | Muslo der. | frontal | 656, 1360 | 566, 1170, 180, 390 |
-| 13 | Isquiotibial izq. | posterior | 656, 1360 | 566, 1170, 180, 390 |
-| 14 | Isquiotibial der. | posterior | 880, 1360 | 790, 1170, 180, 390 |
-| 15 | Pantorrilla izq. | posterior | 666, 1740 | 586, 1610, 160, 260 |
-| 16 | Pantorrilla der. | posterior | 870, 1740 | 790, 1610, 160, 260 |
+| 1 | Brazo superior izq. | frontal | 1054, 726 | 950, 584, 208, 286 |
+| 2 | Brazo superior der. | frontal | 482, 726 | 378, 584, 208, 286 |
+| 3 | Brazo posterior izq. | posterior | 482, 726 | 378, 584, 208, 286 |
+| 4 | Brazo posterior der. | posterior | 1054, 726 | 950, 584, 208, 286 |
+| 5 | Antebrazo izq. | frontal | 1116, 936 | 1046, 838, 142, 196 |
+| 6 | Antebrazo der. | frontal | 420, 936 | 348, 838, 142, 196 |
+| 7 | Pecho | frontal | 768, 650 | 524, 526, 488, 250 |
+| 8 | Abdomen | frontal | 768, 936 | 606, 822, 324, 230 |
+| 9 | Espalda superior | posterior | 768, 636 | 544, 496, 448, 280 |
+| 10 | Espalda inferior | posterior | 768, 946 | 614, 834, 308, 226 |
+| 11 | Muslo izq. | frontal | 872, 1366 | 788, 1178, 168, 380 |
+| 12 | Muslo der. | frontal | 664, 1366 | 580, 1178, 168, 380 |
+| 13 | Isquiotibial izq. | posterior | 664, 1366 | 580, 1178, 168, 380 |
+| 14 | Isquiotibial der. | posterior | 872, 1366 | 788, 1178, 168, 380 |
+| 15 | Pantorrilla izq. | posterior | 664, 1692 | 592, 1588, 148, 208 |
+| 16 | Pantorrilla der. | posterior | 872, 1692 | 796, 1588, 148, 208 |
+
+El esqueleto que produce estas cajas vive en `src/data/maxRig.js` y el
+generador de arte comprueba al exportar que cada músculo dibujado cabe
+dentro de la suya: la regla V7 se cumple por construcción, pero sigue
+verificándose de verdad. Ver `docs/PERSONAJE_MAX.md`.
 
 Las zonas 15 y 16 van en vista posterior, como decide el plan de
 construcción, para no mostrar gemelos como si se vieran de frente

@@ -89,9 +89,11 @@ export default class MuscleScene extends Phaser.Scene {
     });
 
     this.load.image(FONDO, rutaDeAsset(FONDO));
-    MaxCharacter.precargar(this, { vista: this.vista });
+    // Las dos vistas del rig: la escena puede girar a Max para enseñar los
+    // músculos de la espalda (acción de facilitador 'vista', §1.2).
+    MaxCharacter.precargar(this, { vistas: ['frontal', 'posterior'] });
 
-    // Solo se cargan los overlays de la prueba vertical: cada PNG mide
+    // Solo se cargan los overlays de la prueba piloto: cada PNG mide
     // 1536 × 2048 y los 16 juntos no tienen por qué ocupar memoria mientras
     // el equipo valida el mecanismo (ESPECIFICACION.md §19).
     this.zonasDePrueba().forEach((zona) => MuscleOverlay.precargar(this, zona));
@@ -174,6 +176,10 @@ export default class MuscleScene extends Phaser.Scene {
       this.onReiniciar();
       return true;
     }
+    if (accion === 'vista') {
+      this.girarVista();
+      return true;
+    }
     if (typeof accion === 'number') {
       this.activarZona(accion);
       return true;
@@ -190,8 +196,13 @@ export default class MuscleScene extends Phaser.Scene {
     this.zonasActivadas = new Set(zonas);
     zonas.forEach((numero) => {
       this.overlays.get(numero)?.mostrarSinAnimacion();
+      const zona = zonaPorNumero(numero);
+      if (zona) this.max.mostrarMusculo(zona.id);
       this.dibujarBoton(numero);
     });
+    // Volver atrás y adelante no deshace la transformación de Max: el estado
+    // manda, y completo sigue siendo completo (ARQUITECTURA.md §1.5).
+    if (this.estaCompleta()) this.max.setEstadoFisico('musculoso');
     this.refrescarProgreso();
   }
 
@@ -206,13 +217,38 @@ export default class MuscleScene extends Phaser.Scene {
   }
 
   construirMax() {
-    this.max = new MaxCharacter(this, { ...DISPOSICION.max, vista: this.vista });
+    this.max = new MaxCharacter(this, { ...DISPOSICION.max, vista: this.vista, estado: 'delgado' });
+    this.montarOverlays();
+    // Respiración: Max está vivo desde el primer segundo, aunque nadie toque
+    // nada todavía.
+    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
+  }
 
-    // Un MuscleOverlay por zona habilitada, todos sobre el mismo lienzo que
-    // el cuerpo: comparten escala, pivote y coordenadas (§4.1).
-    this.zonasDePrueba().forEach((zona) => {
-      this.overlays.set(zona.numero, new MuscleOverlay(this, zona, this.max.contenedorOverlays));
-    });
+  // Cada overlay se cuelga de la ranura de SU pieza del rig: el bíceps del
+  // brazo, los abdominales del tronco. Así el músculo acompaña al cuerpo
+  // cuando Max respira o flexiona, en vez de quedarse pegado al fondo.
+  montarOverlays() {
+    this.overlays.forEach((overlay) => overlay.destruir());
+    this.overlays.clear();
+    this.zonasDePrueba()
+      .filter((zona) => zona.vista === this.vista)
+      .forEach((zona) => {
+        this.overlays.set(zona.numero, new MuscleOverlay(this, zona, this.max.montajeDeZona(zona)));
+      });
+    // Las zonas ya conseguidas siguen puestas al girar a Max: el estado
+    // manda (regla 1 del contrato de escenas).
+    this.zonasActivadas.forEach((numero) => this.overlays.get(numero)?.mostrarSinAnimacion());
+  }
+
+  // Giro de Max entre la vista frontal y la posterior. Es una acción del
+  // facilitador, no de los niños; la etiqueta de zona avisa de qué lado se
+  // está mirando para que nadie se pierda.
+  girarVista() {
+    this.vista = this.vista === 'frontal' ? 'posterior' : 'frontal';
+    this.max.setOrientacion(this.vista);
+    this.montarOverlays();
+    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
+    this.refrescarProgreso();
   }
 
   construirHud() {
@@ -338,6 +374,13 @@ export default class MuscleScene extends Phaser.Scene {
       descripcion: 'volver al chequeo',
       alAccionar: () => this.flujo?.irA('boot')
     });
+
+    this.crearBotonSostenido({
+      ...DISPOSICION.girar,
+      etiqueta: '⟳',
+      descripcion: 'girar a Max (frente / espalda)',
+      alAccionar: () => this.girarVista()
+    });
   }
 
   // Botón discreto al 25 % de opacidad que exige pulsación sostenida, con
@@ -439,6 +482,7 @@ export default class MuscleScene extends Phaser.Scene {
   // Phaser, que se limpia solo al cerrar la escena (regla 3 del contrato).
   conectarTeclado() {
     this.input.keyboard?.on('keydown-D', () => this.accionFacilitador('depuracion'));
+    this.input.keyboard?.on('keydown-V', () => this.accionFacilitador('vista'));
   }
 
   // --- Interacción --------------------------------------------------------
@@ -452,6 +496,10 @@ export default class MuscleScene extends Phaser.Scene {
       return;
     }
 
+    // La zona está en la otra vista: Max se gira para que el niño vea
+    // aparecer su músculo, en vez de que no pase nada en pantalla.
+    if (zona.vista !== this.vista) this.girarVista();
+
     const overlay = this.overlays.get(numeroZona);
     // Un overlay se activa una sola vez: repetir el clic no duplica la pieza
     // ni suma en el contador (ESPECIFICACION.md §5.3).
@@ -461,17 +509,40 @@ export default class MuscleScene extends Phaser.Scene {
     }
 
     this.zonasActivadas.add(numeroZona);
+    this.max.mostrarMusculo(zona.id);
     this.dibujarBoton(numeroZona);
     audioManager.efecto(SFX_APARECE);
+    this.reaccionarAZona();
     this.refrescarProgreso(zona);
     const frasesZona = frasesDeZona(zona.id);
     this.decir(frasesZona || GUION.muscle.animo, { categoria: frasesZona ? 'instruccion' : 'reaccion' });
+  }
+
+  // Max reacciona a cada músculo recuperado: flexiona y vuelve a respirar.
+  // Es lo que convierte la aparición del overlay en una escena, y no en un
+  // simple cambio de imagen (§9 del rediseño del personaje).
+  reaccionarAZona() {
+    const reducido = this.movimientoReducido;
+    this.max.reproducirAnimacion('flexionar', { movimientoReducido: reducido });
+    this.time.delayedCall(1500, () => {
+      if (!this.max) return;
+      if (this.estaCompleta()) {
+        this.max.transformarEnMusculoso({
+          movimientoReducido: reducido,
+          alTerminar: () => this.max?.reproducirAnimacion('celebrar', { movimientoReducido: reducido })
+        });
+        return;
+      }
+      this.max.reproducirAnimacion('idle', { movimientoReducido: reducido });
+    });
   }
 
   reiniciarPrueba() {
     this.cancelarSostenido();
     this.overlays.forEach((overlay) => overlay.reiniciar());
     this.zonasActivadas.clear();
+    this.max.setEstadoFisico('delgado');
+    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
     this.botones.forEach((_, numero) => this.dibujarBoton(numero));
     this.refrescarProgreso();
     this.decir(GUION.muscle.reinicio, { categoria: 'reaccion' });
@@ -479,7 +550,8 @@ export default class MuscleScene extends Phaser.Scene {
 
   refrescarProgreso(zona = null) {
     this.textoContador.setText(`${this.zonasActivadas.size}/${TOTAL_ZONAS}`);
-    this.textoZona.setText(zona ? `Zona ${zona.numero} · ${zona.etiquetaInfantil}` : '');
+    const lado = this.vista === 'frontal' ? 'Max de frente' : 'Max de espaldas';
+    this.textoZona.setText(zona ? `Zona ${zona.numero} · ${zona.etiquetaInfantil}` : lado);
   }
 
   // El globo de diálogo (Phaser) y la voz/subtítulo (AudioManager) muestran

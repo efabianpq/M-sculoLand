@@ -24,18 +24,29 @@ const APARICION_REDUCIDA = { fundidoMs: 200 };
 // contenedor `grupo`: se coloca en el ancla de la zona y el PNG se desplaza
 // -ancla, de modo que escalar el grupo escala la pieza alrededor de su propio
 // ancla y, en reposo (escala 1), la alineación es exacta por construcción.
+//
+// El montaje lo decide MaxCharacter: cada zona se cuelga de la RANURA de su
+// pieza del rig (el bíceps del brazo, los abdominales del tronco), no de una
+// capa suelta. Por eso el músculo viaja con la extremidad cuando Max flexiona
+// o camina, en vez de quedarse flotando sobre el fondo.
 export default class MuscleOverlay {
   static precargar(escena, zona) {
     escena.load.image(zona.overlay, rutaDeAsset(zona.overlay));
   }
 
-  constructor(escena, zona, contenedorPadre) {
+  // `montaje` = { contenedor, origenCanvas }: el contenedor donde colgarse y
+  // el punto del lienzo al que corresponde su origen local.
+  constructor(escena, zona, montaje) {
     this.escena = escena;
     this.zona = zona;
     this.activado = false;
 
     const [anclaX, anclaY] = zona.ancla;
-    const [localX, localY] = aLocal(zona.ancla);
+    const contenedorPadre = montaje?.contenedor ?? montaje;
+    const origenCanvas = montaje?.origenCanvas ?? null;
+    const [localX, localY] = origenCanvas
+      ? [anclaX - origenCanvas[0], anclaY - origenCanvas[1]]
+      : aLocal(zona.ancla);
 
     this.grupo = escena.add.container(localX, localY);
 
