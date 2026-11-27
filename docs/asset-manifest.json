@@ -368,6 +368,16 @@
       "estado": "placeholder"
     },
     {
+      "id": "food_golosinas",
+      "tipo": "alimento",
+      "ruta": "assets/food/food_golosinas.png",
+      "ancho": 400,
+      "alto": 400,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "estado": "placeholder"
+    },
+    {
       "id": "food_granos",
       "tipo": "alimento",
       "ruta": "assets/food/food_granos.png",

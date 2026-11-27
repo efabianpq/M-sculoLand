@@ -48,6 +48,7 @@ const ALIMENTOS = [
   { id: 'food_verduras', etiqueta: 'Verduras', color: '#4FBF4F' },
   { id: 'food_proteina', etiqueta: 'Proteína', color: '#C9793D' },
   { id: 'food_lacteos', etiqueta: 'Lácteos', color: '#E9E9E9' },
+  { id: 'food_golosinas', etiqueta: 'Golosinas', color: '#C93DF0' },
   { id: 'food_granos', etiqueta: 'Granos', color: '#D9B36A' }
 ];
 

@@ -103,3 +103,58 @@ export const GRUPOS_PRINCIPALES = GRUPOS.filter((grupo) => !grupo.esGolosina);
 export function grupoPorId(id) {
   return GRUPOS.find((grupo) => grupo.id === id) || null;
 }
+
+// Disposición de NutritionScene (tarea P11), al mismo estilo que
+// src/data/muscles.js y movementChallenges.js: ninguna posición vive en la
+// escena, todas salen de aquí.
+//
+// Composición en el lienzo de 1920×1080: Max a la izquierda, el plato justo
+// a su derecha y la bandeja de alimentos en una columna vertical en el
+// tercio derecho de la pantalla.
+//
+// La bandeja va en columna, no en fila, por una razón que no es estética:
+// el subtítulo grande de AudioManager (src/styles/main.css, `.subtitulo-max`)
+// es una capa DOM fija en `left: 30vw` con `max-width: 54vw`, y con el
+// lienzo a 1920×1080 eso cubre aproximadamente el rectángulo x:[0,1150],
+// y:[790,1080] — EXACTAMENTE donde viviría una bandeja horizontal abajo.
+// Mientras la voz sea un tono de prueba ese subtítulo aparece siempre
+// (AudioManager lo fuerza con `obligatorio: true`), así que no es un caso
+// raro de accesibilidad: se ve en cualquier prueba con los textos de
+// guion.js. Por eso la bandeja entera vive a la derecha de x ≈ 1150 (el
+// mismo límite horizontal que respeta el panel de 16 zonas de
+// MuscleScene), y puede extenderse hacia abajo sin miedo porque esa franja
+// nunca tapa los controles de la derecha (comentario de `.subtitulo-max`).
+export const DISPOSICION = {
+  max: { origen: { x: 340, y: 1000 }, escala: 0.38 },
+  hud: {
+    alto: 88,
+    titulo: { x: 48, y: 44 },
+    contador: { x: 1872, y: 44 }
+  },
+  // Globo de diálogo arriba a la izquierda, igual que en las demás etapas:
+  // el rabito apunta a la altura del pecho de Max. Por completo encima de
+  // la franja del subtítulo (y < 380), así los dos textos nunca compiten.
+  dialogo: { x: 40, y: 140, ancho: 560, alto: 240 },
+  // El plato: un círculo dividido en tantos sectores como grupos, que se va
+  // tiñendo del color de cada grupo a medida que recibe alimentos
+  // (ARQUITECTURA.md §4.6 no aplica aquí: no es un asset, se dibuja).
+  plato: { x: 880, y: 420, radio: 185, grosor: 16 },
+  // Bandeja de alimentos: una columna de cinco filas, cada una con su ícono
+  // (arrastrable), el nombre del grupo y el botón «Agregar al plato»
+  // (alternativa sin arrastre, RF-09). `botonX` termina bastante antes de
+  // los 1724 px donde empiezan los controles del facilitador.
+  bandeja: {
+    yInicio: 190,
+    separacion: 185,
+    iconoX: 1200,
+    etiquetaX: 1405,
+    etiquetaAncho: 220,
+    botonX: 1610,
+    icono: { ancho: 150, alto: 150 },
+    etiqueta: { tamano: 26 },
+    boton: { ancho: 150, alto: 150 }
+  },
+  reinicio: { x: 1856, y: 1012, lado: 72, sostenerMs: 2000 },
+  volver: { x: 1760, y: 1012, lado: 72, sostenerMs: 600 },
+  depuracion: { paso: 128, info: { x: 48, y: 430 } }
+};
