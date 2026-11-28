@@ -278,3 +278,138 @@ export async function medirCuelloY(bufferOruta, { umbralAlfa = 24, anchoMinimoTr
   }
   return mejor ? mejor.y : Math.round(alto * 0.45);
 }
+
+// --- Borrado de la boca que la entrega dejó en la frente ----------------
+
+// El clip «hablar» del Max musculoso trae, en seis de sus ocho fotogramas,
+// una boca dibujada en la FRENTE, encima del antifaz: un óvalo granate de
+// unos 500 píxeles. Es el hallazgo 4 del encargo («en el juego de
+// movimientos la boca de la persona no está bien ubicada, sale en la
+// frente»), y se nota justo ahí porque el circuito es la etapa en la que
+// Max más habla.
+//
+// No se puede pedir el arte de nuevo, así que se repara al construir el
+// atlas: se detecta la mancha por color dentro de la ventana de la frente,
+// se comprueba que sea una mancha de verdad (un grupo conexo grande, no
+// cuatro píxeles de sombra del pelo) y se rellena difundiendo la piel de
+// alrededor.
+//
+// La detección es por COLOR y no por coordenadas fijas porque la cabeza se
+// mueve entre fotogramas; y exige `b > g * 0,7` porque es lo que separa el
+// granate de la boca (azul y verde parecidos) del castaño del pelo, que
+// tiene el azul por los suelos.
+export async function quitarBocaEnLaFrente(
+  bufferOruta,
+  { ventana = { x: 200, y: 180, ancho: 240, alto: 120 }, minimoCluster = 120, dilatacionPx = 3 } = {}
+) {
+  const { data, info } = await sharp(bufferOruta).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: ancho, height: alto, channels } = info;
+
+  const esGranate = (i) => {
+    const r = data[i * channels];
+    const g = data[i * channels + 1];
+    const b = data[i * channels + 2];
+    const a = data[i * channels + 3];
+    return a > 140 && r >= 85 && r <= 190 && g >= 15 && g <= 85 && b >= 25 && b <= 110 && b > g * 0.7;
+  };
+
+  const candidato = new Uint8Array(ancho * alto);
+  const x0 = Math.max(0, ventana.x);
+  const x1 = Math.min(ancho, ventana.x + ventana.ancho);
+  const y0 = Math.max(0, ventana.y);
+  const y1 = Math.min(alto, ventana.y + ventana.alto);
+  for (let y = y0; y < y1; y += 1) {
+    for (let x = x0; x < x1; x += 1) {
+      const i = y * ancho + x;
+      if (esGranate(i)) candidato[i] = 255;
+    }
+  }
+
+  // Solo los grupos conexos grandes: el pelo deja manchitas de veinte
+  // píxeles que no son una boca y que no hay que tocar.
+  const manchado = new Uint8Array(ancho * alto);
+  const visitado = new Uint8Array(ancho * alto);
+  let borrados = 0;
+  for (let y = y0; y < y1; y += 1) {
+    for (let x = x0; x < x1; x += 1) {
+      const inicio = y * ancho + x;
+      if (!candidato[inicio] || visitado[inicio]) continue;
+      const pila = [inicio];
+      const grupo = [];
+      visitado[inicio] = 1;
+      while (pila.length > 0) {
+        const i = pila.pop();
+        grupo.push(i);
+        const gx = i % ancho;
+        const gy = (i - gx) / ancho;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = gx + dx;
+          const ny = gy + dy;
+          if (nx < x0 || ny < y0 || nx >= x1 || ny >= y1) continue;
+          const j = ny * ancho + nx;
+          if (candidato[j] && !visitado[j]) {
+            visitado[j] = 1;
+            pila.push(j);
+          }
+        }
+      }
+      if (grupo.length >= minimoCluster) {
+        for (const i of grupo) manchado[i] = 255;
+        borrados += grupo.length;
+      }
+    }
+  }
+
+  if (borrados === 0) return { buffer: await sharp(data, { raw: { width: ancho, height: alto, channels } }).png().toBuffer(), borrados: 0 };
+
+  // El borde del óvalo está antialiaseado contra la piel: sin dilatar queda
+  // un aro oscuro alrededor del parche.
+  const aRellenar = dilatar(manchado, ancho, alto, dilatacionPx);
+
+  // Relleno por difusión: cada píxel marcado toma el promedio de sus
+  // vecinos NO marcados, y se repite hasta que no queda ninguno. Como la
+  // mancha está rodeada de frente, el parche sale del color de la frente.
+  const pendiente = new Uint8Array(aRellenar);
+  for (let vuelta = 0; vuelta < 60; vuelta += 1) {
+    let quedan = 0;
+    const resueltos = [];
+    for (let y = 0; y < alto; y += 1) {
+      for (let x = 0; x < ancho; x += 1) {
+        const i = y * ancho + x;
+        if (!pendiente[i]) continue;
+        let n = 0;
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= ancho || ny >= alto) continue;
+          const j = ny * ancho + nx;
+          if (pendiente[j]) continue;
+          n += 1;
+          r += data[j * channels];
+          g += data[j * channels + 1];
+          b += data[j * channels + 2];
+        }
+        if (n === 0) {
+          quedan += 1;
+          continue;
+        }
+        resueltos.push([i, Math.round(r / n), Math.round(g / n), Math.round(b / n)]);
+      }
+    }
+    if (resueltos.length === 0) break;
+    for (const [i, r, g, b] of resueltos) {
+      data[i * channels] = r;
+      data[i * channels + 1] = g;
+      data[i * channels + 2] = b;
+      data[i * channels + 3] = 255;
+      pendiente[i] = 0;
+    }
+    if (quedan === 0) break;
+  }
+
+  const buffer = await sharp(data, { raw: { width: ancho, height: alto, channels } }).png().toBuffer();
+  return { buffer, borrados };
+}

@@ -27,8 +27,18 @@ import {
   csvAObjetos,
   desplazarVertical,
   medirCuelloY,
+  quitarBocaEnLaFrente,
   recortarDelgadoASiluetaMusculosa
 } from './util.mjs';
+
+// Clips cuyos fotogramas traen una boca dibujada en la FRENTE y hay que
+// reparar (hallazgo 4 del encargo). Es una lista corta y explícita, no una
+// heurística que corra sobre los 130 fotogramas: el detector de
+// `quitarBocaEnLaFrente` busca granate sobre la frente, y el pelo castaño
+// deja manchitas que se le parecen. Medido sobre la entrega, el defecto
+// está en seis de los ocho fotogramas de musculoso/hablar, con unos 500 px
+// cada uno; ningún otro clip pasa de un grupo conexo de 120 px.
+const CLIPS_CON_BOCA_EN_LA_FRENTE = new Set(['musculoso__hablar']);
 import { empaquetarGrupo, jsonDeAtlas } from './empaquetador.mjs';
 
 const RAIZ = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
@@ -138,6 +148,7 @@ async function calcularDesplazamientos(clip) {
 async function construirItemsAnimacion(ids, porIdFase3) {
   const items = [];
   const clips = [];
+  const bocasBorradas = [];
   for (const id of ids) {
     const clip = porIdFase3.get(id);
     if (!clip) throw new Error(`preparar-arte: no se encontró el clip ${id} en el manifiesto de Fase 3`);
@@ -147,7 +158,16 @@ async function construirItemsAnimacion(ids, porIdFase3) {
     for (const [indice, fotograma] of clip.fotogramas.entries()) {
       const bufferOriginal = await readFile(fotograma.ruta);
       const banda = BANDAS_A_BORRAR[clip.accion];
-      const bufferLimpio = banda ? await borrarBanda(bufferOriginal, banda.desde, banda.hasta) : bufferOriginal;
+      let bufferLimpio = banda ? await borrarBanda(bufferOriginal, banda.desde, banda.hasta) : bufferOriginal;
+
+      if (CLIPS_CON_BOCA_EN_LA_FRENTE.has(`${clip.estado}__${clip.accion}`)) {
+        const reparado = await quitarBocaEnLaFrente(bufferLimpio);
+        if (reparado.borrados > 0) {
+          bufferLimpio = reparado.buffer;
+          bocasBorradas.push(`${clip.estado}/${clip.accion}/${fotograma.numero} (${reparado.borrados} px)`);
+        }
+      }
+
       const buffer = await desplazarVertical(bufferLimpio, 640, 800, desplazamientos[indice]);
       const idFotograma = nombreFotogramaAnimacion(clip.estado, clip.accion, fotograma.numero);
       items.push({ id: idFotograma, ancho: 640, alto: 800, buffer });
@@ -156,6 +176,11 @@ async function construirItemsAnimacion(ids, porIdFase3) {
 
     clips.push({ id: clip.id, estado: clip.estado, accion: clip.accion, fps: clip.fps, bucle: clip.bucle, idsFotograma });
   }
+
+  if (bocasBorradas.length > 0) {
+    console.log(`  boca en la frente reparada en ${bocasBorradas.length} fotogramas: ${bocasBorradas.join(', ')}`);
+  }
+
   return { items, clips };
 }
 
