@@ -1,5 +1,5 @@
 {
-  "generadoEn": "2026-11-28T03:38:12.783Z",
+  "generadoEn": "2026-11-28T17:31:12.668Z",
   "suavizadoPx": 10,
   "cortes": {
     "codo": 0.6,
@@ -235,20 +235,20 @@
   },
   "comprobacion": {
     "frontal": {
-      "pixelesComparados": 258464,
-      "diferenciaMedia": 9.81,
-      "pixelesDelCuello0AbajoComparados": 176378,
-      "diferenciaMediaDelCuelloAbajo": 5.14,
+      "pixelesComparados": 249808,
+      "diferenciaMedia": 8.82,
+      "pixelesDelCuello0AbajoComparados": 167722,
+      "diferenciaMediaDelCuelloAbajo": 3.43,
       "soloEnMusculoso": 1215,
-      "soloEnCompuesto": 10033
+      "soloEnCompuesto": 1377
     },
     "posterior": {
-      "pixelesComparados": 264375,
-      "diferenciaMedia": 5.78,
-      "pixelesDelCuello0AbajoComparados": 185805,
-      "diferenciaMediaDelCuelloAbajo": 5.27,
+      "pixelesComparados": 254677,
+      "diferenciaMedia": 4.36,
+      "pixelesDelCuello0AbajoComparados": 176107,
+      "diferenciaMediaDelCuelloAbajo": 3.19,
       "soloEnMusculoso": 2046,
-      "soloEnCompuesto": 9972
+      "soloEnCompuesto": 274
     }
   }
 }

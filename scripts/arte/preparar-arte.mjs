@@ -21,7 +21,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-import { borrarBanda, cajaAlfa, csvAObjetos, desplazarVertical } from './util.mjs';
+import {
+  borrarBanda,
+  cajaAlfa,
+  csvAObjetos,
+  desplazarVertical,
+  medirCuelloY,
+  recortarDelgadoASiluetaMusculosa
+} from './util.mjs';
 import { empaquetarGrupo, jsonDeAtlas } from './empaquetador.mjs';
 
 const RAIZ = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
@@ -165,12 +172,39 @@ async function construirItemsBase() {
   // ni de bucle que generar para ellas.
 
   const basesFase1 = await csvAObjetos(await readFile(path.join(FASE1_DIR, 'manifiesto.csv'), 'utf8'));
+
+  // Las cuatro bases en crudo, indexadas por estado y vista: el recorte de
+  // la base delgada necesita su musculosa del MISMO punto de vista.
+  const crudas = new Map();
   for (const fila of basesFase1) {
-    const buffer = await readFile(path.join(FASE1_DIR, 'base', fila.archivo));
+    const partes = fila.archivo.replace('.png', '').split('_');
+    crudas.set(`${partes[1]}__${partes[2]}`, await readFile(path.join(FASE1_DIR, 'base', fila.archivo)));
+  }
+
+  for (const fila of basesFase1) {
     // max_<estado>_frontal_alegria.png | max_<estado>_posterior.png
     const partes = fila.archivo.replace('.png', '').split('_');
     const estado = partes[1];
     const vista = partes[2];
+    let buffer = crudas.get(`${estado}__${vista}`);
+
+    // Hallazgo 3 del encargo: la base DELGADA se recorta a la silueta de la
+    // musculosa de cuello para abajo. Los overlays salen del cuerpo
+    // musculoso, que tiene el tronco más grueso y por tanto deja un hueco
+    // más estrecho entre brazo y tronco; sin recortar, el contorno interior
+    // del brazo delgado se queda a la vista dentro de ese hueco y parece que
+    // Max tuviera dos brazos. Es la única manera de que al poner un overlay
+    // el músculo se lea como que SE INFLA y no como una calcomanía encima.
+    if (estado === 'delgado') {
+      const musculosa = crudas.get(`musculoso__${vista}`);
+      if (musculosa) {
+        const cuelloY = await medirCuelloY(musculosa);
+        const recorte = await recortarDelgadoASiluetaMusculosa(buffer, musculosa, { cuelloY });
+        buffer = recorte.buffer;
+        console.log(`  base delgada ${vista}: ${recorte.recortados} px recortados por fuera de la silueta musculosa (cuello y=${cuelloY})`);
+      }
+    }
+
     const caja = await cajaAlfa(buffer);
     if (caja) {
       bordesInferiores.push(caja.abajo);

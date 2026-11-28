@@ -2,17 +2,42 @@ import Phaser from 'phaser';
 import { aLocal } from '../app/Lienzo.js';
 import { rutaDeAsset } from '../app/Manifiesto.js';
 
-// Animación de aparición. Reglas de seguridad visual (CLAUDE.md y
-// ARQUITECTURA.md §5.3): un solo pulso de brillo, nunca por debajo de 333 ms,
-// y el cambio de luminancia es local a la zona, no de pantalla completa. No
-// hay parpadeo: ninguna propiedad va y vuelve más de una vez.
+// Animación de aparición: el músculo SE INFLA (hallazgo 3 del encargo, «se
+// debe visualizar como si se inflaran los músculos»).
+//
+// Antes la pieza entraba encogiendo desde 1,18: se leía como una calcomanía
+// que aterriza. Ahora entra aplastada contra el hueso —estrecha y un poco
+// corta— y se hincha hasta pasarse un punto de su tamaño antes de asentarse,
+// que es como se ve un globo al llenarse. Los fotogramas intermedios los
+// pone el tween a 60 FPS, así que el gesto tiene unos 36 pasos y no hay que
+// dibujar ninguno.
+//
+// Reglas de seguridad visual (CLAUDE.md y ARQUITECTURA.md §5.3): un solo
+// pulso de brillo, nunca por debajo de 333 ms, y el cambio de luminancia es
+// local a la zona, no de pantalla completa. No hay parpadeo: ninguna
+// propiedad va y vuelve más de una vez.
 const APARICION = {
-  fundidoMs: 240,
-  escalaMs: 480,
-  escalaInicial: 1.18,
-  brilloMs: 280,
-  brilloMax: 0.32
+  fundidoMs: 180,
+  infladoMs: 600,
+  // Punto de partida de una extremidad (brazo, antebrazo, muslo): el músculo
+  // está pegado al hueso, así que se estrecha mucho y se acorta poco.
+  desinfladoExtremidad: { x: 0.42, y: 0.88 },
+  // Y de una zona de tronco (pecho, abdomen, espalda), que se hincha parejo.
+  desinfladoTronco: { x: 0.62, y: 0.7 },
+  // Cuánto se pasa antes de asentarse. Es el `overshoot` de Back.easeOut.
+  rebote: 2.2,
+  brilloMs: 320,
+  brilloMax: 0.34
 };
+
+// Una zona es «extremidad» si su caja es claramente más alta que ancha. Se
+// deduce del arte medido (overlays-manifiesto.json), no se escribe a mano
+// zona por zona: así una recalibración de los cortes no deja esta lista
+// desfasada.
+function esExtremidad(zona) {
+  const [, , ancho, alto] = zona.cajaEsperada || [0, 0, 1, 1];
+  return alto > ancho * 1.15;
+}
 
 // Fundido sobrio para `prefers-reduced-motion` (§5.3): sin rebote elástico.
 const APARICION_REDUCIDA = { fundidoMs: 200 };
@@ -113,7 +138,10 @@ export default class MuscleOverlay {
       return;
     }
 
-    this.grupo.setScale(APARICION.escalaInicial);
+    const desinflado = esExtremidad(this.zona)
+      ? APARICION.desinfladoExtremidad
+      : APARICION.desinfladoTronco;
+    this.grupo.setScale(desinflado.x, desinflado.y);
 
     tweens.add({
       targets: this.grupo,
@@ -122,16 +150,18 @@ export default class MuscleOverlay {
       ease: 'Sine.easeOut'
     });
 
+    // El inflado. `Back.easeOut` con un rebote alto es lo que convierte un
+    // crecimiento en un hinchado: llega al 109 % y vuelve al 100 %.
     tweens.add({
       targets: this.grupo,
       scaleX: 1,
       scaleY: 1,
-      duration: APARICION.escalaMs,
+      duration: APARICION.infladoMs,
       ease: 'Back.easeOut',
-      easeParams: [1.6]
+      easeParams: [APARICION.rebote]
     });
 
-    // Un pulso y solo uno: sube y baja una vez, 560 ms en total.
+    // Un pulso y solo uno: sube y baja una vez, 640 ms en total.
     tweens.add({
       targets: this.brillo,
       alpha: APARICION.brilloMax,

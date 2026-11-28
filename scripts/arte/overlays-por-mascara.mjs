@@ -33,6 +33,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
+import { recortarDelgadoASiluetaMusculosa } from './util.mjs';
+
 const RAIZ = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const BASES_DIR = path.join(
   RAIZ,
@@ -482,9 +484,20 @@ async function main() {
   console.log('arte:overlays — midiendo las bases…');
 
   for (const [vista, archivos] of Object.entries(BASES)) {
-    const delgado = await leerRaw(path.join(BASES_DIR, archivos.delgado));
     const musculoso = await leerRaw(path.join(BASES_DIR, archivos.musculoso));
     const medidas = medirCuerpo(musculoso);
+
+    // La comprobación se hace contra la base delgada YA RECORTADA, que es la
+    // que de verdad va al atlas (scripts/arte/preparar-arte.mjs, hallazgo 3).
+    // Con la cruda, los ~10 000 px del contorno interior de brazos y piernas
+    // que sobran del delgado se contaban como «de más» y quedaba sin medir
+    // justo lo que el recorte arregla.
+    const recorte = await recortarDelgadoASiluetaMusculosa(
+      await readFile(path.join(BASES_DIR, archivos.delgado)),
+      await readFile(path.join(BASES_DIR, archivos.musculoso)),
+      { cuelloY: medidas.cuello }
+    );
+    const delgado = await leerRaw(recorte.buffer);
     console.log(
       `  ${vista}: cuello y=${medidas.cuello}, brazos y=${medidas.brazoIni}-${medidas.brazoFin}, ` +
         `entrepierna y=${medidas.entrepierna}, pies y=${medidas.abajo}`
