@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-import { LIENZO, PIVOTE_PX, aLocal, tamanoEnPantalla } from '../app/Lienzo.js';
+import { aLocal, pivoteDe, tamanoEnPantalla } from '../app/Lienzo.js';
 import { rutaDeAsset } from '../app/Manifiesto.js';
 import { CLIPS, POSES, clip as clipDe } from '../data/maxAnimations.js';
 import {
@@ -15,6 +15,14 @@ import {
 
 const VISTA_POR_DEFECTO = 'frontal';
 const GEOMETRIA = 'max_geometria';
+
+// El rig procedural vive en SU lienzo de 1536 × 2048, el que generó
+// scripts/arte/max/. El lienzo común del proyecto ya es el del arte
+// ilustrado (1000 × 1250), así que este componente lleva el suyo encima en
+// vez de leerlo del manifiesto. Es código con fecha de caducidad: queda
+// solo para MaxLabScene, el banco del Max viejo, y se retira con él.
+const LIENZO = { ancho: 1536, alto: 2048, pivote: [0.5, 0.9668], ejeSimetria: 768, lineaSuelo: 1980 };
+const PIVOTE_PX = pivoteDe(LIENZO);
 
 // Max, el personaje protagonista: un rig 2D articulado por capas montado
 // sobre el lienzo común de 1536 × 2048 (ARQUITECTURA.md §4.1, decisión D1).
@@ -503,8 +511,8 @@ export default class MaxCharacter {
 
   // Caja que ocupa el lienzo en pantalla; la usa el modo de depuración.
   get cajaEnPantalla() {
-    const { ancho, alto } = tamanoEnPantalla(this.escala);
-    const [x, y] = aLocal([0, 0]);
+    const { ancho, alto } = tamanoEnPantalla(this.escala, LIENZO);
+    const [x, y] = aLocal([0, 0], LIENZO);
     return { x: this.origen.x + x * this.escala, y: this.origen.y + y * this.escala, ancho, alto };
   }
 

@@ -1,0 +1,254 @@
+{
+  "generadoEn": "2026-11-28T03:38:12.783Z",
+  "suavizadoPx": 10,
+  "cortes": {
+    "codo": 0.6,
+    "pechoAbdomen": 0.52,
+    "espaldaSupInf": 0.5,
+    "rodilla": 0.42
+  },
+  "zonas": {
+    "brazo_sup_izq": {
+      "numero": 1,
+      "vista": "frontal",
+      "ancla": [
+        639,
+        673
+      ],
+      "caja": [
+        531,
+        557,
+        201,
+        217
+      ]
+    },
+    "brazo_sup_der": {
+      "numero": 2,
+      "vista": "frontal",
+      "ancla": [
+        362,
+        671
+      ],
+      "caja": [
+        267,
+        557,
+        208,
+        217
+      ]
+    },
+    "antebrazo_izq": {
+      "numero": 5,
+      "vista": "frontal",
+      "ancla": [
+        692,
+        816
+      ],
+      "caja": [
+        634,
+        739,
+        112,
+        148
+      ]
+    },
+    "antebrazo_der": {
+      "numero": 6,
+      "vista": "frontal",
+      "ancla": [
+        307,
+        816
+      ],
+      "caja": [
+        253,
+        739,
+        113,
+        148
+      ]
+    },
+    "pecho": {
+      "numero": 7,
+      "vista": "frontal",
+      "ancla": [
+        501,
+        660
+      ],
+      "caja": [
+        382,
+        554,
+        237,
+        196
+      ]
+    },
+    "abdomen": {
+      "numero": 8,
+      "vista": "frontal",
+      "ancla": [
+        495,
+        807
+      ],
+      "caja": [
+        378,
+        715,
+        240,
+        183
+      ]
+    },
+    "muslo_izq": {
+      "numero": 11,
+      "vista": "frontal",
+      "ancla": [
+        615,
+        1039
+      ],
+      "caja": [
+        504,
+        863,
+        230,
+        322
+      ]
+    },
+    "muslo_der": {
+      "numero": 12,
+      "vista": "frontal",
+      "ancla": [
+        386,
+        1039
+      ],
+      "caja": [
+        268,
+        863,
+        228,
+        323
+      ]
+    },
+    "brazo_post_izq": {
+      "numero": 3,
+      "vista": "posterior",
+      "ancla": [
+        333,
+        727
+      ],
+      "caja": [
+        244,
+        549,
+        231,
+        343
+      ]
+    },
+    "brazo_post_der": {
+      "numero": 4,
+      "vista": "posterior",
+      "ancla": [
+        663,
+        727
+      ],
+      "caja": [
+        504,
+        549,
+        251,
+        353
+      ]
+    },
+    "espalda_sup": {
+      "numero": 9,
+      "vista": "posterior",
+      "ancla": [
+        498,
+        655
+      ],
+      "caja": [
+        376,
+        546,
+        245,
+        196
+      ]
+    },
+    "espalda_inf": {
+      "numero": 10,
+      "vista": "posterior",
+      "ancla": [
+        494,
+        805
+      ],
+      "caja": [
+        372,
+        707,
+        251,
+        196
+      ]
+    },
+    "isquio_izq": {
+      "numero": 13,
+      "vista": "posterior",
+      "ancla": [
+        415,
+        946
+      ],
+      "caja": [
+        340,
+        868,
+        166,
+        160
+      ]
+    },
+    "isquio_der": {
+      "numero": 14,
+      "vista": "posterior",
+      "ancla": [
+        583,
+        946
+      ],
+      "caja": [
+        500,
+        868,
+        158,
+        160
+      ]
+    },
+    "pantorrilla_izq": {
+      "numero": 15,
+      "vista": "posterior",
+      "ancla": [
+        366,
+        1102
+      ],
+      "caja": [
+        269,
+        993,
+        185,
+        193
+      ]
+    },
+    "pantorrilla_der": {
+      "numero": 16,
+      "vista": "posterior",
+      "ancla": [
+        632,
+        1102
+      ],
+      "caja": [
+        546,
+        993,
+        184,
+        193
+      ]
+    }
+  },
+  "comprobacion": {
+    "frontal": {
+      "pixelesComparados": 258464,
+      "diferenciaMedia": 9.81,
+      "pixelesDelCuello0AbajoComparados": 176378,
+      "diferenciaMediaDelCuelloAbajo": 5.14,
+      "soloEnMusculoso": 1215,
+      "soloEnCompuesto": 10033
+    },
+    "posterior": {
+      "pixelesComparados": 264375,
+      "diferenciaMedia": 5.78,
+      "pixelesDelCuello0AbajoComparados": 185805,
+      "diferenciaMediaDelCuelloAbajo": 5.27,
+      "soloEnMusculoso": 2046,
+      "soloEnCompuesto": 9972
+    }
+  }
+}

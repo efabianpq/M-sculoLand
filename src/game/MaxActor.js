@@ -132,6 +132,7 @@ export default class MaxActor {
     this.tweenGiro = null;
     this.tweenRespiracion = null;
     this.tweenSombra = null;
+    this.tweensTransformacion = [];
     this.musculosVisibles = new Set();
     this._datosClipActual = null;
     this._alTerminarExterno = null;
@@ -347,7 +348,18 @@ export default class MaxActor {
 
   // --- Estado físico y orientación ------------------------------------------
 
+  // Cambio de estado pedido desde fuera. Gana a una transformación en
+  // marcha: si el facilitador reinicia la etapa justo mientras Max se
+  // transforma, el tween terminaría después y lo dejaría musculoso con el
+  // progreso a cero.
   setEstadoFisico(estado) {
+    this.cancelarTransformacion();
+    return this._cambiarEstado(estado);
+  }
+
+  // El cambio en sí, sin cancelar nada: lo usa también la transformación,
+  // que no puede cancelarse a sí misma a mitad del gesto.
+  _cambiarEstado(estado) {
     if (!ESTADOS.includes(estado) || estado === this.estado) return this;
     this._contarPaginas(-1);
     this.estado = estado;
@@ -667,13 +679,19 @@ export default class MaxActor {
 
   // Delgado -> musculoso con un rebote y un único destello suave (tope del
   // encargo y de CLAUDE.md: máximo 3 destellos por segundo — aquí hay uno).
+  cancelarTransformacion() {
+    this.tweensTransformacion.forEach((tween) => tween.remove());
+    this.tweensTransformacion = [];
+    return this;
+  }
+
   transformar({ duracionMs = 900, movimientoReducido = false, alTerminar } = {}) {
     if (this.estado === 'musculoso') {
       alTerminar?.();
       return this;
     }
     if (movimientoReducido) {
-      this.setEstadoFisico('musculoso');
+      this._cambiarEstado('musculoso');
       alTerminar?.();
       return this;
     }
@@ -688,14 +706,14 @@ export default class MaxActor {
       .ellipse(this.origen.x, this.origen.y - alturaPantalla / 2, alturaPantalla * 0.9, alturaPantalla * 1.05, 0xffffff, 0)
       .setDepth((this.lienzo.depth || 0) + 1);
 
-    this.escena.tweens.add({
+    this.tweensTransformacion.push(this.escena.tweens.add({
       targets: this.lienzo,
       scaleY: this.escala * 0.96,
       duration: mitad * 0.4,
       ease: 'Sine.easeInOut',
       yoyo: true,
       onYoyo: () => {
-        this.setEstadoFisico('musculoso');
+        this._cambiarEstado('musculoso');
         this._detenerRespiracion();
         this.escena.tweens.add({
           targets: destello,
@@ -706,22 +724,25 @@ export default class MaxActor {
         });
       },
       onComplete: () => {
-        this.setEstadoFisico('musculoso');
+        this._cambiarEstado('musculoso');
         this._detenerRespiracion();
-        this.escena.tweens.add({
-          targets: this.lienzo,
-          scaleX: { from: signo() * 1.05, to: signo() },
-          scaleY: { from: this.escala * 1.05, to: this.escala },
-          duration: mitad,
-          ease: 'Back.easeOut',
-          onComplete: () => {
-            this.aplicarEspejo();
-            this._iniciarRespiracion();
-            alTerminar?.();
-          }
-        });
+        this.tweensTransformacion.push(
+          this.escena.tweens.add({
+            targets: this.lienzo,
+            scaleX: { from: signo() * 1.05, to: signo() },
+            scaleY: { from: this.escala * 1.05, to: this.escala },
+            duration: mitad,
+            ease: 'Back.easeOut',
+            onComplete: () => {
+              this.tweensTransformacion = [];
+              this.aplicarEspejo();
+              this._iniciarRespiracion();
+              alTerminar?.();
+            }
+          })
+        );
       }
-    });
+    }));
     return this;
   }
 

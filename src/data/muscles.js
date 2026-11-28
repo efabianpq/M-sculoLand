@@ -4,13 +4,28 @@
 //
 // Lateralidad (§4.2, decisión D10): `lado` es SIEMPRE el lado anatómico de
 // Max, nunca el lado de la pantalla. En vista frontal Max mira a los niños,
-// así que su lado `izq` se dibuja en x > 768; en vista posterior se invierte.
+// así que su lado `izq` se dibuja a la derecha del eje del lienzo; en vista
+// posterior se invierte.
 //
 // Las frases de Max no viven aquí: están en src/data/guion.js (regla de
 // CLAUDE.md). Aquí solo se referencian por id de audio estable.
+//
+// Las anclas y las cajas tampoco se escriben aquí: las MIDE
+// scripts/arte/overlays-por-mascara.mjs sobre los PNG que genera, y este
+// archivo las lee del manifiesto. Son medidas del dibujo, no decisiones:
+// escribirlas a mano era garantizar que se quedaran desfasadas la próxima
+// vez que cambiara el arte.
+import manifiestoOverlays from '../../public/assets/muscles/overlays-manifiesto.json' with { type: 'json' };
+
+function geometriaDe(id) {
+  const zona = manifiestoOverlays.zonas[id];
+  if (!zona) throw new Error(`muscles.js: el overlay "${id}" no está en overlays-manifiesto.json (¿falta npm run arte:overlays?)`);
+  return zona;
+}
 
 // Margen que convierte la caja del dibujo en zona clicable sobre el cuerpo
-// (§4.3): +30 px a cada lado en horizontal, +20 px en vertical.
+// (§4.3), en píxeles del lienzo común de 1000 x 1250. A la escala a la que
+// se dibuja a Max en la etapa muscular son unos 29 x 20 px de pantalla.
 const MARGEN_TACTIL = { x: 30, y: 20 };
 
 function zonaTactilDe([x, y, ancho, alto]) {
@@ -22,38 +37,39 @@ function zonaTactilDe([x, y, ancho, alto]) {
   ];
 }
 
-// Anclas y cajas ajustadas contra el arte real del personaje (ARQUITECTURA.md
-// §4.3: "indicativas, se ajustan en P7 contra el arte real"). Cada caja
-// encierra la región del cuerpo donde vive ese músculo en el rig de
-// src/data/maxRig.js, con margen; el generador de arte comprueba al exportar
-// que el dibujo cabe dentro, así que la regla V7 del validador sigue siendo
-// una red de seguridad de verdad y no una tautología.
+// Lo que de verdad se decide aquí: cómo se llama cada zona para la docente
+// y para los niños, de qué color es su botón y qué frases le tocan. La
+// posición sale del arte.
 const DEFINICIONES = [
-  { numero: 1, id: 'brazo_sup_izq', nombreInterno: 'Brazo superior izquierdo', etiquetaInfantil: 'Brazo de arriba', palabraNueva: 'bíceps', vista: 'frontal', lado: 'izq', color: '#E8552D', ancla: [1054, 726], cajaEsperada: [950, 584, 208, 286] },
-  { numero: 2, id: 'brazo_sup_der', nombreInterno: 'Brazo superior derecho', etiquetaInfantil: 'Brazo de arriba', palabraNueva: 'bíceps', vista: 'frontal', lado: 'der', color: '#3D8BF0', ancla: [482, 726], cajaEsperada: [378, 584, 208, 286] },
-  { numero: 3, id: 'brazo_post_izq', nombreInterno: 'Brazo posterior izquierdo', etiquetaInfantil: 'Detrás del brazo', palabraNueva: 'tríceps', vista: 'posterior', lado: 'izq', color: '#E8552D', ancla: [482, 726], cajaEsperada: [378, 584, 208, 286] },
-  { numero: 4, id: 'brazo_post_der', nombreInterno: 'Brazo posterior derecho', etiquetaInfantil: 'Detrás del brazo', palabraNueva: 'tríceps', vista: 'posterior', lado: 'der', color: '#3D8BF0', ancla: [1054, 726], cajaEsperada: [950, 584, 208, 286] },
-  { numero: 5, id: 'antebrazo_izq', nombreInterno: 'Antebrazo izquierdo', etiquetaInfantil: 'Brazo de abajo', palabraNueva: 'antebrazo', vista: 'frontal', lado: 'izq', color: '#F0A33D', ancla: [1116, 936], cajaEsperada: [1046, 838, 142, 196] },
-  { numero: 6, id: 'antebrazo_der', nombreInterno: 'Antebrazo derecho', etiquetaInfantil: 'Brazo de abajo', palabraNueva: 'antebrazo', vista: 'frontal', lado: 'der', color: '#3DC7F0', ancla: [420, 936], cajaEsperada: [348, 838, 142, 196] },
-  { numero: 7, id: 'pecho', nombreInterno: 'Pecho', etiquetaInfantil: 'Pecho', palabraNueva: 'pectorales', vista: 'frontal', lado: null, color: '#C93DF0', ancla: [768, 650], cajaEsperada: [524, 526, 488, 250] },
-  { numero: 8, id: 'abdomen', nombreInterno: 'Abdomen', etiquetaInfantil: 'Barriguita', palabraNueva: 'abdominales', vista: 'frontal', lado: null, color: '#F03D8B', ancla: [768, 936], cajaEsperada: [606, 822, 324, 230] },
-  { numero: 9, id: 'espalda_sup', nombreInterno: 'Espalda superior', etiquetaInfantil: 'Espalda de arriba', palabraNueva: 'espalda', vista: 'posterior', lado: null, color: '#8B3DF0', ancla: [768, 636], cajaEsperada: [544, 496, 448, 280] },
-  { numero: 10, id: 'espalda_inf', nombreInterno: 'Espalda inferior', etiquetaInfantil: 'Espalda de abajo', palabraNueva: 'espalda', vista: 'posterior', lado: null, color: '#F05C3D', ancla: [768, 946], cajaEsperada: [614, 834, 308, 226] },
-  { numero: 11, id: 'muslo_izq', nombreInterno: 'Muslo izquierdo', etiquetaInfantil: 'Pierna de adelante', palabraNueva: 'cuádriceps', vista: 'frontal', lado: 'izq', color: '#3DF0A3', ancla: [872, 1366], cajaEsperada: [788, 1178, 168, 380] },
-  { numero: 12, id: 'muslo_der', nombreInterno: 'Muslo derecho', etiquetaInfantil: 'Pierna de adelante', palabraNueva: 'cuádriceps', vista: 'frontal', lado: 'der', color: '#3DF0E0', ancla: [664, 1366], cajaEsperada: [580, 1178, 168, 380] },
-  { numero: 13, id: 'isquio_izq', nombreInterno: 'Parte posterior muslo izquierdo', etiquetaInfantil: 'Pierna de atrás', palabraNueva: 'isquiotibiales', vista: 'posterior', lado: 'izq', color: '#3DF0A3', ancla: [664, 1366], cajaEsperada: [580, 1178, 168, 380] },
-  { numero: 14, id: 'isquio_der', nombreInterno: 'Parte posterior muslo derecho', etiquetaInfantil: 'Pierna de atrás', palabraNueva: 'isquiotibiales', vista: 'posterior', lado: 'der', color: '#3DF0E0', ancla: [872, 1366], cajaEsperada: [788, 1178, 168, 380] },
-  { numero: 15, id: 'pantorrilla_izq', nombreInterno: 'Pantorrilla izquierda', etiquetaInfantil: 'Pantorrilla', palabraNueva: 'gemelos', vista: 'posterior', lado: 'izq', color: '#D0F03D', ancla: [664, 1692], cajaEsperada: [592, 1588, 148, 208] },
-  { numero: 16, id: 'pantorrilla_der', nombreInterno: 'Pantorrilla derecha', etiquetaInfantil: 'Pantorrilla', palabraNueva: 'gemelos', vista: 'posterior', lado: 'der', color: '#F0D03D', ancla: [872, 1692], cajaEsperada: [796, 1588, 148, 208] }
+  { numero: 1, id: 'brazo_sup_izq', nombreInterno: 'Brazo superior izquierdo', etiquetaInfantil: 'Brazo de arriba', palabraNueva: 'bíceps', vista: 'frontal', lado: 'izq', color: '#E8552D' },
+  { numero: 2, id: 'brazo_sup_der', nombreInterno: 'Brazo superior derecho', etiquetaInfantil: 'Brazo de arriba', palabraNueva: 'bíceps', vista: 'frontal', lado: 'der', color: '#3D8BF0' },
+  { numero: 3, id: 'brazo_post_izq', nombreInterno: 'Brazo posterior izquierdo', etiquetaInfantil: 'Detrás del brazo', palabraNueva: 'tríceps', vista: 'posterior', lado: 'izq', color: '#E8552D' },
+  { numero: 4, id: 'brazo_post_der', nombreInterno: 'Brazo posterior derecho', etiquetaInfantil: 'Detrás del brazo', palabraNueva: 'tríceps', vista: 'posterior', lado: 'der', color: '#3D8BF0' },
+  { numero: 5, id: 'antebrazo_izq', nombreInterno: 'Antebrazo izquierdo', etiquetaInfantil: 'Brazo de abajo', palabraNueva: 'antebrazo', vista: 'frontal', lado: 'izq', color: '#F0A33D' },
+  { numero: 6, id: 'antebrazo_der', nombreInterno: 'Antebrazo derecho', etiquetaInfantil: 'Brazo de abajo', palabraNueva: 'antebrazo', vista: 'frontal', lado: 'der', color: '#3DC7F0' },
+  { numero: 7, id: 'pecho', nombreInterno: 'Pecho', etiquetaInfantil: 'Pecho', palabraNueva: 'pectorales', vista: 'frontal', lado: null, color: '#C93DF0' },
+  { numero: 8, id: 'abdomen', nombreInterno: 'Abdomen', etiquetaInfantil: 'Barriguita', palabraNueva: 'abdominales', vista: 'frontal', lado: null, color: '#F03D8B' },
+  { numero: 9, id: 'espalda_sup', nombreInterno: 'Espalda superior', etiquetaInfantil: 'Espalda de arriba', palabraNueva: 'espalda', vista: 'posterior', lado: null, color: '#8B3DF0' },
+  { numero: 10, id: 'espalda_inf', nombreInterno: 'Espalda inferior', etiquetaInfantil: 'Espalda de abajo', palabraNueva: 'espalda', vista: 'posterior', lado: null, color: '#F05C3D' },
+  { numero: 11, id: 'muslo_izq', nombreInterno: 'Muslo izquierdo', etiquetaInfantil: 'Pierna de adelante', palabraNueva: 'cuádriceps', vista: 'frontal', lado: 'izq', color: '#3DF0A3' },
+  { numero: 12, id: 'muslo_der', nombreInterno: 'Muslo derecho', etiquetaInfantil: 'Pierna de adelante', palabraNueva: 'cuádriceps', vista: 'frontal', lado: 'der', color: '#3DF0E0' },
+  { numero: 13, id: 'isquio_izq', nombreInterno: 'Parte posterior muslo izquierdo', etiquetaInfantil: 'Pierna de atrás', palabraNueva: 'isquiotibiales', vista: 'posterior', lado: 'izq', color: '#3DF0A3' },
+  { numero: 14, id: 'isquio_der', nombreInterno: 'Parte posterior muslo derecho', etiquetaInfantil: 'Pierna de atrás', palabraNueva: 'isquiotibiales', vista: 'posterior', lado: 'der', color: '#3DF0E0' },
+  { numero: 15, id: 'pantorrilla_izq', nombreInterno: 'Pantorrilla izquierda', etiquetaInfantil: 'Pantorrilla', palabraNueva: 'gemelos', vista: 'posterior', lado: 'izq', color: '#D0F03D' },
+  { numero: 16, id: 'pantorrilla_der', nombreInterno: 'Pantorrilla derecha', etiquetaInfantil: 'Pantorrilla', palabraNueva: 'gemelos', vista: 'posterior', lado: 'der', color: '#F0D03D' }
 ];
 
 export const ZONAS = DEFINICIONES.map((zona) => ({
   ...zona,
+  // Medidas por el generador de overlays sobre el PNG de esa zona: el ancla
+  // es su centro de masa y la caja, lo que ocupa en el lienzo común.
+  ancla: geometriaDe(zona.id).ancla,
+  cajaEsperada: geometriaDe(zona.id).caja,
   // El id del overlay en el manifiesto se deriva del número y del id de zona
   // (regla de nombres de §4.4): overlay_07_pecho.
   overlay: `overlay_${String(zona.numero).padStart(2, '0')}_${zona.id}`,
   icono: 'ui_icono_zona',
-  zonaTactil: zonaTactilDe(zona.cajaEsperada),
+  zonaTactil: zonaTactilDe(geometriaDe(zona.id).caja),
   // Ids de audio estables (§3.7); los textos están en src/data/guion.js.
   audio: [`muscle_${zona.id}_01`, `muscle_${zona.id}_02`, `muscle_${zona.id}_03`]
 }));
@@ -137,8 +153,8 @@ export function zonaPorId(id) {
 // de su zona espejo —que en la otra vista es justo la que ocupa ese sitio—
 // el overlay queda donde el arte lo puso y además viaja con la extremidad
 // correcta. Solo es legítimo cuando el PAR entero se dibuja a la vez: la
-// unión de las dos piezas es simétrica respecto a x = 768, y entonces
-// ninguna queda en el lado equivocado.
+// unión de las dos piezas es simétrica respecto al eje del lienzo, y
+// entonces ninguna queda en el lado equivocado.
 export function zonaEspejoDe(id) {
   const zona = zonaPorId(id);
   if (!zona || !zona.lado) return null;
