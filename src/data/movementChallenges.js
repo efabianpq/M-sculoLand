@@ -71,7 +71,10 @@ const RETOS_BASE = [
     // y lo que hace al final para superar el obstáculo (respuesta).
     demostracion: { animacion: 'saltar', repetirCadaMs: 1600 },
     respuesta: { animacion: 'saltar' },
-    obstaculo: { forma: 'valla', color: '#F0A33D', colorSecundario: '#ffffff', anchoPx: 420, altoPx: 150, elevacionPx: 0 },
+    // Valla a la altura de la rodilla de Max (680 px de alto en esta
+    // etapa): lo bastante alta para que saltar signifique algo y lo
+    // bastante baja para que el salto de 230 px la libre con holgura.
+    obstaculo: { forma: 'valla', color: '#F0A33D', colorSecundario: '#ffffff', anchoPx: 360, altoPx: 150, elevacionPx: 0 },
     audioInstruccion: ['movement_jump_01', 'movement_jump_02', 'movement_jump_03'],
     audioMusculos: ['movement_jump_mus_01', 'movement_jump_mus_02'],
     audioRespuesta: ['movement_jump_resp_01', 'movement_jump_resp_02']
@@ -93,7 +96,11 @@ const RETOS_BASE = [
       { ladoPantalla: 'izquierda', animacion: 'esquivar', colorHuella: HUELLA.izquierda }
     ],
     respuesta: { animacion: 'esquivar' },
-    obstaculo: { forma: 'conos', color: '#F03D8B', colorSecundario: '#ffffff', anchoPx: 240, altoPx: 230, elevacionPx: 0 },
+    // Los conos van en un grupo CENTRADO y estrecho (±137 px alrededor del
+    // eje, ver `dibujarConos`). Max mide 335 px de ancho, así que un paso
+    // de 340 px lo saca del grupo entero: esquivar deja de ser un gesto
+    // decorativo y pasa a ser lo que de verdad le libra (hallazgo 6).
+    obstaculo: { forma: 'conos', color: '#F03D8B', colorSecundario: '#ffffff', anchoPx: 160, altoPx: 200, elevacionPx: 0 },
     audioInstruccion: ['movement_dodge_01', 'movement_dodge_02', 'movement_dodge_03'],
     audioMusculos: ['movement_dodge_mus_01', 'movement_dodge_mus_02'],
     audioRespuesta: ['movement_dodge_resp_01', 'movement_dodge_resp_02']
@@ -129,11 +136,13 @@ const RETOS_BASE = [
     zonasIluminadas: ['muslo_izq', 'muslo_der', 'abdomen'],
     demostracion: { animacion: 'agacharse', repetirCadaMs: 1700 },
     respuesta: { animacion: 'agacharse' },
-    // La barrera pasa justo por encima de la cabeza de Max agachado y por
-    // debajo de la de Max de pie: su borde inferior queda en y = 252 y la
-    // coronilla va de 198 (de pie) a 272 (agachado), medido sobre el rig.
-    // Con cualquier otra altura, o no hace falta agacharse o no se libra.
-    obstaculo: { forma: 'barrera', color: '#8B3DF0', colorSecundario: '#ffd166', anchoPx: 560, altoPx: 90, elevacionPx: 790 },
+    // La barrera pasa por debajo de la cabeza de Max de pie y por encima de
+    // la de Max agachado. Con 680 px de alto, su coronilla está en y = 362
+    // de pie y en y = 648 agachado al 42 % (`EVASION.agacharse`), así que
+    // el borde inferior de la barrera tiene que caer entre esos dos: con
+    // elevación 562 queda en y = 480. Con cualquier otra altura, o no hace
+    // falta agacharse o no se libra.
+    obstaculo: { forma: 'barrera', color: '#8B3DF0', colorSecundario: '#ffd166', anchoPx: 520, altoPx: 90, elevacionPx: 562 },
     audioInstruccion: ['movement_squat_01', 'movement_squat_02', 'movement_squat_03'],
     audioMusculos: ['movement_squat_mus_01', 'movement_squat_mus_02'],
     audioRespuesta: ['movement_squat_resp_01', 'movement_squat_resp_02']
@@ -151,7 +160,7 @@ const RETOS_BASE = [
     respuesta: { animacion: 'bailar' },
     // El último reto no trae nada que superar: vienen notas de música. Nadie
     // esquiva nada, se baila (ESPECIFICACION.md §6: «Max baila y celebra»).
-    obstaculo: { forma: 'notas', color: '#ffd166', colorSecundario: '#C93DF0', anchoPx: 300, altoPx: 300, elevacionPx: 320 },
+    obstaculo: { forma: 'notas', color: '#ffd166', colorSecundario: '#C93DF0', anchoPx: 300, altoPx: 300, elevacionPx: 440 },
     audioInstruccion: ['movement_dance_01', 'movement_dance_02', 'movement_dance_03'],
     audioMusculos: ['movement_dance_mus_01', 'movement_dance_mus_02'],
     audioRespuesta: ['movement_dance_resp_01', 'movement_dance_resp_02']
@@ -201,16 +210,17 @@ export const PASOS_DE_ENERGIA = RETOS.reduce(
 
 // Disposición de la escena en píxeles de diseño (1920 × 1080).
 //
-// Max se queda en la misma línea de suelo y a la misma escala que en las
-// demás etapas (`muscles.js` e `introDisposicion.js`: origen y = 1042,
-// escala 0,45), para que no cambie de tamaño al pasar de etapa. Lo que
-// cambia es lo que hay alrededor.
-// Max se queda en la misma línea de suelo y a la misma escala que en las
-// demás etapas (`muscles.js` e `introDisposicion.js`), para que no cambie de
-// tamaño al pasar de etapa.
-// `alto` es la altura del personaje en pantalla: 918 px, lo mismo que medía
-// el Max anterior a escala 0,45 sobre su lienzo de 1536 × 2048.
-const MAX = { origen: { x: 960, y: 1042 }, alto: 918 };
+// Max se queda en la misma línea de suelo que en las demás etapas
+// (`muscles.js` e `introDisposicion.js`: origen y = 1042). Lo que cambia es
+// su tamaño y lo que hay alrededor.
+//
+// `alto` es la altura del personaje en pantalla. Aquí mide 680 px y no los
+// 918 de las etapas quietas, y no es una decisión estética: con 918 px su
+// coronilla está en y = 124 y un salto de 230 px lo saca de la pantalla
+// (hallazgo 6: Max tiene que SALTAR POR ENCIMA del obstáculo, y eso solo se
+// ve si cabe el salto). Con 680 px la coronilla queda en y = 362 y el salto
+// entero se ve, con la pista por delante.
+const MAX = { origen: { x: 960, y: 1042 }, alto: 680, alturaSaltoPx: 230 };
 
 // Perspectiva frontal: los obstáculos salen del punto de fuga y crecen hasta
 // llegar a los pies de Max (src/app/Perspectiva.js).
@@ -255,7 +265,10 @@ export const DISPOSICION = {
   // Pasos laterales: cuánto se mueve Max en pantalla y cómo son las huellas
   // de colores (mejora M9).
   pasoLateral: {
-    desplazamientoPx: 260,
+    // 340 px: la mitad del ancho de Max (167) más la mitad del grupo de
+    // conos (137), con margen. Por debajo de eso el paso lateral no libra
+    // nada y vuelve a parecer que el obstáculo le atraviesa.
+    desplazamientoPx: 340,
     duracionMs: 520,
     esperaMs: 320,
     huellaAnchoPx: 150,

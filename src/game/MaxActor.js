@@ -158,6 +158,13 @@ export default class MaxActor {
     this.tweenRespiracion = null;
     this.tweenSombra = null;
     this.tweensTransformacion = [];
+    this.tweensGesto = [];
+    // Movimiento procedural que se SUMA a la pose dibujada: desplazamiento
+    // en pantalla, aplastado/estirado e inclinación. Existe porque el arte
+    // entregado apenas se mueve —el clip de saltar son doce fotogramas casi
+    // idénticos— y sin esto Max no se quita de en medio de un obstáculo.
+    // Hallazgos 6 y 11 del encargo.
+    this.gesto = { x: 0, y: 0, escalaX: 1, escalaY: 1, angulo: 0 };
     this.musculosVisibles = new Set();
     this._datosClipActual = null;
     this._alTerminarExterno = null;
@@ -208,6 +215,7 @@ export default class MaxActor {
     this.tweenGiro?.remove();
     this.tweenGiro = null;
     this.girando = false;
+    this.cancelarGesto({ reposar: false });
     this.lienzo?.destroy();
     this.sprite = null;
     this.lienzo = null;
@@ -227,7 +235,10 @@ export default class MaxActor {
   // escena. Es un desplazamiento del lienzo entero, así que los overlays y
   // la cuadrícula del modo técnico viajan con él.
   _colocarLienzo() {
-    this.lienzo.setPosition(this.origen.x, this.origen.y + DESVIO_PIES * this.escala);
+    this.lienzo.setPosition(
+      this.origen.x + this.gesto.x,
+      this.origen.y + this.gesto.y + DESVIO_PIES * this.escala
+    );
   }
 
   setEscala(escala) {
@@ -250,7 +261,29 @@ export default class MaxActor {
   // El espejo se aplica al lienzo entero, no al sprite: así los overlays y
   // la cuadrícula del modo técnico se reflejan con él.
   aplicarEspejo() {
-    this.lienzo.setScale(this.espejo ? -this.escala : this.escala, this.escala);
+    const signo = this.espejo ? -1 : 1;
+    this.lienzo.setScale(signo * this.escala * this.gesto.escalaX, this.escala * this.gesto.escalaY);
+    this.lienzo.setAngle(this.gesto.angulo);
+    return this;
+  }
+
+  // Vuelve a colocar el lienzo con el gesto actual. Lo llaman los tweens de
+  // gesto en cada paso: es un único punto por el que pasa todo el
+  // movimiento procedural, igual que `Lienzo.aPantalla` es el único sitio
+  // donde se convierten coordenadas (decisión D8).
+  _aplicarGesto() {
+    this._colocarLienzo();
+    this.aplicarEspejo();
+    return this;
+  }
+
+  cancelarGesto({ reposar = true } = {}) {
+    this.tweensGesto.forEach((tween) => tween?.remove());
+    this.tweensGesto = [];
+    if (reposar) {
+      this.gesto = { x: 0, y: 0, escalaX: 1, escalaY: 1, angulo: 0 };
+      this._aplicarGesto();
+    }
     return this;
   }
 
@@ -677,25 +710,209 @@ export default class MaxActor {
     });
   }
 
-  // La altura del salto ya está en la animación (el personaje sube y baja
-  // dentro de sus propios 640 × 800): aquí solo se encoge la sombra mientras
-  // dura, sin sumar ningún desplazamiento vertical propio del actor.
-  saltar({ alTerminar } = {}) {
-    const datos = animacion(this.estado, 'saltar');
-    const duracionMs = datos ? (datos.fotogramas.length / datos.fps) * 1000 : 1000;
+  // Salto con arco de verdad (hallazgo 6: «los obstáculos no los está
+  // esquivando, las imágenes pasan por encima del personaje»).
+  //
+  // El clip entregado NO levanta a Max del suelo: son doce fotogramas con
+  // una diferencia mínima entre ellos, se ve en la hoja de contacto de
+  // docs/capturas-arte. Así que la altura la pone el actor moviendo el
+  // lienzo y el clip aporta la pose. El resultado tiene las cuatro partes
+  // que hacen que un salto se lea: anticipación (se encoge), impulso (sube
+  // estirado), caída y aterrizaje (vuelve a encogerse).
+  //
+  // `alturaPx` va en píxeles de PANTALLA y no de lienzo: lo que importa es
+  // que la suela pase por encima del obstáculo, y el obstáculo se mide en
+  // pantalla.
+  //
+  // `apiceDeSaltoMs` es lo que la escena necesita para sincronizar: cuánto
+  // tarda Max en llegar al punto más alto desde que se le pide el salto.
+  static apiceDeSaltoMs(duracionMs = 760) {
+    return Math.round(duracionMs * 0.18 + duracionMs * 0.41);
+  }
+
+  saltar({ alturaPx = 230, duracionMs = 760, alTerminar } = {}) {
+    this.cancelarGesto();
+    const { tweens } = this.escena;
+    const anticipacionMs = duracionMs * 0.18;
+    const subidaMs = duracionMs * 0.41;
+    const bajadaMs = duracionMs * 0.41;
+
+    this.play('saltar', { bucle: false });
+
+    const aterrizar = () =>
+      this.tweensGesto.push(
+        tweens.add({
+          targets: this.gesto,
+          escalaY: 0.9,
+          escalaX: 1.08,
+          duration: 90,
+          yoyo: true,
+          ease: 'Sine.easeOut',
+          onUpdate: () => this._aplicarGesto(),
+          onComplete: () => {
+            this.cancelarGesto();
+            this.volverAReposo();
+            alTerminar?.();
+          }
+        })
+      );
+
+    const caer = () =>
+      this.tweensGesto.push(
+        tweens.add({
+          targets: this.gesto,
+          y: 0,
+          escalaY: 1,
+          escalaX: 1,
+          duration: bajadaMs,
+          ease: 'Quad.easeIn',
+          onUpdate: () => this._aplicarGesto(),
+          onComplete: aterrizar
+        })
+      );
+
+    const impulsar = () =>
+      this.tweensGesto.push(
+        tweens.add({
+          targets: this.gesto,
+          y: -alturaPx,
+          escalaY: 1.06,
+          escalaX: 0.95,
+          duration: subidaMs,
+          ease: 'Quad.easeOut',
+          onUpdate: () => this._aplicarGesto(),
+          onComplete: caer
+        })
+      );
+
+    this.tweensGesto.push(
+      tweens.add({
+        targets: this.gesto,
+        escalaY: 0.88,
+        escalaX: 1.07,
+        duration: anticipacionMs,
+        ease: 'Sine.easeOut',
+        onUpdate: () => this._aplicarGesto(),
+        onComplete: impulsar
+      })
+    );
+
+    // La sombra se encoge mientras Max está en el aire: es lo que hace que
+    // la altura se lea como altura y no como que la cámara se alejó.
     if (this.sombra) {
       this.tweenSombra?.remove();
-      this.tweenSombra = this.escena.tweens.add({
+      this.tweenSombra = tweens.add({
         targets: this.sombra,
-        scaleX: 0.55,
+        scaleX: 0.5,
         scaleY: 0.4,
-        alpha: 0.16,
-        duration: duracionMs / 2,
+        alpha: 0.14,
+        duration: anticipacionMs + subidaMs,
         yoyo: true,
         ease: 'Sine.easeInOut'
       });
     }
-    return this.play('saltar', { bucle: false, alTerminar });
+    return this;
+  }
+
+  // Agacharse de verdad: el clip entregado baja unos pocos píxeles y por
+  // debajo de una barrera no pasa. Aquí el actor aplasta el lienzo, que es
+  // lo que mete la cabeza bajo el listón.
+  static apiceDeAgacharseMs(duracionMs = 700) {
+    return Math.round(duracionMs * 0.35);
+  }
+
+  agacharse({ profundidad = 0.42, duracionMs = 700, alTerminar } = {}) {
+    this.cancelarGesto();
+    const { tweens } = this.escena;
+    const bajarMs = duracionMs * 0.35;
+    const sostenerMs = duracionMs * 0.2;
+    const subirMs = duracionMs * 0.45;
+
+    this.play('agacharse', { bucle: false });
+
+    const levantarse = () =>
+      this.tweensGesto.push(
+        tweens.add({
+          targets: this.gesto,
+          escalaY: 1,
+          escalaX: 1,
+          delay: sostenerMs,
+          duration: subirMs,
+          ease: 'Back.easeOut',
+          easeParams: [1.4],
+          onUpdate: () => this._aplicarGesto(),
+          onComplete: () => {
+            this.cancelarGesto();
+            this.volverAReposo();
+            alTerminar?.();
+          }
+        })
+      );
+
+    this.tweensGesto.push(
+      tweens.add({
+        targets: this.gesto,
+        escalaY: 1 - profundidad,
+        escalaX: 1 + profundidad * 0.28,
+        duration: bajarMs,
+        ease: 'Quad.easeOut',
+        onUpdate: () => this._aplicarGesto(),
+        onComplete: levantarse
+      })
+    );
+    return this;
+  }
+
+  // Paso lateral con inclinación: el cuerpo se va antes que los pies, que es
+  // lo que distingue esquivar de teletransportarse. `desplazamientoPx` es el
+  // desplazamiento en pantalla y `signo` el lado (+1 = derecha de la
+  // pantalla, el MISMO lado al que se mueven los niños, mejora M9).
+  static apiceDeEsquivarMs(duracionMs = 520) {
+    return Math.round(duracionMs * 0.6);
+  }
+
+  esquivarLateral({ desplazamientoPx = 240, signo = 1, duracionMs = 520, alTerminar } = {}) {
+    this.cancelarGesto();
+    const { tweens } = this.escena;
+
+    // El espejo se deshace al terminar. Si se quedara puesto, el siguiente
+    // reto del circuito saldría reflejado: Max correría, se agacharía y
+    // bailaría al revés durante el resto de la etapa.
+    const espejoPrevio = this.espejo;
+    this.espejo = signo > 0;
+    this.play('esquivar', { bucle: false });
+
+    const volver = () =>
+      this.tweensGesto.push(
+        tweens.add({
+          targets: this.gesto,
+          x: 0,
+          angulo: 0,
+          delay: duracionMs * 0.25,
+          duration: duracionMs * 0.6,
+          ease: 'Quad.easeInOut',
+          onUpdate: () => this._aplicarGesto(),
+          onComplete: () => {
+            this.espejo = espejoPrevio;
+            this.cancelarGesto();
+            this.volverAReposo();
+            alTerminar?.();
+          }
+        })
+      );
+
+    this.tweensGesto.push(
+      tweens.add({
+        targets: this.gesto,
+        x: signo * desplazamientoPx,
+        angulo: signo * 7,
+        duration: duracionMs * 0.6,
+        ease: 'Quad.easeOut',
+        onUpdate: () => this._aplicarGesto(),
+        onComplete: volver
+      })
+    );
+    return this;
   }
 
   // --- Transformación ------------------------------------------------------

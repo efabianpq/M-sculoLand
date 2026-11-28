@@ -17,11 +17,30 @@ import { proyectarAvance } from '../app/Perspectiva.js';
 // El origen local de la pieza es su punto de apoyo en el suelo (abajo y al
 // centro), que es lo que permite colocarla con `Perspectiva.proyectar` sin
 // corregir nada después.
+//
+// Su PROFUNDIDAD de dibujo no es fija, la decide la distancia: ver
+// `AVANCE_DELANTE_DE_MAX`.
+
+// Avance a partir del cual el obstáculo pasa a dibujarse DELANTE de Max.
+//
+// Es el hallazgo 6 del encargo: «los obstáculos no los está esquivando, las
+// imágenes pasan por encima del personaje». Con una profundidad fija por
+// delante, la valla se le dibuja encima del cuerpo aunque él salte, y no
+// hay forma de que un niño vea que la ha librado.
+//
+// 0,97 y no 1: a avance 1 el obstáculo está exactamente en la línea de
+// suelo de Max, así que el cambio tiene que haber ocurrido un pelo antes
+// para que no se vea el salto de capa justo en el fotograma en que se
+// cruzan.
+const AVANCE_DELANTE_DE_MAX = 0.97;
+
 export default class ObstaculoCircuito {
-  constructor(escena, obstaculo, escenario) {
+  constructor(escena, obstaculo, escenario, { profundidadLejos = -5, profundidadCerca = 20 } = {}) {
     this.escena = escena;
     this.obstaculo = obstaculo;
     this.escenario = escenario;
+    this.profundidadLejos = profundidadLejos;
+    this.profundidadCerca = profundidadCerca;
     // `avance` va de 0 (punto de fuga) a 1 (a los pies de Max); más de 1 es
     // el obstáculo pasando de largo (src/app/Perspectiva.js).
     this.avance = 0;
@@ -78,12 +97,17 @@ export default class ObstaculoCircuito {
     g.fillRoundedRect(-mitad, -altoPx * 0.52, anchoPx, altoPx * 0.16, 12);
   }
 
-  // Dos conos, uno a cada lado del centro: Max pasa entre ellos dando un
-  // paso lateral.
+  // Dos conos juntos en el centro del carril: Max los esquiva dando un paso
+  // a un lado.
+  //
+  // Antes iban a ±1,5 anchos del centro, es decir uno a cada borde del
+  // carril, con Max cómodamente en medio: no había nada que esquivar, y el
+  // paso lateral lo metía justo contra uno de ellos. Centrados y juntos, el
+  // paso lateral es lo que le libra (hallazgo 6).
   dibujarConos() {
     const { anchoPx, altoPx } = this.obstaculo;
     const g = this.pieza;
-    const separacion = anchoPx * 1.5;
+    const separacion = anchoPx * 0.44;
 
     for (const lado of [-1, 1]) {
       const cx = lado * separacion;
@@ -168,6 +192,11 @@ export default class ObstaculoCircuito {
     });
     this.contenedor.setPosition(punto.x, punto.y);
     this.contenedor.setScale(punto.escala);
+    // La profundidad la decide la distancia, no una constante: detrás de
+    // Max mientras se acerca, delante solo cuando ya lo ha rebasado.
+    this.contenedor.setDepth(
+      avance < AVANCE_DELANTE_DE_MAX ? this.profundidadLejos : this.profundidadCerca
+    );
     return this;
   }
 
@@ -220,11 +249,6 @@ export default class ObstaculoCircuito {
     this.tween?.remove();
     this.tween = null;
     this.escena.tweens.killTweensOf(this.contenedor);
-    return this;
-  }
-
-  setProfundidadDibujo(valor) {
-    this.contenedor.setDepth(valor);
     return this;
   }
 

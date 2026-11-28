@@ -30,21 +30,54 @@ const FONDO = 'bg_movement_front';
 const SFX_PASO = 'sfx_overlay_aparece';
 const SFX_CELEBRACION = 'sfx_celebracion';
 
-// Orden de dibujo. El obstáculo va DELANTE de Max porque, cuando le llega,
-// está más cerca de la cámara que él; mientras viene de lejos aparece junto a
-// su silueta y no encima, porque el punto de fuga está desplazado a un lado
-// (ver `ESCENARIO` en movementChallenges.js).
+// Orden de dibujo.
+//
+// El obstáculo NO tiene una profundidad fija: la decide su distancia
+// (`ObstaculoCircuito.colocar`). Mientras viene de lejos va DETRÁS de Max,
+// que es donde está de verdad, y solo pasa delante cuando ya lo ha rebasado
+// y viene hacia la cámara.
+//
+// Es el hallazgo 6 del encargo: «los obstáculos no los está esquivando, las
+// imágenes pasan por encima del personaje, no tiene sentido». Con el
+// obstáculo siempre delante, una valla que llega a los pies de Max se le
+// dibuja encima del cuerpo aunque él salte, y la escena deja de tener
+// sentido físico.
 const PROFUNDIDAD = {
   fondo: -30,
   escenario: -20,
   huellas: -10,
-  obstaculo: 10,
+  obstaculoLejos: -5,
+  max: 0,
+  obstaculoCerca: 20,
   interfaz: 100,
   controles: 800
 };
 
 // Cuánto tarda el obstáculo en recorrer el último tramo, el que Max supera.
-const LLEGADA_MS = 1100;
+const LLEGADA_MS = 900;
+
+// Cómo supera Max cada tipo de obstáculo, y cuánto tarda en llegar al punto
+// en que de verdad lo libra (el ápice del salto, el fondo de la sentadilla,
+// el final del paso lateral). La escena resta ese ápice a LLEGADA_MS para
+// arrancar el gesto a tiempo: así el obstáculo pasa justo cuando Max está
+// arriba, no un segundo después.
+//
+// Las alturas están medidas contra el obstáculo de cada reto
+// (movementChallenges.js): la valla mide 150 px y Max la pasa con 260;
+// la barrera deja un hueco a 790 px de elevación y agacharse al 42 % le
+// baja la coronilla por debajo.
+const EVASION = {
+  saltar: { tipo: 'saltar', alturaPx: DISPOSICION.max.alturaSaltoPx, duracionMs: 780 },
+  agacharse: { tipo: 'agacharse', profundidad: 0.42, duracionMs: 720 },
+  esquivar: { tipo: 'esquivar', duracionMs: 560 }
+};
+
+function apiceDeEvasion(evasion) {
+  if (!evasion) return 0;
+  if (evasion.tipo === 'saltar') return MaxActor.apiceDeSaltoMs(evasion.duracionMs);
+  if (evasion.tipo === 'agacharse') return MaxActor.apiceDeAgacharseMs(evasion.duracionMs);
+  return MaxActor.apiceDeEsquivarMs(evasion.duracionMs);
+}
 
 // Multiplicador del reloj para recorrer los cinco retos en una prueba sin
 // esperar ocho minutos. Solo funciona con el modo técnico encendido
@@ -346,6 +379,7 @@ export default class MovementFrontScene extends Phaser.Scene {
       // (ARQUITECTURA.md §1.1: esta etapa va después de `muscle`).
       estado: 'musculoso'
     });
+    this.max.setProfundidad(PROFUNDIDAD.max);
     this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
   }
 
@@ -718,29 +752,60 @@ export default class MovementFrontScene extends Phaser.Scene {
       }
     });
 
-    // Max arranca su movimiento un poco antes de que el obstáculo le llegue:
-    // así el salto coincide con el obstáculo y no va detrás de él.
+    // Max arranca su movimiento ANTES de que el obstáculo le llegue, y
+    // cuánto antes no es un número a ojo: es exactamente lo que tarda en
+    // llegar al ápice de su gesto. Así el obstáculo pasa cuando Max ya está
+    // arriba (o abajo, o a un lado) y no cuando está empezando a moverse.
     const animacion = paso?.animacion || reto.respuesta?.animacion;
-    this.temporizadorRespuesta = this.time.delayedCall(Math.max(0, LLEGADA_MS - 420), () => {
+    const evasion = EVASION[animacion] || null;
+    const antelacionMs = apiceDeEvasion(evasion);
+
+    this.temporizadorRespuesta = this.time.delayedCall(Math.max(0, LLEGADA_MS - antelacionMs), () => {
       this.temporizadorRespuesta = null;
       if (this.cerrando) return;
-      if (animacion) this.reproducirRespuesta(animacion, paso);
-      if (paso) this.darPasoLateral(paso);
+      if (animacion) this.reproducirRespuesta(animacion, paso, evasion);
       audioManager.efecto(SFX_PASO);
       this.decir(frasesDeReto(reto.id, 'respuesta'), { categoria: 'reaccion', gesto: false });
     });
   }
 
-  // Esquivar es la única acción del circuito con lado: M6 está dibujada
-  // hacia un lado y el juego la refleja para el otro (LEEME de la Fase 3).
-  // El lado sale del paso que toca, que es el mismo que el de las huellas,
-  // para que Max se mueva al MISMO lado que los niños (efecto espejo).
-  reproducirRespuesta(animacion, paso) {
-    if (animacion === 'esquivar') {
-      this.max.esquivar(paso?.ladoPantalla === 'izquierda' ? 'izq' : 'der');
+  // La respuesta es lo que de verdad libra el obstáculo, así que no basta
+  // con reproducir el clip: el arte entregado apenas mueve a Max. Saltar,
+  // agacharse y esquivar pasan por los gestos procedurales de MaxActor, que
+  // sí lo levantan, lo aplastan o lo desplazan de verdad (hallazgo 6).
+  //
+  // Correr y bailar no esquivan nada —el reto 3 llega a una meta y el 5 son
+  // notas de música— y se quedan con su clip tal cual.
+  //
+  // Con `prefers-reduced-motion` también se usan los gestos: son
+  // desplazamientos suaves de una sola ida y vuelta, sin rebotes elásticos
+  // ni cambios de luminancia (ARQUITECTURA.md §5.3). Quitarlos dejaría a
+  // Max sin esquivar, que es justo lo que se está arreglando.
+  reproducirRespuesta(animacion, paso, evasion) {
+    if (!evasion) {
+      this.max.reproducirAnimacion(animacion, { movimientoReducido: this.movimientoReducido });
       return;
     }
-    this.max.reproducirAnimacion(animacion, { movimientoReducido: this.movimientoReducido });
+
+    if (evasion.tipo === 'saltar') {
+      this.max.saltar({ alturaPx: evasion.alturaPx, duracionMs: evasion.duracionMs });
+      return;
+    }
+    if (evasion.tipo === 'agacharse') {
+      this.max.agacharse({ profundidad: evasion.profundidad, duracionMs: evasion.duracionMs });
+      return;
+    }
+
+    // Esquivar: el lado sale del paso que toca, el mismo que el de las
+    // huellas, para que Max se mueva al MISMO lado de la pantalla que los
+    // niños (efecto espejo, mejora M9).
+    const ladoPantalla = paso?.ladoPantalla || 'derecha';
+    if (paso) this.huellas.encender(ladoPantalla, { movimientoReducido: this.movimientoReducido });
+    this.max.esquivarLateral({
+      signo: ladoPantalla === 'izquierda' ? -1 : 1,
+      desplazamientoPx: DISPOSICION.pasoLateral.desplazamientoPx,
+      duracionMs: evasion.duracionMs
+    });
   }
 
   // Pausa de respiración entre retos (mejora M9 y ESPECIFICACION.md §6.1).
@@ -769,8 +834,10 @@ export default class MovementFrontScene extends Phaser.Scene {
 
   crearObstaculo(reto) {
     this.quitarObstaculo();
-    this.obstaculo = new ObstaculoCircuito(this, reto.obstaculo, DISPOSICION.escenario);
-    this.obstaculo.setProfundidadDibujo(PROFUNDIDAD.obstaculo);
+    this.obstaculo = new ObstaculoCircuito(this, reto.obstaculo, DISPOSICION.escenario, {
+      profundidadLejos: PROFUNDIDAD.obstaculoLejos,
+      profundidadCerca: PROFUNDIDAD.obstaculoCerca
+    });
     return this.obstaculo;
   }
 
@@ -815,31 +882,6 @@ export default class MovementFrontScene extends Phaser.Scene {
       this.temporizadorRespuesta.remove(false);
       this.temporizadorRespuesta = null;
     }
-  }
-
-  // Efecto espejo (mejora M9): Max se desplaza por la PANTALLA hacia el lado
-  // al que se mueven los niños, se queda un momento y vuelve al centro.
-  darPasoLateral(paso) {
-    const { origen } = DISPOSICION.max;
-    const { desplazamientoPx, duracionMs, esperaMs } = DISPOSICION.pasoLateral;
-    const signo = paso.ladoPantalla === 'izquierda' ? -1 : 1;
-
-    this.huellas.encender(paso.ladoPantalla, { movimientoReducido: this.movimientoReducido });
-    this.tweens.killTweensOf(this.max.lienzo);
-    this.tweens.add({
-      targets: this.max.lienzo,
-      x: origen.x + signo * desplazamientoPx,
-      duration: duracionMs,
-      ease: 'Sine.easeInOut',
-      hold: esperaMs,
-      yoyo: true,
-      onComplete: () => {
-        if (this.cerrando) return;
-        // Vuelve exactamente al origen declarado: ni un píxel de deriva
-        // después de diez pasos laterales.
-        this.max.lienzo.x = origen.x;
-      }
-    });
   }
 
   // Resaltado de las zonas que trabajan (mejora M6). Solo cambia lo que hace
@@ -894,8 +936,9 @@ export default class MovementFrontScene extends Phaser.Scene {
     this.detenerDemostracion();
     this.cancelarRespuestaPendiente();
     this.quitarObstaculo();
-    this.tweens.killTweensOf(this.max.lienzo);
-    this.max.lienzo.x = DISPOSICION.max.origen.x;
+    // El gesto procedural lo suelta el propio actor: la escena ya no toca
+    // la posición del lienzo a mano, así no hay dos sitios que la decidan.
+    this.max.cancelarGesto();
     this.resaltarZonas([]);
     this.barra.reiniciar();
     this.runner.reiniciar();
