@@ -18,39 +18,36 @@ if (import.meta.env.DEV) {
     activa: () => juego.scene.getScenes(true)[0]
   };
 
-  // Avanza el reloj del juego a mano, en pasos de un fotograma a 60 fps.
+  // Hace correr el juego durante `ms` de tiempo REAL, pero a mano.
   //
   // Existe porque Chrome estrangula requestAnimationFrame cuando su ventana
   // queda tapada por otra: el juego baja a 1 fps y una animación de 800 ms
-  // tarda casi un minuto en terminar, lo que hace imposible verificar nada
-  // desde la consola. Avanzando el bucle a mano, una captura sale siempre
-  // en el mismo fotograma de la animación, esté la ventana delante o
-  // detrás. Solo existe en npm run dev.
+  // tarda casi un minuto, lo que hace imposible verificar nada desde la
+  // consola. Los temporizadores de setTimeout no sufren ese recorte, así
+  // que aquí se usa uno para llamar al bucle de Phaser.
   //
-  //   await __avanzar(800)   // 48 fotogramas de animación
-  window.__avanzar = async (ms, { porLote = 12 } = {}) => {
-    const PASO = 1000 / 60;
+  // Los pasos llevan la marca de tiempo REAL, no una inventada. Una versión
+  // anterior adelantaba el reloj más rápido que el mundo, y al soltarlo
+  // otra vez el reloj de la escena retrocedía: los `delayedCall` quedaban
+  // en el futuro y no disparaban nunca. Es decir, medía mal justo lo que
+  // venía a comprobar.
+  //
+  //   await __avanzar(800)
+  window.__avanzar = async (ms, { pasoMs = 4 } = {}) => {
     const bucle = juego.loop;
-    const pasos = Math.max(1, Math.round(ms / PASO));
-
-    // Se para el requestAnimationFrame real mientras dura el avance. Si no,
-    // los dos relojes se pisan: `TimeStep.step` calcula el delta contra
-    // `lastTime`, así que un fotograma real intercalado deja los manuales
-    // con delta 0 y no avanza nada.
     const estabaCorriendo = bucle.running;
     if (estabaCorriendo) bucle.sleep();
 
-    let t = bucle.lastTime;
-    for (let i = 0; i < pasos; i += 1) {
-      t += PASO;
-      bucle.step(t);
-      // Se cede el hilo cada pocos fotogramas para que el render llegue a
-      // pintar y para no bloquear la pestaña.
-      if (i % porLote === porLote - 1) await new Promise((r) => setTimeout(r, 0));
+    const fin = performance.now() + ms;
+    let fotogramas = 0;
+    while (performance.now() < fin) {
+      bucle.step(performance.now());
+      fotogramas += 1;
+      await new Promise((r) => setTimeout(r, pasoMs));
     }
 
     if (estabaCorriendo) bucle.wake();
-    return pasos;
+    return fotogramas;
   };
 
   // Puente con scripts/capturas.mjs: la página manda el PNG del lienzo al
