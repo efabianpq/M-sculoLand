@@ -14,7 +14,8 @@
     "arte:overlays": "node scripts/arte/overlays-por-mascara.mjs",
     "arte:validar-entrega": "node scripts/arte/validar-entrega.mjs",
     "datos:validar": "node scripts/validar-datos.mjs",
-    "pruebas": "node --test \"scripts/pruebas/*.test.mjs\""
+    "pruebas": "node --test \"scripts/pruebas/*.test.mjs\"",
+    "arte:escenarios": "node scripts/arte/generar-escenarios.mjs"
   },
   "dependencies": {
     "phaser": "3.90.0"

@@ -228,7 +228,7 @@
       "alto": 1080,
       "lienzoComun": false,
       "requiereAlfa": false,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "bg_finale",
@@ -238,7 +238,7 @@
       "alto": 1080,
       "lienzoComun": false,
       "requiereAlfa": false,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "bg_movement_front",
@@ -248,7 +248,7 @@
       "alto": 1080,
       "lienzoComun": false,
       "requiereAlfa": false,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "bg_muscle",
@@ -258,7 +258,7 @@
       "alto": 1080,
       "lienzoComun": false,
       "requiereAlfa": false,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "bg_nutrition",
@@ -268,7 +268,7 @@
       "alto": 1080,
       "lienzoComun": false,
       "requiereAlfa": false,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "bg_hydration",
@@ -278,7 +278,7 @@
       "alto": 1080,
       "lienzoComun": false,
       "requiereAlfa": false,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "food_frutas",
@@ -288,7 +288,7 @@
       "alto": 400,
       "lienzoComun": false,
       "requiereAlfa": true,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "food_verduras",
@@ -298,7 +298,7 @@
       "alto": 400,
       "lienzoComun": false,
       "requiereAlfa": true,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "food_proteina",
@@ -308,7 +308,7 @@
       "alto": 400,
       "lienzoComun": false,
       "requiereAlfa": true,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "food_lacteos",
@@ -318,7 +318,7 @@
       "alto": 400,
       "lienzoComun": false,
       "requiereAlfa": true,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "food_golosinas",
@@ -328,7 +328,7 @@
       "alto": 400,
       "lienzoComun": false,
       "requiereAlfa": true,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "food_granos",
@@ -338,7 +338,7 @@
       "alto": 400,
       "lienzoComun": false,
       "requiereAlfa": true,
-      "estado": "placeholder"
+      "estado": "final"
     },
     {
       "id": "ui_boton_comenzar",
@@ -719,6 +719,87 @@
       "ruta": "assets/muscles/overlays-manifiesto.json",
       "estado": "final",
       "notas": "Anclas y cajas medidas de los 16 overlays; la genera npm run arte:overlays."
+    },
+    {
+      "id": "bg_portada",
+      "tipo": "fondo",
+      "ruta": "assets/backgrounds/portada/bg_portada.png",
+      "ancho": 1920,
+      "alto": 1080,
+      "requiereAlfa": false,
+      "estado": "final"
+    },
+    {
+      "id": "bg_parque",
+      "tipo": "fondo",
+      "ruta": "assets/backgrounds/parque/bg_parque.png",
+      "ancho": 1920,
+      "alto": 1080,
+      "requiereAlfa": false,
+      "estado": "final"
+    },
+    {
+      "id": "obj_cama",
+      "tipo": "objeto",
+      "ruta": "assets/props/obj_cama.png",
+      "ancho": 980,
+      "alto": 520,
+      "requiereAlfa": true,
+      "estado": "final"
+    },
+    {
+      "id": "ui_logo",
+      "tipo": "ui",
+      "ruta": "assets/ui/ui_logo.png",
+      "ancho": 1200,
+      "alto": 360,
+      "requiereAlfa": true,
+      "estado": "final"
+    },
+    {
+      "id": "ui_boton_jugar",
+      "tipo": "ui",
+      "ruta": "assets/ui/ui_boton_jugar.png",
+      "ancho": 560,
+      "alto": 200,
+      "requiereAlfa": true,
+      "estado": "final"
+    },
+    {
+      "id": "ui_boton_casa",
+      "tipo": "ui",
+      "ruta": "assets/ui/ui_boton_casa.png",
+      "ancho": 160,
+      "alto": 160,
+      "requiereAlfa": true,
+      "estado": "final"
+    },
+    {
+      "id": "vaso_pequeno",
+      "tipo": "objeto",
+      "ruta": "assets/props/vaso_pequeno.png",
+      "ancho": 300,
+      "alto": 420,
+      "requiereAlfa": true,
+      "estado": "final"
+    },
+    {
+      "id": "vaso_mediano",
+      "tipo": "objeto",
+      "ruta": "assets/props/vaso_mediano.png",
+      "ancho": 300,
+      "alto": 420,
+      "requiereAlfa": true,
+      "estado": "final"
+    },
+    {
+      "id": "vaso_grande",
+      "tipo": "objeto",
+      "ruta": "assets/props/vaso_grande.png",
+      "ancho": 300,
+      "alto": 420,
+      "requiereAlfa": true,
+      "estado": "final"
     }
   ]
 }
