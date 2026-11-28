@@ -157,6 +157,10 @@ async function construirItemsBase() {
   // Borde inferior real del dibujo en las cuatro bases: es lo que permite
   // apoyar a Max en el suelo de cada escena sin que flote ni se hunda.
   const bordesInferiores = [];
+  // Y su ancho máximo, que es lo que ocupa Max de verdad en pantalla. Con
+  // él, las comprobaciones de composición pueden saber si un globo de
+  // diálogo se le monta encima sin tener que medirlo a ojo.
+  const anchos = [];
   // Bases y expresiones son poses fijas, no clips: no hay metadatos de fps
   // ni de bucle que generar para ellas.
 
@@ -168,7 +172,10 @@ async function construirItemsBase() {
     const estado = partes[1];
     const vista = partes[2];
     const caja = await cajaAlfa(buffer);
-    if (caja) bordesInferiores.push(caja.abajo);
+    if (caja) {
+      bordesInferiores.push(caja.abajo);
+      anchos.push(caja.w);
+    }
     items.push({ id: `base__${estado}__${vista}`, ancho: Number(fila.ancho), alto: Number(fila.alto), buffer });
   }
 
@@ -189,7 +196,12 @@ async function construirItemsBase() {
   // pies en y = 1190, pero el dibujo termina unos píxeles antes; esa
   // diferencia es la que MaxActor compensa para que la suela de Max caiga
   // exactamente sobre la línea de suelo de la escena.
-  return { items, clips: [], bordeInferiorBase: Math.max(...bordesInferiores) };
+  return {
+    items,
+    clips: [],
+    bordeInferiorBase: Math.max(...bordesInferiores),
+    anchoPersonajeBase: Math.max(...anchos)
+  };
 }
 
 async function escribirPagina(pagina, { ancho, alto, destDir }) {
@@ -227,6 +239,7 @@ async function main() {
   console.log('arte:preparar — construyendo grupos de atlas…');
   const porGrupo = { 'max-base': await construirItemsBase() };
   const bordeInferiorBase = porGrupo['max-base'].bordeInferiorBase;
+  const anchoPersonajeBase = porGrupo['max-base'].anchoPersonajeBase;
   for (const [grupo, ids] of Object.entries(GRUPOS_ANIMACION)) {
     porGrupo[grupo] = await construirItemsAnimacion(ids, porIdFase3);
   }
@@ -235,7 +248,7 @@ async function main() {
     generadoEn: new Date().toISOString(),
     lineaPisoAnimacion: LINEA_PISO_ANIMACION,
     factorEscalaAnimacionSobreBase: 0.64, // animación 640x800 = base 1000x1250 x 0.64 (altura 940 -> ~601px)
-    lienzo: { ...LIENZO_BASE, bordeInferior: bordeInferiorBase },
+    lienzo: { ...LIENZO_BASE, bordeInferior: bordeInferiorBase, anchoPersonaje: anchoPersonajeBase },
     lienzoAnimacion: LIENZO_ANIMACION,
     grupos: {},
     clips: {}

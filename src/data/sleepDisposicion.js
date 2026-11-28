@@ -29,7 +29,11 @@ const CABEZA_DORMIDA = { x: -180, y: -350 };
 
 export const DISPOSICION = {
   max: {
-    origen: { x: 760, y: 640 },
+    // De pie, justo por encima de la cama y a la derecha del globo. El
+    // origen anterior (y = 640) venía de la animación de dormir del rig
+    // viejo, que desplazaba a Max hacia abajo; con el arte nuevo lo dejaba
+    // con la cabeza fuera de la pantalla.
+    origen: { x: 780, y: 730 },
     alto: ALTO_MAX,
     // Dónde se coloca Max al acostarse: el centro de su cuerpo dormido cae
     // en el centro de la cama. Derivado, no medido a ojo, para que mover la
@@ -55,7 +59,12 @@ export const DISPOSICION = {
     crecimiento: 18,
     color: '#ffffff'
   },
-  dialogo: { x: 40, y: 140, ancho: 620, alto: 220 },
+  // Tamaño del globo calculado, no a ojo: el texto va a 48 px y una línea
+  // mide 65 px medidos en el propio juego. Con el ancho útil (menos 32 px
+  // de relleno a cada lado) y unos 26 px por carácter salen las líneas que
+  // necesita la frase más larga de esta etapa, y de ahí el alto.
+  // scripts/validar-datos.mjs lo comprueba etapa por etapa.
+  dialogo: { x: 40, y: 140, ancho: 520, alto: 312 },
   cama: CAMA,
   luna: { x: 1700, y: 170, radio: 70 },
   reinicio: { x: 1856, y: 1012, lado: 72, sostenerMs: 2000 },

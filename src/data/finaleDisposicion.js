@@ -6,20 +6,31 @@ export const DISPOSICION = {
   // ilustrado mide 1000 x 1250 y la escala sale de dividir. El valor es
   // el que medía el Max anterior en esta escena, para que la composición
   // no se moviera al cambiar de arte.
-  max: { origen: { x: 480, y: 980 }, alto: 980 },
-  dialogo: { x: 40, y: 120, ancho: 700, alto: 260 },
+  // A la derecha del globo y a la izquierda del mural. Los tres no caben a
+  // la vez a tamaño completo (520 + 492 + 980 = 1992 px en una pantalla de
+  // 1920), así que Max baja de 980 a 820 px de alto y el mural estrecha sus
+  // tarjetas. Antes se le cortaba la cabeza por arriba.
+  max: { origen: { x: 810, y: 1042 }, alto: 820 },
+  // Tamaño del globo calculado, no a ojo: el texto va a 48 px y una línea
+  // mide 65 px medidos en el propio juego. Con el ancho útil (menos 32 px
+  // de relleno a cada lado) y unos 26 px por carácter salen las líneas que
+  // necesita la frase más larga de esta etapa, y de ahí el alto.
+  // scripts/validar-datos.mjs lo comprueba etapa por etapa.
+  dialogo: { x: 40, y: 140, ancho: 520, alto: 377 },
 
   // Mural de exploradores: cuadrícula de 5 x 3 = 15 tarjetas, una por niño
   // (ARQUITECTURA.md D4, TOTAL_POR_DEFECTO). Sin arte propio todavía: cada
   // tarjeta es un rectángulo dibujado, igual criterio que la mesa de
   // NutritionScene y la cama de SleepScene.
   mural: {
-    titulo: { x: 1360, y: 150, tamano: 40 },
-    xInicio: 940,
+    titulo: { x: 1466, y: 150, tamano: 40 },
+    // 5 x 148 + 4 x 18 = 812 px: el mural arranca donde termina Max con su
+    // separación y llega justo al margen derecho de la pantalla.
+    xInicio: 1060,
     yInicio: 230,
     columnas: 5,
     filas: 3,
-    celda: { ancho: 180, alto: 140, separacionX: 20, separacionY: 20 },
+    celda: { ancho: 148, alto: 140, separacionX: 18, separacionY: 20 },
     texto: { tamano: 30 }
   },
 

@@ -98,7 +98,7 @@ export const DISPOSICION = {
   // de dividir. 918 px es exactamente lo que medía el Max anterior aquí
   // (2017 px de dibujo sobre su lienzo de 2048, a escala 0,45), así que la
   // composición de la etapa no se movió al cambiar de arte.
-  max: { origen: { x: 800, y: 1042 }, alto: 918 },
+  max: { origen: { x: 820, y: 1042 }, alto: 918 },
   hud: {
     alto: 88,
     titulo: { x: 48, y: 44 },
@@ -120,7 +120,12 @@ export const DISPOSICION = {
   // inferior: así el subtítulo grande (que es DOM y vive abajo a la
   // izquierda) no se le acuesta encima, y el rabito sigue apuntando al
   // pecho de Max.
-  dialogo: { x: 40, y: 348, ancho: 500, alto: 372 },
+  // Tamaño del globo calculado, no a ojo: el texto va a 48 px y una línea
+  // mide 65 px medidos en el propio juego. Con el ancho útil (menos 32 px
+  // de relleno a cada lado) y unos 26 px por carácter salen las líneas que
+  // necesita la frase más larga de esta etapa, y de ahí el alto.
+  // scripts/validar-datos.mjs lo comprueba etapa por etapa.
+  dialogo: { x: 32, y: 300, ancho: 500, alto: 442 },
   // Controles del facilitador: discretos, al 25 % de opacidad y con
   // pulsación sostenida, para que un niño que toque la esquina por
   // curiosidad no los dispare (ARQUITECTURA.md §1.5 y §5.4).

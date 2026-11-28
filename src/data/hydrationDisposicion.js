@@ -22,8 +22,13 @@ export const DISPOSICION = {
   // ilustrado mide 1000 x 1250 y la escala sale de dividir. El valor es
   // el que medía el Max anterior en esta escena, para que la composición
   // no se moviera al cambiar de arte.
-  max: { origen: { x: 620, y: 1000 }, alto: 857 },
-  dialogo: { x: 40, y: 140, ancho: 620, alto: 220 },
+  max: { origen: { x: 800, y: 1000 }, alto: 857 },
+  // Tamaño del globo calculado, no a ojo: el texto va a 48 px y una línea
+  // mide 65 px medidos en el propio juego. Con el ancho útil (menos 32 px
+  // de relleno a cada lado) y unos 26 px por carácter salen las líneas que
+  // necesita la frase más larga de esta etapa, y de ahí el alto.
+  // scripts/validar-datos.mjs lo comprueba etapa por etapa.
+  dialogo: { x: 40, y: 140, ancho: 500, alto: 312 },
   vasos: {
     y: 620,
     xInicio: 1220,

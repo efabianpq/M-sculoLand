@@ -1,5 +1,5 @@
 {
-  "generadoEn": "2026-11-27T23:11:22.375Z",
+  "generadoEn": "2026-11-28T03:43:41.708Z",
   "lineaPisoAnimacion": 760,
   "factorEscalaAnimacionSobreBase": 0.64,
   "lienzo": {
@@ -8,7 +8,8 @@
     "lineaSuelo": 1190,
     "ejeSimetria": 500,
     "alturaPersonaje": 940,
-    "bordeInferior": 1183
+    "bordeInferior": 1183,
+    "anchoPersonaje": 504
   },
   "lienzoAnimacion": {
     "ancho": 640,

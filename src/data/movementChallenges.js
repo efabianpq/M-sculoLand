@@ -273,7 +273,10 @@ export const DISPOSICION = {
 
   // Globo de diálogo a la izquierda: el rabito apunta a Max, que está en el
   // centro (DialogueBox dibuja la punta en su borde derecho).
-  dialogo: { x: 40, y: 180, ancho: 520, alto: 300 },
+  // Tamaño del globo calculado, no a ojo: el texto va a 48 px y una línea
+  // mide 65 px medidos en el propio juego; de ahí salen las líneas que
+  // necesita la frase más larga de esta etapa (67 caracteres) y su alto.
+  dialogo: { x: 40, y: 180, ancho: 520, alto: 377 },
 
   // Tarjeta del facilitador: lo que hacen los niños y la alternativa de bajo
   // impacto, siempre a la vista (ESPECIFICACION.md §6.1).

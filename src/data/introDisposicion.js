@@ -14,7 +14,12 @@ export const DISPOSICION = {
     alto: 918
   },
   texto: { x: 960, y: 140, tamano: 72 },
-  dialogo: { x: 40, y: 700, ancho: 760, alto: 300 }
+  // Tamaño del globo calculado, no a ojo: el texto va a 48 px y una línea
+  // mide 65 px medidos en el propio juego. Con el ancho útil (menos 32 px
+  // de relleno a cada lado) y unos 26 px por carácter salen las líneas que
+  // necesita la frase más larga de esta etapa, y de ahí el alto.
+  // scripts/validar-datos.mjs lo comprueba etapa por etapa.
+  dialogo: { x: 40, y: 300, ancho: 620, alto: 312 }
 };
 
 // Tiempo de la caminata del plan B (ms).

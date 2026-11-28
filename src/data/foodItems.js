@@ -129,7 +129,12 @@ export const DISPOSICION = {
   // ilustrado mide 1000 x 1250 y la escala sale de dividir. El valor es
   // el que medía el Max anterior en esta escena, para que la composición
   // no se moviera al cambiar de arte.
-  max: { origen: { x: 340, y: 1000 }, alto: 776 },
+  // Max queda a la izquierda y DEBAJO del globo: el plato y la bandeja de
+  // alimentos ocupan la mitad derecha entera, así que no hay sitio para
+  // ponerlo al otro lado del texto como en las demás etapas. A cambio
+  // aparece algo más pequeño que en el resto, que es lo razonable en la
+  // etapa donde el protagonista es el plato.
+  max: { origen: { x: 330, y: 1010 }, alto: 560 },
   hud: {
     alto: 88,
     titulo: { x: 48, y: 44 },
@@ -138,7 +143,12 @@ export const DISPOSICION = {
   // Globo de diálogo arriba a la izquierda, igual que en las demás etapas:
   // el rabito apunta a la altura del pecho de Max. Por completo encima de
   // la franja del subtítulo (y < 380), así los dos textos nunca compiten.
-  dialogo: { x: 40, y: 140, ancho: 560, alto: 240 },
+  // Tamaño del globo calculado, no a ojo: el texto va a 48 px y una línea
+  // mide 65 px medidos en el propio juego. Con el ancho útil (menos 32 px
+  // de relleno a cada lado) y unos 26 px por carácter salen las líneas que
+  // necesita la frase más larga de esta etapa, y de ahí el alto.
+  // scripts/validar-datos.mjs lo comprueba etapa por etapa.
+  dialogo: { x: 40, y: 96, ancho: 620, alto: 312 },
   // El plato: un círculo dividido en tantos sectores como grupos, que se va
   // tiñendo del color de cada grupo a medida que recibe alimentos
   // (ARQUITECTURA.md §4.6 no aplica aquí: no es un asset, se dibuja).

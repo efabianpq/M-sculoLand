@@ -24,7 +24,12 @@ export const EXPRESIONES_POR_PARLAMENTO = ['preocupacion', 'risa', 'sorpresa', '
 export const DISPOSICION = {
   max: { origen: { x: 1300, y: 1010 }, alto: 918 },
   titulo: { x: 60, y: 60, tamano: 56 },
-  dialogo: { x: 60, y: 300, ancho: 620, alto: 300 },
+  // Tamaño del globo calculado, no a ojo: el texto va a 48 px y una línea
+  // mide 65 px medidos en el propio juego. Con el ancho útil (menos 32 px
+  // de relleno a cada lado) y unos 26 px por carácter salen las líneas que
+  // necesita la frase más larga de esta etapa, y de ahí el alto.
+  // scripts/validar-datos.mjs lo comprueba etapa por etapa.
+  dialogo: { x: 60, y: 300, ancho: 620, alto: 312 },
   // Pista para el adulto: con la barra espaciadora pasa al siguiente
   // parlamento sin esperar a que termine la voz.
   pista: { x: 60, y: 1000, tamano: 26 },

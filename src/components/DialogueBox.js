@@ -24,23 +24,18 @@ const ESTILO = {
 export default class DialogueBox {
   constructor(escena, { x, y, ancho, alto }, { apuntarA = null } = {}) {
     this.escena = escena;
+    // `alto` es el MÍNIMO: si una frase necesita una línea más de la
+    // prevista, el globo crece en vez de dejar la última palabra colgando
+    // fuera del recuadro. Cuántas líneas ocupa un texto depende de dónde
+    // caigan los espacios, no solo de cuántos caracteres tiene, así que
+    // fijar el alto de antemano era apostar.
     this.caja = { x, y, ancho, alto };
+    this.altoMinimo = alto;
+    this.apuntarA = apuntarA;
     this.temporizador = null;
 
     this.contenedor = escena.add.container(x, y).setAlpha(0).setVisible(false);
-
-    const fondo = escena.add.graphics();
-    fondo.fillStyle(ESTILO.fondo, ESTILO.fondoAlfa);
-    fondo.fillRoundedRect(0, 0, ancho, alto, ESTILO.radio);
-    fondo.lineStyle(ESTILO.grosorBorde, ESTILO.borde, 1);
-    fondo.strokeRoundedRect(0, 0, ancho, alto, ESTILO.radio);
-
-    // Rabito del globo apuntando a Max, para que se entienda quién habla.
-    if (apuntarA) {
-      const puntaY = Phaser.Math.Clamp(apuntarA.y - y, ESTILO.radio + 40, alto - ESTILO.radio - 40);
-      fondo.fillStyle(ESTILO.fondo, ESTILO.fondoAlfa);
-      fondo.fillTriangle(ancho - 2, puntaY - 34, ancho - 2, puntaY + 34, ancho + 46, puntaY);
-    }
+    this.fondo = escena.add.graphics();
 
     this.texto = escena.add.text(ESTILO.relleno, ESTILO.relleno, '', {
       fontFamily: FUENTE,
@@ -50,7 +45,49 @@ export default class DialogueBox {
       wordWrap: { width: ancho - ESTILO.relleno * 2 }
     });
 
-    this.contenedor.add([fondo, this.texto]);
+    this.contenedor.add([this.fondo, this.texto]);
+    this.redibujar();
+  }
+
+  // Dibuja el recuadro y el rabito al alto que toque ahora mismo.
+  redibujar() {
+    const { ancho, alto } = this.caja;
+    this.fondo.clear();
+    this.fondo.fillStyle(ESTILO.fondo, ESTILO.fondoAlfa);
+    this.fondo.fillRoundedRect(0, 0, ancho, alto, ESTILO.radio);
+    this.fondo.lineStyle(ESTILO.grosorBorde, ESTILO.borde, 1);
+    this.fondo.strokeRoundedRect(0, 0, ancho, alto, ESTILO.radio);
+    if (this.apuntarA) this.dibujarRabito(this.fondo, this.apuntarA);
+  }
+
+  dibujarRabito(fondo, apuntarA) {
+    const { ancho, alto, x, y } = this.caja;
+    const LARGO = 46;
+    const MEDIA_BASE = 34;
+    // Distancia del objetivo a cada lado del globo: el rabito sale por
+    // donde Max esté de verdad.
+    const fuera = {
+      derecha: apuntarA.x - (x + ancho),
+      izquierda: x - apuntarA.x,
+      abajo: apuntarA.y - (y + alto),
+      arriba: y - apuntarA.y
+    };
+    const lado = Object.entries(fuera).sort((a, b) => b[1] - a[1])[0][0];
+
+    fondo.fillStyle(ESTILO.fondo, ESTILO.fondoAlfa);
+
+    if (lado === 'derecha' || lado === 'izquierda') {
+      const puntaY = Phaser.Math.Clamp(apuntarA.y - y, ESTILO.radio + MEDIA_BASE, alto - ESTILO.radio - MEDIA_BASE);
+      const borde = lado === 'derecha' ? ancho - 2 : 2;
+      const punta = lado === 'derecha' ? ancho + LARGO : -LARGO;
+      fondo.fillTriangle(borde, puntaY - MEDIA_BASE, borde, puntaY + MEDIA_BASE, punta, puntaY);
+      return;
+    }
+
+    const puntaX = Phaser.Math.Clamp(apuntarA.x - x, ESTILO.radio + MEDIA_BASE, ancho - ESTILO.radio - MEDIA_BASE);
+    const borde = lado === 'abajo' ? alto - 2 : 2;
+    const punta = lado === 'abajo' ? alto + LARGO : -LARGO;
+    fondo.fillTriangle(puntaX - MEDIA_BASE, borde, puntaX + MEDIA_BASE, borde, puntaX, punta);
   }
 
   decir(texto, { duracionMs = ESTILO.duracionMs } = {}) {
@@ -58,7 +95,10 @@ export default class DialogueBox {
 
     this.cancelarTemporizador();
     this.texto.setText(texto);
-    // Centrado vertical: las frases de Max ocupan de una a cuatro líneas.
+    // El globo se ajusta a la frase: nunca por debajo del alto declarado,
+    // y más alto si al texto no le cabe con sus 32 px de relleno.
+    this.caja.alto = Math.max(this.altoMinimo, this.texto.height + ESTILO.relleno * 2);
+    this.redibujar();
     this.texto.setY(Math.max(ESTILO.relleno, (this.caja.alto - this.texto.height) / 2));
 
     this.escena.tweens.killTweensOf(this.contenedor);
