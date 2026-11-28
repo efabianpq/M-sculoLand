@@ -1,8 +1,16 @@
 # Max — rediseño del personaje (rig 2D por capas)
 
+> **RETIRADO.** Este documento describe el Max dibujado por código (el rig
+> 2D por capas de `src/components/MaxCharacter.js` y `src/data/maxRig.js`),
+> que el juego ya no usa: lo sustituyó el arte ilustrado de las Fases 1 a 3,
+> y ese código se eliminó. Se conserva como registro de cómo se construyó y
+> de las decisiones de diseño del personaje, varias de las cuales siguen
+> vigentes (paleta, proporciones, lenguaje de las expresiones). Lo que manda
+> hoy sobre el personaje es `docs/INFORME_ARTE.md`, el catálogo de acciones
+> de `src/data/maxAnimaciones.js` y el componente `src/game/MaxActor.js`.
+
 **Referencia maestra obligatoria:** `docs/referencias/05_paquete_maestro_max.png`
-**Hoja de contacto para aprobar:** `docs/hoja-max.png`
-**Estado:** fases 1 a 8 terminadas; fases 9 y 10 esperan la aprobación de la prueba.
+**Estado:** retirado; sustituido por el arte ilustrado.
 
 Este documento cubre lo que pidió el encargo «Taran Taran: Max en acción»
 (opción B, composición por capas) y se lee junto a `docs/ARQUITECTURA.md`,

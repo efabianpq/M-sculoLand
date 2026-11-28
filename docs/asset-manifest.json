@@ -13,66 +13,6 @@
   },
   "assets": [
     {
-      "id": "max_frontal_delgado",
-      "tipo": "personaje",
-      "ruta": "assets/characters/max/skinny/max_frontal_delgado.png",
-      "ancho": 1536,
-      "alto": 2048,
-      "lienzoComun": false,
-      "requiereAlfa": true,
-      "vista": "frontal",
-      "estado": "final",
-      "usadoPor": [
-        "muscle",
-        "movement",
-        "nutrition",
-        "hydration",
-        "sleep",
-        "finale"
-      ],
-      "notas": "Exportación plana del rig procedural retirado: vive en el lienzo viejo de 1536x2048, no en el comun. Se elimina con MaxCharacter."
-    },
-    {
-      "id": "max_posterior_delgado",
-      "tipo": "personaje",
-      "ruta": "assets/characters/max/skinny/max_posterior_delgado.png",
-      "ancho": 1536,
-      "alto": 2048,
-      "lienzoComun": false,
-      "requiereAlfa": true,
-      "vista": "posterior",
-      "estado": "final",
-      "usadoPor": [
-        "muscle",
-        "movement",
-        "nutrition",
-        "hydration",
-        "sleep",
-        "finale"
-      ],
-      "notas": "Exportación plana del rig procedural retirado: vive en el lienzo viejo de 1536x2048, no en el comun. Se elimina con MaxCharacter."
-    },
-    {
-      "id": "max_frontal_musculoso",
-      "tipo": "personaje",
-      "ruta": "assets/characters/max/muscular/max_frontal_musculoso.png",
-      "ancho": 1536,
-      "alto": 2048,
-      "lienzoComun": false,
-      "requiereAlfa": true,
-      "vista": "frontal",
-      "estado": "final",
-      "usadoPor": [
-        "muscle",
-        "movement",
-        "nutrition",
-        "hydration",
-        "sleep",
-        "finale"
-      ],
-      "notas": "Exportación plana del rig procedural retirado: vive en el lienzo viejo de 1536x2048, no en el comun. Se elimina con MaxCharacter."
-    },
-    {
       "id": "overlay_01_brazo_sup_izq",
       "tipo": "overlay",
       "ruta": "assets/muscles/front/overlay_01_brazo_sup_izq.png",
@@ -515,153 +455,111 @@
       "opcional": true
     },
     {
-      "id": "rostro_alegria",
-      "tipo": "rostro",
-      "ruta": "assets/characters/max/rostros/rostro_alegria.png",
-      "ancho": 480,
-      "alto": 480,
+      "id": "max-base__0",
+      "tipo": "personaje",
+      "ruta": "assets/max/max-base__0.png",
       "lienzoComun": false,
       "requiereAlfa": true,
-      "vista": "frontal",
-      "expresion": "alegria",
-      "anclaLienzo": [
-        528,
-        70
-      ],
-      "usadoPor": [],
       "estado": "final",
-      "ventanaLienzo": [
-        512,
-        0,
-        512,
-        512
+      "notas": "Página de atlas del Max ilustrado; la genera npm run arte. Cada etapa carga solo las que usan sus acciones.",
+      "usadoPor": [
+        "intro",
+        "dialogo",
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
       ]
     },
     {
-      "id": "rostro_sorpresa",
-      "tipo": "rostro",
-      "ruta": "assets/characters/max/rostros/rostro_sorpresa.png",
-      "ancho": 480,
-      "alto": 480,
-      "lienzoComun": false,
-      "requiereAlfa": true,
-      "vista": "frontal",
-      "expresion": "sorpresa",
-      "anclaLienzo": [
-        528,
-        70
-      ],
-      "usadoPor": [],
+      "id": "max-base__0_json",
+      "tipo": "datos",
+      "ruta": "assets/max/max-base__0.json",
       "estado": "final",
-      "ventanaLienzo": [
-        512,
-        0,
-        512,
-        512
+      "notas": "Recortes de la página de atlas correspondiente.",
+      "usadoPor": [
+        "intro",
+        "dialogo",
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
       ]
     },
     {
-      "id": "rostro_esfuerzo",
-      "tipo": "rostro",
-      "ruta": "assets/characters/max/rostros/rostro_esfuerzo.png",
-      "ancho": 480,
-      "alto": 480,
+      "id": "max-base__1",
+      "tipo": "personaje",
+      "ruta": "assets/max/max-base__1.png",
       "lienzoComun": false,
       "requiereAlfa": true,
-      "vista": "frontal",
-      "expresion": "esfuerzo",
-      "anclaLienzo": [
-        528,
-        70
-      ],
-      "usadoPor": [],
       "estado": "final",
-      "ventanaLienzo": [
-        512,
-        0,
-        512,
-        512
+      "notas": "Página de atlas del Max ilustrado; la genera npm run arte. Cada etapa carga solo las que usan sus acciones.",
+      "usadoPor": [
+        "intro",
+        "dialogo",
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
       ]
     },
     {
-      "id": "rostro_cansancio",
-      "tipo": "rostro",
-      "ruta": "assets/characters/max/rostros/rostro_cansancio.png",
-      "ancho": 480,
-      "alto": 480,
-      "lienzoComun": false,
-      "requiereAlfa": true,
-      "vista": "frontal",
-      "expresion": "cansancio",
-      "anclaLienzo": [
-        528,
-        70
-      ],
-      "usadoPor": [],
+      "id": "max-base__1_json",
+      "tipo": "datos",
+      "ruta": "assets/max/max-base__1.json",
       "estado": "final",
-      "ventanaLienzo": [
-        512,
-        0,
-        512,
-        512
+      "notas": "Recortes de la página de atlas correspondiente.",
+      "usadoPor": [
+        "intro",
+        "dialogo",
+        "muscle",
+        "movement",
+        "nutrition",
+        "hydration",
+        "sleep",
+        "finale"
       ]
     },
     {
-      "id": "rostro_sueno",
-      "tipo": "rostro",
-      "ruta": "assets/characters/max/rostros/rostro_sueno.png",
-      "ancho": 480,
-      "alto": 480,
+      "id": "max-delgado__0",
+      "tipo": "personaje",
+      "ruta": "assets/max/max-delgado__0.png",
       "lienzoComun": false,
       "requiereAlfa": true,
-      "vista": "frontal",
-      "expresion": "sueno",
-      "anclaLienzo": [
-        528,
-        70
-      ],
-      "usadoPor": [],
       "estado": "final",
-      "ventanaLienzo": [
-        512,
-        0,
-        512,
-        512
+      "notas": "Página de atlas del Max ilustrado; la genera npm run arte. Cada etapa carga solo las que usan sus acciones.",
+      "usadoPor": [
+        "intro",
+        "dialogo",
+        "muscle"
       ]
     },
     {
-      "id": "rostro_celebracion",
-      "tipo": "rostro",
-      "ruta": "assets/characters/max/rostros/rostro_celebracion.png",
-      "ancho": 480,
-      "alto": 480,
-      "lienzoComun": false,
-      "requiereAlfa": true,
-      "vista": "frontal",
-      "expresion": "celebracion",
-      "anclaLienzo": [
-        528,
-        70
-      ],
-      "usadoPor": [],
+      "id": "max-delgado__0_json",
+      "tipo": "datos",
+      "ruta": "assets/max/max-delgado__0.json",
       "estado": "final",
-      "ventanaLienzo": [
-        512,
-        0,
-        512,
-        512
+      "notas": "Recortes de la página de atlas correspondiente.",
+      "usadoPor": [
+        "intro",
+        "dialogo",
+        "muscle"
       ]
     },
     {
-      "id": "max_piezas_frontal",
-      "tipo": "atlas",
-      "ruta": "assets/characters/max/rig/max_piezas_frontal.png",
-      "ancho": 2048,
-      "alto": 816,
+      "id": "max-circuito__0",
+      "tipo": "personaje",
+      "ruta": "assets/max/max-circuito__0.png",
       "lienzoComun": false,
       "requiereAlfa": true,
-      "vista": "frontal",
       "estado": "final",
+      "notas": "Página de atlas del Max ilustrado; la genera npm run arte. Cada etapa carga solo las que usan sus acciones.",
       "usadoPor": [
         "muscle",
         "movement",
@@ -672,10 +570,11 @@
       ]
     },
     {
-      "id": "max_piezas_frontal_json",
-      "tipo": "atlas-datos",
-      "ruta": "assets/characters/max/rig/max_piezas_frontal.json",
+      "id": "max-circuito__0_json",
+      "tipo": "datos",
+      "ruta": "assets/max/max-circuito__0.json",
       "estado": "final",
+      "notas": "Recortes de la página de atlas correspondiente.",
       "usadoPor": [
         "muscle",
         "movement",
@@ -686,122 +585,140 @@
       ]
     },
     {
-      "id": "max_piezas_posterior",
-      "tipo": "atlas",
-      "ruta": "assets/characters/max/rig/max_piezas_posterior.png",
-      "ancho": 2048,
-      "alto": 690,
+      "id": "max-circuito__1",
+      "tipo": "personaje",
+      "ruta": "assets/max/max-circuito__1.png",
       "lienzoComun": false,
       "requiereAlfa": true,
-      "vista": "posterior",
       "estado": "final",
+      "notas": "Página de atlas del Max ilustrado; la genera npm run arte. Cada etapa carga solo las que usan sus acciones.",
       "usadoPor": [
-        "muscle",
-        "movement",
-        "nutrition",
-        "hydration",
-        "sleep",
-        "finale"
+        "movement"
       ]
     },
     {
-      "id": "max_piezas_posterior_json",
-      "tipo": "atlas-datos",
-      "ruta": "assets/characters/max/rig/max_piezas_posterior.json",
+      "id": "max-circuito__1_json",
+      "tipo": "datos",
+      "ruta": "assets/max/max-circuito__1.json",
       "estado": "final",
+      "notas": "Recortes de la página de atlas correspondiente.",
       "usadoPor": [
-        "muscle",
-        "movement",
-        "nutrition",
-        "hydration",
-        "sleep",
-        "finale"
+        "movement"
       ]
     },
     {
-      "id": "max_piezas_lateral",
-      "tipo": "atlas",
-      "ruta": "assets/characters/max/rig/max_piezas_lateral.png",
-      "ancho": 2048,
-      "alto": 683,
+      "id": "max-circuito__2",
+      "tipo": "personaje",
+      "ruta": "assets/max/max-circuito__2.png",
       "lienzoComun": false,
       "requiereAlfa": true,
-      "vista": "lateral",
       "estado": "final",
+      "notas": "Página de atlas del Max ilustrado; la genera npm run arte. Cada etapa carga solo las que usan sus acciones.",
       "usadoPor": [
         "muscle",
         "movement",
         "nutrition",
-        "hydration",
         "sleep",
         "finale"
       ]
     },
     {
-      "id": "max_piezas_lateral_json",
-      "tipo": "atlas-datos",
-      "ruta": "assets/characters/max/rig/max_piezas_lateral.json",
+      "id": "max-circuito__2_json",
+      "tipo": "datos",
+      "ruta": "assets/max/max-circuito__2.json",
       "estado": "final",
+      "notas": "Recortes de la página de atlas correspondiente.",
       "usadoPor": [
         "muscle",
         "movement",
         "nutrition",
-        "hydration",
         "sleep",
         "finale"
       ]
     },
     {
-      "id": "max_geometria",
-      "tipo": "atlas-datos",
-      "ruta": "assets/characters/max/rig/max_geometria.json",
-      "estado": "final",
-      "usadoPor": [
-        "muscle",
-        "movement",
-        "nutrition",
-        "hydration",
-        "sleep",
-        "finale"
-      ]
-    },
-    {
-      "id": "rostro_preocupado",
-      "tipo": "rostro",
-      "ruta": "assets/characters/max/rostros/rostro_preocupado.png",
-      "ancho": 480,
-      "alto": 480,
+      "id": "max-hidratacion__0",
+      "tipo": "personaje",
+      "ruta": "assets/max/max-hidratacion__0.png",
       "lienzoComun": false,
       "requiereAlfa": true,
-      "vista": "frontal",
-      "expresion": "preocupado",
-      "ventanaLienzo": [
-        512,
-        0,
-        512,
-        512
-      ],
       "estado": "final",
-      "usadoPor": []
+      "notas": "Página de atlas del Max ilustrado; la genera npm run arte. Cada etapa carga solo las que usan sus acciones.",
+      "usadoPor": [
+        "hydration"
+      ]
     },
     {
-      "id": "rostro_risa",
-      "tipo": "rostro",
-      "ruta": "assets/characters/max/rostros/rostro_risa.png",
-      "ancho": 480,
-      "alto": 480,
+      "id": "max-hidratacion__0_json",
+      "tipo": "datos",
+      "ruta": "assets/max/max-hidratacion__0.json",
+      "estado": "final",
+      "notas": "Recortes de la página de atlas correspondiente.",
+      "usadoPor": [
+        "hydration"
+      ]
+    },
+    {
+      "id": "max-descanso__0",
+      "tipo": "personaje",
+      "ruta": "assets/max/max-descanso__0.png",
       "lienzoComun": false,
       "requiereAlfa": true,
-      "vista": "frontal",
-      "expresion": "risa",
-      "ventanaLienzo": [
-        512,
-        0,
-        512,
-        512
-      ],
       "estado": "final",
-      "usadoPor": []
+      "notas": "Página de atlas del Max ilustrado; la genera npm run arte. Cada etapa carga solo las que usan sus acciones.",
+      "usadoPor": [
+        "sleep"
+      ]
+    },
+    {
+      "id": "max-descanso__0_json",
+      "tipo": "datos",
+      "ruta": "assets/max/max-descanso__0.json",
+      "estado": "final",
+      "notas": "Recortes de la página de atlas correspondiente.",
+      "usadoPor": [
+        "sleep"
+      ]
+    },
+    {
+      "id": "max-final__0",
+      "tipo": "personaje",
+      "ruta": "assets/max/max-final__0.png",
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "estado": "final",
+      "notas": "Página de atlas del Max ilustrado; la genera npm run arte. Cada etapa carga solo las que usan sus acciones.",
+      "usadoPor": [
+        "muscle",
+        "nutrition",
+        "finale"
+      ]
+    },
+    {
+      "id": "max-final__0_json",
+      "tipo": "datos",
+      "ruta": "assets/max/max-final__0.json",
+      "estado": "final",
+      "notas": "Recortes de la página de atlas correspondiente.",
+      "usadoPor": [
+        "muscle",
+        "nutrition",
+        "finale"
+      ]
+    },
+    {
+      "id": "max_atlas_manifiesto",
+      "tipo": "datos",
+      "ruta": "assets/max/atlas-manifiesto.json",
+      "estado": "final",
+      "notas": "Lienzo, clips y páginas del Max ilustrado; la genera npm run arte."
+    },
+    {
+      "id": "overlays_manifiesto",
+      "tipo": "datos",
+      "ruta": "assets/muscles/overlays-manifiesto.json",
+      "estado": "final",
+      "notas": "Anclas y cajas medidas de los 16 overlays; la genera npm run arte:overlays."
     }
   ]
 }

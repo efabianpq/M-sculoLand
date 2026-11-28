@@ -135,7 +135,7 @@ export default class BootScene extends Phaser.Scene {
       padding: { x: 18, y: 12 }
     }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
 
-    banco.on('pointerup', () => this.flujo.irA('maxlab', 'salto'));
+    banco.on('pointerup', () => this.flujo.irA('pruebaMax', 'salto'));
   }
 
   pintarMenuTecnico(etapas) {

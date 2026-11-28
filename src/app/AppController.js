@@ -9,7 +9,6 @@ import NutritionScene from '../scenes/NutritionScene.js';
 import HydrationScene from '../scenes/HydrationScene.js';
 import SleepScene from '../scenes/SleepScene.js';
 import FinalScene from '../scenes/FinalScene.js';
-import MaxLabScene from '../scenes/MaxLabScene.js';
 import PruebaMax from '../scenes/PruebaMax.js';
 
 // Escalado FIT a 1920x1080 (ARQUITECTURA.md §5.1): el lienzo se adapta sin
@@ -36,12 +35,8 @@ export function iniciar() {
       SleepScene,
       FinalScene,
       // Banco de pruebas del personaje: no está en game.json, así que no
-      // forma parte del recorrido de los niños. Solo se llega desde el menú
-      // técnico del chequeo previo.
-      MaxLabScene,
-      // Banco de pruebas del Max ILUSTRADO (rama arte-animado). Tampoco está
-      // en game.json; se llega desde el botón "🧪 Prueba Max" del panel del
-      // facilitador (PanelFacilitador.js).
+      // forma parte del recorrido de los niños. Se llega desde el chequeo
+      // previo y desde el botón «🧪 Prueba Max» del panel del facilitador.
       PruebaMax
     ]
   };

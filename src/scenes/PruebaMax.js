@@ -21,13 +21,11 @@ function estadoDePieza(datos) {
   return null;
 }
 
-// Banco de pruebas del Max ILUSTRADO (rama arte-animado). Igual que
-// MaxLabScene es al Max procedural: no es una etapa de la actividad, no
-// está en game.json y los niños nunca llegan aquí. Se llega desde el botón
-// "🧪 Prueba Max" del panel del facilitador (tecla F) y se vuelve con el
-// botón de esta escena, siguiendo el mismo patrón que ya usa el chequeo
-// previo para llegar a MaxLabScene (SceneFlow.irA con un id fuera de
-// game.json).
+// Banco de pruebas de Max: las 22 acciones y las expresiones, una por
+// botón, con su etiqueta de "falta" o "provisional". No es una etapa de la
+// actividad —no está en game.json y los niños nunca llegan aquí—: se entra
+// desde el chequeo previo o desde el botón «🧪 Prueba Max» del panel del
+// facilitador (tecla F), y se vuelve con el botón de esta escena.
 export default class PruebaMax extends Phaser.Scene {
   static key = 'pruebaMax';
 

@@ -9,13 +9,12 @@
     "build": "vite build",
     "preview": "vite preview",
     "assets:placeholders": "node scripts/generar-placeholders.mjs",
-    "assets:arte": "node scripts/arte/generar.mjs",
     "assets:validar": "node scripts/validar-assets.mjs",
-    "arte:validar-entrega": "node scripts/arte/validar-entrega.mjs",
     "arte": "node scripts/arte/preparar-arte.mjs",
+    "arte:overlays": "node scripts/arte/overlays-por-mascara.mjs",
+    "arte:validar-entrega": "node scripts/arte/validar-entrega.mjs",
     "datos:validar": "node scripts/validar-datos.mjs",
-    "pruebas": "node --test \"scripts/pruebas/*.test.mjs\"",
-    "arte:overlays": "node scripts/arte/overlays-por-mascara.mjs"
+    "pruebas": "node --test \"scripts/pruebas/*.test.mjs\""
   },
   "dependencies": {
     "phaser": "3.90.0"

@@ -976,7 +976,7 @@ Severidad: **A** = tumba la actividad, **M** = se nota y hay que improvisar,
 
 | # | Riesgo | Sev. | Mitigación arquitectónica | Cómo se prueba |
 |---|--------|------|---------------------------|----------------|
-| R1 | Los 16 overlays no coinciden con el cuerpo de Max | A | Lienzo común 1536 × 2048, pivote y eje de simetría compartidos (4.1); overlays generados como capas del mismo SVG | `npm run assets:validar` con las reglas V4, V7 y V8; hoja de contacto `docs/hoja-max.png` aprobada por la docente; modo técnico `D` con la cuadrícula y los bordes sobre Max |
+| R1 | Los 16 overlays no coinciden con el cuerpo de Max | A | Lienzo común 1000 × 1250, pivote y eje de simetría compartidos (4.1); overlays recortados del MISMO PNG del Max musculoso sobre el que se pegan (`npm run arte:overlays`) | `npm run assets:validar` con las reglas V4, V7 y V8; hoja de contacto `docs/capturas-arte/overlays-hoja-de-contacto.png`, con la diferencia medida contra la base musculosa; modo técnico `D` con la cuadrícula y los bordes sobre Max |
 | R2 | El navegador bloquea el audio y Max no se escucha | A | Tres capas de desbloqueo (3.6) más `--autoplay-policy` en el lanzador | Abrir con `iniciar.bat`, pulsar «Probar sonido» y **oír** el tono y una frase; repetir abriendo sin el lanzador para verificar la red de seguridad |
 | R3 | Dos voces de Max se solapan | A | Cola FIFO de una sola fuente, reacciones que se reemplazan, tope de 3 (3.2) | Prueba automatizable en consola: disparar 5 `decir()` seguidos y comprobar en el registro que nunca hay dos fuentes activas; prueba manual de 16 clics rápidos en el panel de zonas |
 | R4 | `file://` deja la pantalla en blanco | A | Servidor local propio y lanzador (6.1, 6.2) | Doble clic en `index.html` y registrar el error de CORS en `docs/test-plan.md` como comportamiento conocido; luego abrir con el lanzador y verificar consola limpia |
@@ -1061,7 +1061,7 @@ muscoland/
 │   ├── scenes/   BootScene +, IntroScene, DialogueScene +, MuscleScene,
 │   │             MovementFrontScene, NutritionScene, HydrationScene,
 │   │             SleepScene, FinalScene
-│   ├── components/ MaxCharacter.js, MuscleOverlay.js, DialogueBox.js,
+│   ├── components/ MuscleOverlay.js, DialogueBox.js,
 │   │               FichaTurno.js +, ObstaculoCircuito.js +,
 │   │               AnilloTiempo.js +, BarraEnergia.js +,
 │   │               HuellasLaterales.js +

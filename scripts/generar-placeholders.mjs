@@ -1,9 +1,9 @@
 // Generador de assets placeholder (PLAN_CONSTRUCCION.md, tarea P3).
 // Produce en public/assets PNG RGBA y audios WAV rotulados como
-// PLACEHOLDER, y reescribe docs/asset-manifest.json con su descripción
+// PLACEHOLDER, y los añade a docs/asset-manifest.json sin tocar el resto
 // (ARQUITECTURA.md §4). Vuelve a ejecutarse con `npm run assets:placeholders`
 // cuantas veces haga falta: cada archivo se sobrescribe.
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -12,28 +12,7 @@ const RAIZ = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 const PUBLIC_ASSETS = path.join(RAIZ, 'public', 'assets');
 const MANIFIESTO_RUTA = path.join(RAIZ, 'docs', 'asset-manifest.json');
 
-const LIENZO = { ancho: 1536, alto: 2048, pivote: [0.5, 0.9668], ejeSimetria: 768, lineaSuelo: 1980, escalaBase: 0.45 };
 const PANTALLA = { ancho: 1920, alto: 1080 };
-
-// Las 16 zonas musculares (ARQUITECTURA.md §4.3, tabla de anclas 4.3).
-const ZONAS = [
-  { numero: 1, id: 'brazo_sup_izq', nombre: 'Brazo superior izq.', vista: 'frontal', lado: 'izq', caja: [1030, 520, 180, 300], color: '#E8552D' },
-  { numero: 2, id: 'brazo_sup_der', nombre: 'Brazo superior der.', vista: 'frontal', lado: 'der', caja: [326, 520, 180, 300], color: '#3D8BF0' },
-  { numero: 3, id: 'brazo_post_izq', nombre: 'Brazo posterior izq.', vista: 'posterior', lado: 'izq', caja: [326, 520, 180, 300], color: '#E8552D' },
-  { numero: 4, id: 'brazo_post_der', nombre: 'Brazo posterior der.', vista: 'posterior', lado: 'der', caja: [1030, 520, 180, 300], color: '#3D8BF0' },
-  { numero: 5, id: 'antebrazo_izq', nombre: 'Antebrazo izq.', vista: 'frontal', lado: 'izq', caja: [1090, 830, 180, 280], color: '#F0A33D' },
-  { numero: 6, id: 'antebrazo_der', nombre: 'Antebrazo der.', vista: 'frontal', lado: 'der', caja: [266, 830, 180, 280], color: '#3DC7F0' },
-  { numero: 7, id: 'pecho', nombre: 'Pecho', vista: 'frontal', lado: null, caja: [548, 520, 440, 290], color: '#C93DF0' },
-  { numero: 8, id: 'abdomen', nombre: 'Abdomen', vista: 'frontal', lado: null, caja: [598, 810, 340, 250], color: '#F03D8B' },
-  { numero: 9, id: 'espalda_sup', nombre: 'Espalda superior', vista: 'posterior', lado: null, caja: [538, 510, 460, 310], color: '#8B3DF0' },
-  { numero: 10, id: 'espalda_inf', nombre: 'Espalda inferior', vista: 'posterior', lado: null, caja: [588, 820, 360, 260], color: '#F05C3D' },
-  { numero: 11, id: 'muslo_izq', nombre: 'Muslo izq.', vista: 'frontal', lado: 'izq', caja: [790, 1170, 180, 390], color: '#3DF0A3' },
-  { numero: 12, id: 'muslo_der', nombre: 'Muslo der.', vista: 'frontal', lado: 'der', caja: [566, 1170, 180, 390], color: '#3DF0E0' },
-  { numero: 13, id: 'isquio_izq', nombre: 'Isquiotibial izq.', vista: 'posterior', lado: 'izq', caja: [566, 1170, 180, 390], color: '#3DF0A3' },
-  { numero: 14, id: 'isquio_der', nombre: 'Isquiotibial der.', vista: 'posterior', lado: 'der', caja: [790, 1170, 180, 390], color: '#3DF0E0' },
-  { numero: 15, id: 'pantorrilla_izq', nombre: 'Pantorrilla izq.', vista: 'posterior', lado: 'izq', caja: [586, 1610, 160, 260], color: '#D0F03D' },
-  { numero: 16, id: 'pantorrilla_der', nombre: 'Pantorrilla der.', vista: 'posterior', lado: 'der', caja: [790, 1610, 160, 260], color: '#F0D03D' }
-];
 
 const FONDOS = [
   { id: 'bg_bedroom', carpeta: 'bedroom', etiqueta: 'Cuarto de Max' },
@@ -83,140 +62,11 @@ function marcaPlaceholder(x, y, tamano = 22, opacidad = 0.85) {
 
 // --- Max (characters/max) ---------------------------------------------
 
-function svgMax({ vista, estado, colorPiel, colorTraje, etiqueta }) {
-  const esPosterior = vista === 'posterior';
-  const esMuscular = estado === 'musculoso';
-  const anchoBrazo = esMuscular ? 150 : 110;
-  const anchoTorso = esMuscular ? 420 : 340;
-  const xTorso = (LIENZO.ancho - anchoTorso) / 2;
-  const marcas = Array.from({ length: 6 }, (_, fila) =>
-    marcaPlaceholder(140, 260 + fila * 300, 30, 0.18)
-  ).join('');
-
-  return `
-<svg xmlns="http://www.w3.org/2000/svg" width="${LIENZO.ancho}" height="${LIENZO.alto}">
-  <!-- cabeza -->
-  <circle cx="${LIENZO.ancho / 2}" cy="280" r="160" fill="${colorPiel}" />
-  <!-- torso -->
-  <rect x="${xTorso}" y="500" width="${anchoTorso}" height="580" rx="60" fill="${colorTraje}" />
-  <!-- brazos -->
-  <rect x="${xTorso - anchoBrazo - 20}" y="520" width="${anchoBrazo}" height="420" rx="40" fill="${colorPiel}" />
-  <rect x="${xTorso + anchoTorso + 20}" y="520" width="${anchoBrazo}" height="420" rx="40" fill="${colorPiel}" />
-  <!-- cadera -->
-  <rect x="${LIENZO.ancho / 2 - 220}" y="1060" width="440" height="140" rx="40" fill="${colorTraje}" />
-  <!-- piernas -->
-  <rect x="${LIENZO.ancho / 2 - 220}" y="1180" width="190" height="660" rx="50" fill="${colorPiel}" />
-  <rect x="${LIENZO.ancho / 2 + 30}" y="1180" width="190" height="660" rx="50" fill="${colorPiel}" />
-  <!-- sombra -->
-  <ellipse cx="${LIENZO.ancho / 2}" cy="${LIENZO.lineaSuelo}" rx="320" ry="40" fill="#000000" fill-opacity="0.25" />
-  ${marcas}
-  <text x="${LIENZO.ancho / 2}" y="1920" font-family="Arial, sans-serif" font-size="46" font-weight="bold"
-        fill="#ffffff" text-anchor="middle">${escaparXml(etiqueta)}</text>
-  <text x="${LIENZO.ancho / 2}" y="1975" font-family="Arial, sans-serif" font-size="34"
-        fill="#ffffff" text-anchor="middle">${esPosterior ? 'VISTA POSTERIOR' : 'VISTA FRONTAL'} · PLACEHOLDER</text>
-</svg>`;
-}
-
-async function generarMax() {
-  const variantes = [
-    { id: 'max_frontal_delgado', carpeta: 'skinny', vista: 'frontal', estado: 'delgado', colorPiel: '#F0C090', colorTraje: '#4F8BE8', etiqueta: 'MAX DELGADO' },
-    { id: 'max_posterior_delgado', carpeta: 'skinny', vista: 'posterior', estado: 'delgado', colorPiel: '#F0C090', colorTraje: '#4F8BE8', etiqueta: 'MAX DELGADO' },
-    { id: 'max_frontal_musculoso', carpeta: 'muscular', vista: 'frontal', estado: 'musculoso', colorPiel: '#E0A868', colorTraje: '#E85C3D', etiqueta: 'MAX MUSCULOSO' }
-  ];
-
-  const assets = [];
-  for (const variante of variantes) {
-    const archivo = `${variante.id}.png`;
-    const rutaRelativa = `assets/characters/max/${variante.carpeta}/${archivo}`;
-    const rutaAbsoluta = path.join(PUBLIC_ASSETS, 'characters', 'max', variante.carpeta, archivo);
-    await renderizarSvg(svgMax(variante), rutaAbsoluta);
-    assets.push({
-      id: variante.id,
-      tipo: 'personaje',
-      ruta: rutaRelativa,
-      ancho: LIENZO.ancho,
-      alto: LIENZO.alto,
-      lienzoComun: true,
-      requiereAlfa: true,
-      vista: variante.vista,
-      estado: 'placeholder',
-      usadoPor: ['muscle', 'movement', 'nutrition', 'hydration', 'sleep', 'finale']
-    });
-  }
-  return assets;
-}
-
-// --- Overlays musculares (muscles/front|back) ---------------------------
-
-// El placeholder debe ocupar EXACTAMENTE la caja declarada en muscles.js:
-// la regla V7 del validador compara la caja alfa real del PNG contra la
-// esperada, y es la comprobación que garantiza la alineación sobre el lienzo
-// común. Por eso el contenido se recorta a la caja y las etiquetas se ajustan
-// a su ancho en vez de desbordarse.
 function tamanoQueCabe(texto, ancho, maximo) {
   if (!texto) return maximo;
   // Arial a 1 em ocupa ~0,55 em por carácter en mayúsculas.
   return Math.max(10, Math.min(maximo, Math.floor((ancho - 16) / (texto.length * 0.55))));
 }
-
-function svgOverlay(zona) {
-  const [x, y, w, h] = zona.caja;
-  const etiqueta = zona.nombre.toUpperCase();
-  const tamanoNumero = Math.min(72, Math.floor(h * 0.3), Math.floor(w * 0.45));
-  const tamanoEtiqueta = tamanoQueCabe(etiqueta, w, 22);
-  const tamanoMarca = tamanoQueCabe('PLACEHOLDER', w, 18);
-  const centroX = x + w / 2;
-  const centroY = y + h / 2;
-
-  return `
-<svg xmlns="http://www.w3.org/2000/svg" width="${LIENZO.ancho}" height="${LIENZO.alto}">
-  <defs>
-    <clipPath id="caja">
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" />
-    </clipPath>
-  </defs>
-  <g clip-path="url(#caja)">
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="${zona.color}" fill-opacity="0.55"
-          stroke="${zona.color}" stroke-width="16" />
-    <text x="${centroX}" y="${centroY - 10}" font-family="Arial, sans-serif" font-size="${tamanoNumero}" font-weight="bold"
-          fill="#ffffff" text-anchor="middle">${zona.numero}</text>
-    <text x="${centroX}" y="${centroY + tamanoEtiqueta + 12}" font-family="Arial, sans-serif" font-size="${tamanoEtiqueta}" font-weight="bold"
-          fill="#ffffff" text-anchor="middle">${escaparXml(etiqueta)}</text>
-    <text x="${centroX}" y="${centroY + tamanoEtiqueta + tamanoMarca + 18}" font-family="Arial, sans-serif" font-size="${tamanoMarca}"
-          fill="#ffffff" text-anchor="middle">PLACEHOLDER</text>
-  </g>
-</svg>`;
-}
-
-
-async function generarOverlays() {
-  const assets = [];
-  for (const zona of ZONAS) {
-    const carpeta = zona.vista === 'frontal' ? 'front' : 'back';
-    const numero = String(zona.numero).padStart(2, '0');
-    const id = `overlay_${numero}_${zona.id}`;
-    const archivo = `${id}.png`;
-    const rutaRelativa = `assets/muscles/${carpeta}/${archivo}`;
-    const rutaAbsoluta = path.join(PUBLIC_ASSETS, 'muscles', carpeta, archivo);
-    await renderizarSvg(svgOverlay(zona), rutaAbsoluta);
-    assets.push({
-      id,
-      tipo: 'overlay',
-      ruta: rutaRelativa,
-      ancho: LIENZO.ancho,
-      alto: LIENZO.alto,
-      lienzoComun: true,
-      requiereAlfa: true,
-      zona: zona.numero,
-      vista: zona.vista,
-      lado: zona.lado,
-      estado: 'placeholder'
-    });
-  }
-  return assets;
-}
-
-// --- Fondos ---------------------------------------------------------------
 
 function svgFondo({ etiqueta, id }) {
   const lineas = [];
@@ -399,24 +249,28 @@ async function generarAudio() {
 
 async function main() {
   const assets = [
-    ...(await generarMax()),
-    ...(await generarOverlays()),
     ...(await generarFondos()),
     ...(await generarAlimentos()),
     ...(await generarUi()),
     ...(await generarAudio())
   ];
 
-  const manifiesto = {
-    esquema: 1,
-    lienzo: LIENZO,
-    assets
-  };
+  // El manifiesto se COMPLETA, no se reescribe. Max, sus nueve páginas de
+  // atlas y los 16 overlays son arte final que generan otros guiones
+  // (npm run arte y npm run arte:overlays); reescribir el archivo entero,
+  // como hacía este antes, los borraba del manifiesto y dejaba el juego
+  // sin personaje.
+  const manifiesto = JSON.parse(await readFile(MANIFIESTO_RUTA, 'utf8'));
+  const generados = new Map(assets.map((asset) => [asset.id, asset]));
+  const idsPrevios = new Set(manifiesto.assets.map((asset) => asset.id));
+  manifiesto.assets = manifiesto.assets.map((asset) => generados.get(asset.id) || asset);
+  for (const asset of assets) if (!idsPrevios.has(asset.id)) manifiesto.assets.push(asset);
 
-  await writeFile(MANIFIESTO_RUTA, `${JSON.stringify(manifiesto, null, 2)}\n`, 'utf8');
+  await writeFile(MANIFIESTO_RUTA, `${JSON.stringify(manifiesto, null, 2)}
+`, 'utf8');
 
-  console.log(`assets:placeholders — ${assets.length} assets generados.`);
-  console.log(`Manifiesto escrito en ${path.relative(RAIZ, MANIFIESTO_RUTA)}`);
+  console.log(`assets:placeholders — ${assets.length} assets de relleno al día.`);
+  console.log(`Manifiesto completado en ${path.relative(RAIZ, MANIFIESTO_RUTA)}`);
 }
 
 main().catch((error) => {

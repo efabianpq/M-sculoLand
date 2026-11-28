@@ -136,6 +136,7 @@ export default class MaxActor {
     this.musculosVisibles = new Set();
     this._datosClipActual = null;
     this._alTerminarExterno = null;
+    this.destruido = false;
 
     this._contarPaginas(1);
 
@@ -178,6 +179,8 @@ export default class MaxActor {
   }
 
   destruir() {
+    if (this.destruido) return;
+    this.destruido = true;
     this.detenerAnimacion({ volverAReposo: false });
     this._detenerRespiracion();
     this.tweenSombra?.remove();
@@ -191,7 +194,9 @@ export default class MaxActor {
         referenciasPorPagina.delete(clave);
       }
     }
-    this.lienzo.destroy();
+    this.lienzo?.destroy();
+    this.sprite = null;
+    this.lienzo = null;
   }
 
   // --- Colocación ----------------------------------------------------------
@@ -559,7 +564,10 @@ export default class MaxActor {
   }
 
   detenerAnimacion({ volverAReposo = true } = {}) {
-    this.sprite.anims.stop();
+    // `anims` puede no existir si Phaser ya destruyó el sprite: al cerrar
+    // una escena, el evento `shutdown` llega DESPUÉS de vaciar su lista de
+    // dibujo, y ahí es donde las escenas llaman a destruir().
+    this.sprite?.anims?.stop();
     this.animacionActual = null;
     this._datosClipActual = null;
     this._alTerminarExterno = null;

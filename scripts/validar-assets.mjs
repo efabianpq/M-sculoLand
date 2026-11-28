@@ -118,6 +118,11 @@ async function main() {
   const rutasEnManifiesto = new Set();
   let pesoTotal = 0;
   let memoriaTexturaBytes = 0;
+  // Memoria de textura por etapa: es el número que de verdad importa, no la
+  // suma de todo. Ninguna etapa carga los nueve atlas del personaje —cada
+  // una pide solo las acciones que usa— así que el total global describe
+  // una situación que no ocurre.
+  const memoriaPorEtapa = new Map();
   const contadorTipo = {};
   const contadorEstado = { placeholder: 0, final: 0, pendiente: 0 };
 
@@ -173,7 +178,11 @@ async function main() {
         error(`V5 — ${asset.id} no tiene canal alfa`);
       }
 
-      memoriaTexturaBytes += metadatos.width * metadatos.height * 4;
+      const bytesTextura = metadatos.width * metadatos.height * 4;
+      memoriaTexturaBytes += bytesTextura;
+      for (const etapa of asset.usadoPor || []) {
+        memoriaPorEtapa.set(etapa, (memoriaPorEtapa.get(etapa) || 0) + bytesTextura);
+      }
 
       if (asset.tipo === 'overlay') {
         const estadisticas = await sharp(rutaAbsoluta).ensureAlpha().stats();
@@ -259,8 +268,10 @@ async function main() {
 
   // A5 — memoria de textura estimada por encima de 256 MiB.
   const LIMITE_TEXTURA = 256 * 1024 * 1024;
-  if (memoriaTexturaBytes > LIMITE_TEXTURA) {
-    aviso(`A5 — memoria de textura estimada ${(memoriaTexturaBytes / 1024 / 1024).toFixed(1)} MiB supera los 256 MiB`);
+  const peor = [...memoriaPorEtapa.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (peor && peor[1] > LIMITE_TEXTURA) {
+    aviso(`A5 — la etapa "${peor[0]}" estima ${(peor[1] / 1024 / 1024).toFixed(1)} MiB de textura y supera los 256 MiB`);
+  } else if (memoriaTexturaBytes > LIMITE_TEXTURA) {
   }
 
   // --- Reporte ---------------------------------------------------------
@@ -268,7 +279,11 @@ async function main() {
   console.log('Por tipo:', JSON.stringify(contadorTipo));
   console.log('Por estado:', JSON.stringify(contadorEstado));
   console.log(`Peso total: ${(pesoTotal / 1024 / 1024).toFixed(2)} MB`);
-  console.log(`Memoria de textura estimada: ${(memoriaTexturaBytes / 1024 / 1024).toFixed(1)} MiB`);
+  console.log(`Memoria de textura estimada: ${(memoriaTexturaBytes / 1024 / 1024).toFixed(1)} MiB en total`);
+  const porEtapa = [...memoriaPorEtapa.entries()].sort((a, b) => b[1] - a[1]);
+  if (porEtapa.length > 0) {
+    console.log('  por etapa: ' + porEtapa.map(([e, b]) => `${e} ${(b / 1024 / 1024).toFixed(0)} MiB`).join(', '));
+  }
 
   if (avisos.length > 0) {
     console.log(`\n--- Avisos (${avisos.length}) ---`);

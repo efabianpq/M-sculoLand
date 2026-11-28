@@ -170,7 +170,7 @@ previo, y en la escena de zonas musculares.
 
 ### M1 — El generador de arte es la primera línea de defensa
 
-- **[x]** `npm run assets:arte` termina sin errores. Si algún músculo se
+- **[x]** `npm run arte` y `npm run arte:overlays` terminan sin errores. Si algún músculo se
   saliera de su `cajaEsperada` de `src/data/muscles.js`, el script falla y
   nombra la zona: el error aparece al dibujar, no el día del evento.
 - **[x]** `npm run assets:validar` deja V1–V10 en verde. Queda el aviso A5
@@ -406,7 +406,7 @@ si una zona posterior se ilumina sin su espejo.
 | R2 | El circuito completo dura entre 7 y 9 minutos a ritmo normal, con margen para dos extensiones del facilitador | **[x]** automatizada |
 | R3 | Toda zona iluminada se puede dibujar de frente: las posteriores solo por pares espejo (§4.2) | **[x]** automatizada |
 | R4 | Todos los ids de audio del circuito existen en `guion.js` y ninguno se repite | **[x]** automatizada |
-| R5 | Toda animación declarada existe en `maxAnimations.js` y los pasos solo usan `ladoPantalla` | **[x]** automatizada |
+| R5 | Toda animación declarada existe en `maxAnimaciones.js` y los pasos solo usan `ladoPantalla` | **[x]** automatizada |
 
 ### C — El motor del circuito (`ChallengeRunner`)
 
