@@ -78,6 +78,16 @@ export default class MaxActor {
   // exactamente las páginas de esos clips. `estados` carga todo lo de un
   // estado físico y se reserva para el banco de pruebas, que sí los usa
   // todos.
+  // La cuenta de referencias es de la ESCENA que precarga, no del actor.
+  //
+  // Tiene que serlo: `scene.textures` es global al juego y Phaser arranca la
+  // escena nueva antes de apagar la vieja. Con la cuenta en el actor, al
+  // pasar de una etapa a otra ocurría esto: la etapa nueva veía las páginas
+  // ya cargadas y no las pedía, la vieja se apagaba después, soltaba su
+  // actor, la cuenta llegaba a cero y borraba las texturas — y la etapa
+  // nueva se quedaba dibujando el cuadro rosa de «textura ausente».
+  // Contando por escena, la etapa nueva suma su referencia en `preload`,
+  // que es antes de que la vieja se apague, y no se borra nada.
   static precargar(escena, { estado = null, estados = null, acciones = null } = {}) {
     const paginas =
       acciones && estado
@@ -88,7 +98,22 @@ export default class MaxActor {
     for (const pagina of paginas) {
       if (vistos.has(pagina.clave)) continue;
       vistos.add(pagina.clave);
+      referenciasPorPagina.set(pagina.clave, (referenciasPorPagina.get(pagina.clave) || 0) + 1);
       if (!escena.textures.exists(pagina.clave)) escena.load.atlas(pagina.clave, pagina.imagen, pagina.json);
+    }
+
+    escena.events.once('shutdown', () => MaxActor._soltarPaginas(escena, vistos));
+  }
+
+  static _soltarPaginas(escena, claves) {
+    for (const clave of claves) {
+      const cuenta = (referenciasPorPagina.get(clave) || 0) - 1;
+      if (cuenta > 0) {
+        referenciasPorPagina.set(clave, cuenta);
+        continue;
+      }
+      referenciasPorPagina.delete(clave);
+      if (escena.textures.exists(clave)) escena.textures.remove(clave);
     }
   }
 
@@ -138,8 +163,6 @@ export default class MaxActor {
     this._alTerminarExterno = null;
     this.destruido = false;
 
-    this._contarPaginas(1);
-
     this.lienzo = escena.add.container(0, 0);
     this._colocarLienzo();
 
@@ -170,14 +193,12 @@ export default class MaxActor {
     this.volverAReposo();
   }
 
-  // --- Carga/descarga de texturas ------------------------------------------
+  // --- Descarga de texturas -------------------------------------------------
 
-  _contarPaginas(delta) {
-    for (const pagina of paginasDeEstado(this.estado)) {
-      referenciasPorPagina.set(pagina.clave, (referenciasPorPagina.get(pagina.clave) || 0) + delta);
-    }
-  }
-
+  // Destruir un actor NO libera texturas: de eso se encarga el `shutdown` de
+  // la escena que las precargó (ver `precargar`). Una misma escena puede
+  // tener dos actores —el banco de pruebas tiene dos Max— y el primero en
+  // morir no puede llevarse el atlas del otro.
   destruir() {
     if (this.destruido) return;
     this.destruido = true;
@@ -187,13 +208,6 @@ export default class MaxActor {
     this.tweenGiro?.remove();
     this.tweenGiro = null;
     this.girando = false;
-    this._contarPaginas(-1);
-    for (const [clave, cuenta] of referenciasPorPagina) {
-      if (cuenta <= 0 && this.escena.textures.exists(clave)) {
-        this.escena.textures.remove(clave);
-        referenciasPorPagina.delete(clave);
-      }
-    }
     this.lienzo?.destroy();
     this.sprite = null;
     this.lienzo = null;
@@ -366,9 +380,10 @@ export default class MaxActor {
   // que no puede cancelarse a sí misma a mitad del gesto.
   _cambiarEstado(estado) {
     if (!ESTADOS.includes(estado) || estado === this.estado) return this;
-    this._contarPaginas(-1);
+    // No se tocan referencias de textura: las páginas de los dos estados
+    // las precargó la escena (una etapa que transforma a Max pide los dos),
+    // y es su `shutdown` quien las suelta.
     this.estado = estado;
-    this._contarPaginas(1);
     this.detenerAnimacion({ volverAReposo: false });
     this._mostrarPose(this._poseDeReposo());
     this._iniciarRespiracion();

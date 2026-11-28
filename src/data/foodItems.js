@@ -137,7 +137,9 @@ export const DISPOSICION = {
   max: { origen: { x: 330, y: 1010 }, alto: 560 },
   hud: {
     alto: 88,
-    titulo: { x: 48, y: 44 },
+    // El título arranca en x = 170 y no en el borde: la esquina superior
+    // izquierda la ocupa el botón de inicio (src/components/BotonInicio.js).
+    titulo: { x: 170, y: 44 },
     contador: { x: 1872, y: 44 }
   },
   // Globo de diálogo arriba a la izquierda, igual que en las demás etapas:

@@ -252,7 +252,9 @@ export const DISPOSICION = {
 
   hud: {
     alto: 88,
-    titulo: { x: 48, y: 44 },
+    // El título arranca en x = 170 y no en el borde: la esquina superior
+    // izquierda la ocupa el botón de inicio (src/components/BotonInicio.js).
+    titulo: { x: 170, y: 44 },
     reto: { x: 1872, y: 44 }
   },
 

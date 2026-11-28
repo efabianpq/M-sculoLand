@@ -6,6 +6,7 @@ import MaxActor from '../game/MaxActor.js';
 import DialogueBox from '../components/DialogueBox.js';
 import { GUION, siguienteFrase } from '../data/guion.js';
 import { DISPOSICION, DURACION_CAMINATA_MS, ESPERA_MAXIMA_VIDEO_MS } from '../data/introDisposicion.js';
+import BotonInicio from '../components/BotonInicio.js';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
 const ESCUELA_POR_DEFECTO = { schoolName: 'Colorín Colorado', classroomName: 'Jardín B' };
@@ -52,6 +53,7 @@ export default class IntroScene extends Phaser.Scene {
   }
 
   preload() {
+    BotonInicio.precargar(this);
     MaxActor.precargar(this, { estado: 'delgado', acciones: ['idle', 'hablar'] });
   }
 
@@ -68,6 +70,7 @@ export default class IntroScene extends Phaser.Scene {
     this.construirMax();
     this.construirTexto();
     this.construirDialogo();
+    this.construirBotonInicio();
     this.vigilarRedimension();
 
     this.events.once('shutdown', () => this.onSalir('apagado'));
@@ -366,4 +369,11 @@ export default class IntroScene extends Phaser.Scene {
   avanzar() {
     this.flujo?.avanzar();
   }
+
+  // Salida al menú principal, visible en todas las etapas (hallazgo 2 del
+  // encargo). La navegación la hace `flujo`, nunca la escena.
+  construirBotonInicio() {
+    this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
 }

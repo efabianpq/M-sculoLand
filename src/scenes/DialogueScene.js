@@ -7,6 +7,7 @@ import MaxActor from '../game/MaxActor.js';
 import { DISPOSICION, EXPRESIONES_POR_PARLAMENTO } from '../data/dialogoDisposicion.js';
 import { GUION } from '../data/guion.js';
 import { ZONAS, estaHabilitada, zonaPorId } from '../data/muscles.js';
+import BotonInicio from '../components/BotonInicio.js';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
 
@@ -69,6 +70,7 @@ export default class DialogueScene extends Phaser.Scene {
   }
 
   preload() {
+    BotonInicio.precargar(this);
     this.load.on('loaderror', (archivo) => {
       this.avisosCarga.push(`no cargó ${archivo.key}`);
     });
@@ -88,6 +90,7 @@ export default class DialogueScene extends Phaser.Scene {
     this.construirMax();
     this.construirTexto();
     this.construirDialogo();
+    this.construirBotonInicio();
     this.construirControlesFacilitador();
     this.construirModoTecnico();
 
@@ -368,4 +371,11 @@ export default class DialogueScene extends Phaser.Scene {
   update() {
     this.modoTecnico?.actualizar();
   }
+
+  // Salida al menú principal, visible en todas las etapas (hallazgo 2 del
+  // encargo). La navegación la hace `flujo`, nunca la escena.
+  construirBotonInicio() {
+    this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
 }

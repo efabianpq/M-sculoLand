@@ -91,6 +91,15 @@ export default class SceneFlow {
     if (anterior) this.irA(anterior, 'retroceso');
   }
 
+  // Vuelve a la portada (hallazgo 2 del encargo). Es un salto, no un
+  // retroceso: no recorre las etapas intermedias ni dispara sus pasos
+  // internos. El progreso de la etapa que se abandona se pierde a
+  // propósito, igual que al saltar de etapa desde el menú técnico.
+  irAlInicio() {
+    if (!this.puedeAvanzar() || this.actual === 'boot') return;
+    this.irA('boot', 'salto');
+  }
+
   // Botón del panel: onSalir + onEntrar conservando el progreso acumulado.
   repetirEtapa() {
     if (!this.puedeAvanzar() || !this.actual) return;

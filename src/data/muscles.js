@@ -101,12 +101,14 @@ export const DISPOSICION = {
   max: { origen: { x: 820, y: 1042 }, alto: 918 },
   hud: {
     alto: 88,
-    titulo: { x: 48, y: 44 },
+    // El título arranca en x = 170 y no en el borde: la esquina superior
+    // izquierda la ocupa el botón de inicio (src/components/BotonInicio.js).
+    titulo: { x: 170, y: 44 },
     contador: { x: 1872, y: 44 },
     // La etiqueta de zona vive en la banda del HUD, entre el título y el
     // contador: dice qué músculo acaba de volver y, si no hay ninguno
     // reciente, de qué lado estamos mirando a Max.
-    zona: { x: 620, y: 44 }
+    zona: { x: 780, y: 44 }
   },
   // Ficha «Turno de [nombre]» (decisión D4): arriba a la izquierda, encima
   // del globo de diálogo y lejos de los botones, para que el niño al que le

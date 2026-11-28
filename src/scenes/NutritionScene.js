@@ -10,6 +10,7 @@ import PlatoNutricion from '../components/PlatoNutricion.js';
 import { DISPOSICION, GRUPOS } from '../data/foodItems.js';
 import { GUION, frasesDeGrupo, siguienteFrase } from '../data/guion.js';
 import { zonaPorId } from '../data/muscles.js';
+import BotonInicio from '../components/BotonInicio.js';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
 const FONDO = 'bg_nutrition';
@@ -81,6 +82,7 @@ export default class NutritionScene extends Phaser.Scene {
   }
 
   preload() {
+    BotonInicio.precargar(this);
     this.load.on('loaderror', (archivo) => {
       this.avisosCarga.push(`no cargó ${archivo.key}`);
     });
@@ -114,6 +116,7 @@ export default class NutritionScene extends Phaser.Scene {
     this.construirPlato();
     this.construirMesa();
     this.construirBandeja();
+    this.construirBotonInicio();
     this.construirControlesFacilitador();
     this.construirModoTecnico();
     this.vigilarZonasTactiles();
@@ -611,4 +614,11 @@ export default class NutritionScene extends Phaser.Scene {
   update() {
     this.modoTecnico?.actualizar();
   }
+
+  // Salida al menú principal, visible en todas las etapas (hallazgo 2 del
+  // encargo). La navegación la hace `flujo`, nunca la escena.
+  construirBotonInicio() {
+    this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
 }

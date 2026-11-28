@@ -10,6 +10,7 @@ import FichaTurno from '../components/FichaTurno.js';
 import MaxActor from '../game/MaxActor.js';
 import MuscleOverlay from '../components/MuscleOverlay.js';
 import { GUION, siguienteFrase, frasesDeZona } from '../data/guion.js';
+import BotonInicio from '../components/BotonInicio.js';
 import {
   DISPOSICION,
   TOTAL_ZONAS,
@@ -107,6 +108,7 @@ export default class MuscleScene extends Phaser.Scene {
   }
 
   preload() {
+    BotonInicio.precargar(this);
     this.load.on('loaderror', (archivo) => {
       this.avisosCarga.push(`no cargó ${archivo.key}`);
     });
@@ -149,6 +151,7 @@ export default class MuscleScene extends Phaser.Scene {
     this.construirPanel();
     this.construirBotonVista();
     this.construirDialogo();
+    this.construirBotonInicio();
     this.construirControlesFacilitador();
     this.construirModoTecnico();
     this.vigilarZonasTactiles();
@@ -893,4 +896,11 @@ export default class MuscleScene extends Phaser.Scene {
   update() {
     this.modoTecnico?.actualizar();
   }
+
+  // Salida al menú principal, visible en todas las etapas (hallazgo 2 del
+  // encargo). La navegación la hace `flujo`, nunca la escena.
+  construirBotonInicio() {
+    this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
 }

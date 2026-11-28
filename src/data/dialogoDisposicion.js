@@ -23,7 +23,9 @@ export const EXPRESIONES_POR_PARLAMENTO = ['preocupacion', 'risa', 'sorpresa', '
 // pasar de una a otra.
 export const DISPOSICION = {
   max: { origen: { x: 1300, y: 1010 }, alto: 918 },
-  titulo: { x: 60, y: 60, tamano: 56 },
+  // x = 170 y no 60: la esquina superior izquierda la ocupa el botón de
+  // inicio (src/components/BotonInicio.js).
+  titulo: { x: 170, y: 60, tamano: 56 },
   // Tamaño del globo calculado, no a ojo: el texto va a 48 px y una línea
   // mide 65 px medidos en el propio juego. Con el ancho útil (menos 32 px
   // de relleno a cada lado) y unos 26 px por carácter salen las líneas que
