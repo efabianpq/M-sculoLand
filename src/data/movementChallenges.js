@@ -23,10 +23,15 @@ export const VISTA_CIRCUITO = 'frontal';
 // para respirar; `cierre` es la celebración del circuito, una sola vez.
 //
 // Las dos rondas no son relleno: un niño de 4 años necesita ver el
-// movimiento, hacerlo, ver que funcionó y volver a hacerlo. Es también lo
-// que convierte dos minutos de movimiento real en los 7-9 minutos de etapa
-// que pide la especificación, sin pedirle a nadie que salte un minuto
-// seguido.
+// movimiento, hacerlo, ver que funcionó y volver a hacerlo.
+//
+// Lo que sí era relleno eran los tiempos (hallazgo 5 del encargo: «no debe
+// esperar tanto tiempo para superar un obstáculo, el cronómetro de 20 y 15
+// segundos no es necesario, debe ser más rápido el juego»). Veinte segundos
+// saltando en el sitio son una eternidad a los cuatro años: el salón se
+// mueve diez segundos y espera otros diez. Ahora cada tanda de movimiento
+// dura entre 9 y 14 segundos y la respuesta de Max llega en 5, que es lo
+// que de verdad tardan en hacer cinco saltos.
 export const FASES = {
   presentacion: 'presentacion',
   movimiento: 'movimiento',
@@ -36,11 +41,13 @@ export const FASES = {
 };
 
 // Celebración final del circuito (una vez, al terminar los 5 retos).
-export const CIERRE_SEG = 12;
+export const CIERRE_SEG = 8;
 
 // Cuánto suma el facilitador cada vez que pulsa «extender» (mejora M9: puede
-// extender un reto si el salón está enganchado).
-export const EXTENSION_SEG = 15;
+// extender un reto si el salón está enganchado). Es la válvula de escape
+// del ritmo corto: si los niños piden más, el adulto alarga; lo que no
+// puede pasar es que esperen sin pedirlo.
+export const EXTENSION_SEG = 10;
 
 // Colores de las huellas de los pasos laterales (mejora M9). Son guías del
 // lado de la PANTALLA, y coinciden con la pulsera de la mejora M8 tal como
@@ -56,7 +63,7 @@ const RETOS_BASE = [
     accionNinos: 'Cinco saltos suaves en el sitio.',
     alternativaBajoImpacto: 'Brazos arriba y abajo, sin saltar.',
     rondas: 2,
-    fases: { presentacionSeg: 12, movimientoSeg: 20, respuestaSeg: 12, respiracionSeg: 10 },
+    fases: { presentacionSeg: 6, movimientoSeg: 10, respuestaSeg: 5, respiracionSeg: 5 },
     // Mejora M6: las zonas que de verdad trabajan al saltar. Se iluminan con
     // suavidad sobre el cuerpo de Max y él lo dice en una frase corta.
     zonasIluminadas: ['muslo_izq', 'muslo_der', 'pantorrilla_izq', 'pantorrilla_der'],
@@ -76,7 +83,7 @@ const RETOS_BASE = [
     accionNinos: 'Un paso pequeño a cada lado.',
     alternativaBajoImpacto: 'Inclinarse a cada lado, sin mover los pies.',
     rondas: 2,
-    fases: { presentacionSeg: 12, movimientoSeg: 22, respuestaSeg: 12, respiracionSeg: 10 },
+    fases: { presentacionSeg: 6, movimientoSeg: 11, respuestaSeg: 5, respiracionSeg: 5 },
     zonasIluminadas: ['muslo_izq', 'muslo_der', 'abdomen'],
     demostracion: { animacion: 'esquivar' },
     // Una ronda por paso: Max se mueve al MISMO lado de la pantalla que los
@@ -98,7 +105,7 @@ const RETOS_BASE = [
     accionNinos: 'Marcha o trote suave en el sitio.',
     alternativaBajoImpacto: 'Mover los brazos, sentados o de pie.',
     rondas: 2,
-    fases: { presentacionSeg: 12, movimientoSeg: 24, respuestaSeg: 12, respiracionSeg: 10 },
+    fases: { presentacionSeg: 6, movimientoSeg: 12, respuestaSeg: 5, respiracionSeg: 5 },
     zonasIluminadas: ['muslo_izq', 'muslo_der', 'pantorrilla_izq', 'pantorrilla_der'],
     demostracion: { animacion: 'correr' },
     respuesta: { animacion: 'correr' },
@@ -114,7 +121,7 @@ const RETOS_BASE = [
     accionNinos: 'Doblar las rodillas despacio y subir.',
     alternativaBajoImpacto: 'Inclinar el torso, sin doblar rodillas.',
     rondas: 2,
-    fases: { presentacionSeg: 12, movimientoSeg: 18, respuestaSeg: 12, respiracionSeg: 10 },
+    fases: { presentacionSeg: 6, movimientoSeg: 9, respuestaSeg: 5, respiracionSeg: 5 },
     // La espalda de abajo también trabaja al agacharse, pero es una zona de
     // la vista posterior: iluminarla de frente pondría un músculo de la
     // espalda sobre la barriga de Max (ARQUITECTURA.md §4.2). Se ilumina
@@ -138,7 +145,7 @@ const RETOS_BASE = [
     accionNinos: 'Movimiento libre de brazos y piernas.',
     alternativaBajoImpacto: 'Mover solo los brazos al ritmo.',
     rondas: 2,
-    fases: { presentacionSeg: 12, movimientoSeg: 28, respuestaSeg: 14, respiracionSeg: 12 },
+    fases: { presentacionSeg: 6, movimientoSeg: 14, respuestaSeg: 6, respiracionSeg: 6 },
     zonasIluminadas: ['brazo_sup_izq', 'brazo_sup_der', 'abdomen', 'pantorrilla_izq', 'pantorrilla_der'],
     demostracion: { animacion: 'bailar' },
     respuesta: { animacion: 'bailar' },
@@ -167,14 +174,22 @@ export const RETOS = RETOS_BASE.map((reto) => ({
 
 export const TOTAL_RETOS = RETOS.length;
 
-// Duración del circuito completo, celebración incluida. La especificación
-// pide 7-9 minutos (420-540 s) para esta etapa; `npm run datos:validar` y
-// `npm run pruebas` lo comprueban, así que subir un tiempo de más en esta
-// tabla falla la verificación en vez de alargar la actividad en silencio.
+// Duración del circuito completo, celebración incluida.
 export const DURACION_TOTAL_SEG =
   RETOS.reduce((suma, reto) => suma + reto.duracionSeg, 0) + CIERRE_SEG;
 
-export const DURACION_OBJETIVO_SEG = { minimo: 420, maximo: 540 };
+// Ventana de duración admisible para la etapa, comprobada por
+// `npm run datos:validar` y `npm run pruebas`: bajar o subir un tiempo de
+// esta tabla fuera de la ventana falla la verificación en vez de cambiar la
+// actividad en silencio.
+//
+// La especificación pedía 7-9 minutos (420-540 s). El encargo pidió después
+// que el circuito fuera MÁS RÁPIDO (hallazgo 5), así que la ventana baja a
+// 3-5 minutos. El movimiento real de los niños no se recorta: lo que se
+// recorta es la espera entre que terminan de moverse y Max supera el
+// obstáculo. Si la docente quiere más, el botón «extender» suma 10 s por
+// pulsación tantas veces como haga falta.
+export const DURACION_OBJETIVO_SEG = { minimo: 180, maximo: 300 };
 
 // Cuántas respuestas de Max tiene el circuito completo. La barra de energía
 // solo sube y se reparte entre todas: es cooperativa, sin puntajes

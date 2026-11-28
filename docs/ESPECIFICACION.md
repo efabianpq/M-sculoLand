@@ -66,13 +66,19 @@ Max es un superhéroe 2D que ha perdido sus músculos. Llega al colegio Colorín
 | 0         | Video de llegada al colegio y al salón | 1:30–2:30                | Max llega a Colorín Colorado y se presenta.                 |
 | 1         | Max cuenta que perdió sus músculos     | 1 min                    | Los niños aceptan ayudarlo.                                 |
 | 2         | Reconstrucción de 16 zonas musculares  | 8–10 min                 | Los niños activan overlays y Max cambia.                    |
-| 3         | Circuito frontal de movimiento         | 7–9 min                  | Los niños imitan movimientos y Max supera obstáculos.       |
+| 3         | Circuito frontal de movimiento         | 3–5 min                  | Los niños imitan movimientos y Max supera obstáculos.       |
 | 4         | Alimentación variada                   | 3–4 min                  | Los niños ayudan a elegir alimentos variados.               |
 | 5         | Hidratación                            | 1–2 min                  | Los niños seleccionan agua.                                 |
 | 6         | Descanso                               | 1–2 min                  | Los niños ayudan a Max a dormir.                            |
 | 7         | Celebración final                      | 2–3 min                  | Max agradece a Jardín B y se muestran los nombres/diplomas. |
 
-Duración estimada total: 25–33 minutos. El facilitador puede saltar, repetir o extender una escena si la dinámica del grupo lo requiere.
+Duración estimada total: 21–29 minutos. El facilitador puede saltar, repetir o extender una escena si la dinámica del grupo lo requiere.
+
+> Revisión de la docente (hallazgo 5 del encargo): el circuito de movimiento
+> baja de 7–9 min a 3–5 min. No se recorta el movimiento de los niños, se
+> recorta la espera: los cronómetros de 20 y 15 segundos pasan a 9–14 s de
+> movimiento y 5 s de respuesta. Si el salón pide más, el botón «extender»
+> del facilitador suma 10 s por pulsación, sin límite.
 
 # 3. Dirección de arte: personaje Max
 
