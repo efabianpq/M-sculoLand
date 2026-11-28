@@ -22,6 +22,11 @@ const ESCALA_MAX = ALTO_MAX / LIENZO_MAX.alturaPersonaje;
 // por encima de ella.
 const CENTRO_CUERPO_DORMIDO = { x: 51, y: -297 };
 
+// Y dónde queda su cabeza, en los mismos píxeles de lienzo: en el extremo
+// izquierdo de esa caja (el personaje está tumbado con la cabeza hacia la
+// izquierda). De ahí salen los zZz, un poco por encima de la almohada.
+const CABEZA_DORMIDA = { x: -180, y: -350 };
+
 export const DISPOSICION = {
   max: {
     origen: { x: 760, y: 640 },
@@ -33,6 +38,22 @@ export const DISPOSICION = {
       x: CAMA.x + CAMA.ancho / 2 - CENTRO_CUERPO_DORMIDO.x * ESCALA_MAX,
       y: CAMA.y + CAMA.alto / 2 - CENTRO_CUERPO_DORMIDO.y * ESCALA_MAX
     }
+  },
+  // Los zZz del sueño: no vienen en el arte, los dibuja SleepScene. Salen
+  // de la cabeza de Max dormido, que en el clip M15 queda a la izquierda
+  // del centro de su cuerpo (el personaje está tumbado con la cabeza hacia
+  // la izquierda), y suben hacia la derecha.
+  zetas: {
+    cantidad: 3,
+    // Desplazamiento en píxeles de PANTALLA respecto a donde se coloca Max
+    // dormido, derivado de dónde cae su cabeza en el clip.
+    desde: { x: CABEZA_DORMIDA.x * ESCALA_MAX, y: CABEZA_DORMIDA.y * ESCALA_MAX },
+    subidaPx: 190,
+    derivaPx: 80,
+    duracionMs: 2800,
+    tamanoBase: 58,
+    crecimiento: 18,
+    color: '#ffffff'
   },
   dialogo: { x: 40, y: 140, ancho: 620, alto: 220 },
   cama: CAMA,

@@ -158,8 +158,7 @@ export default class HydrationScene extends Phaser.Scene {
     for (const [, { marca }] of this.vasos) marca.setVisible(false);
     const elegido = this.vasos.get(this.progreso.vasoElegido);
     if (elegido) elegido.marca.setVisible(true);
-    this.max.setExpresion('alegria');
-    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
+    this.max.setExpresion('risa');
   }
 
   // --- Construcción de la pantalla ---------------------------------------
@@ -176,8 +175,10 @@ export default class HydrationScene extends Phaser.Scene {
 
   construirMax() {
     this.max = new MaxActor(this, { ...DISPOSICION.max, vista: 'frontal', estado: 'musculoso' });
-    this.max.setExpresion('cansancio');
-    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
+    // Max llega con sed (§7.2). La expresión es una pose fija con su
+    // respiración: en el arte ilustrado la cara no es una capa aparte, así
+    // que una expresión y un clip no pueden convivir.
+    this.max.setExpresion('sed');
   }
 
   construirDialogo() {
@@ -382,20 +383,25 @@ export default class HydrationScene extends Phaser.Scene {
     audioManager.efecto(SFX_BEBIDA);
 
     const reducido = this.movimientoReducido;
-    this.max.setExpresion('alegria');
+    // Bebe (M12) y se queda riéndose: el agua le sentó bien.
     this.max.reproducirAnimacion('beber', {
       movimientoReducido: reducido,
       alTerminar: () => {
         if (this.cerrando || !this.max) return;
-        this.max.reproducirAnimacion('idle', { movimientoReducido: reducido });
+        // Ya bebió: se queda riéndose y entonces habla. Las dos frases van
+        // DESPUÉS del trago y no a la vez, porque el clip de hablar
+        // sustituiría al de beber y Max no llegaría a beber nunca.
+        this.max.setExpresion('risa');
+        this.celebrarElAgua();
       }
     });
+  }
 
-    // El globo (Phaser) y la voz/subtítulo (AudioManager) deben mostrar
-    // siempre la misma frase (§3.2, §3.4): la segunda línea espera a que
-    // termine de sonar la primera en vez de usar un temporizador a ojo, que
-    // se habría desincronizado con la voz real (más lenta que la de
-    // prueba).
+  // El globo (Phaser) y la voz/subtítulo (AudioManager) muestran siempre la
+  // misma frase (§3.2, §3.4): la segunda línea espera a que termine de
+  // sonar la primera en vez de usar un temporizador a ojo, que se habría
+  // desincronizado con la voz real (más lenta que la de prueba).
+  celebrarElAgua() {
     this.decir(GUION.hydration[1], {
       categoria: 'reaccion',
       alTerminar: () => {
@@ -412,9 +418,8 @@ export default class HydrationScene extends Phaser.Scene {
     this.cancelarSostenido();
     this.progreso.reiniciar();
     for (const [, { marca }] of this.vasos) marca.setVisible(false);
-    this.max.detenerAnimacion();
-    this.max.setExpresion('cansancio');
-    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
+    this.max.detenerAnimacion({ volverAReposo: false });
+    this.max.setExpresion('sed');
     this.decir(GUION.hydration[0]);
   }
 
@@ -442,10 +447,13 @@ export default class HydrationScene extends Phaser.Scene {
     this.modoTecnico?.registrarAvisos(avisos);
   }
 
-  decir(frase, { categoria = 'instruccion', alTerminar } = {}) {
+  decir(frase, { categoria = 'instruccion', gesto = true, alTerminar } = {}) {
     if (!frase) return null;
     this.dialogo.decir(frase.texto);
-    audioManager.decir(frase.id, { categoria, texto: frase.texto, alTerminar });
+    // Lo dice Max, no el AudioManager a secas: MaxActor reproduce D2/M2
+    // mientras dura la voz y vuelve a su pose al terminar, contando las
+    // voces encadenadas para no cerrar la boca entre frase y frase.
+    this.max.hablar(frase.id, { categoria, texto: frase.texto, gesto, alTerminar });
     return frase;
   }
 

@@ -96,6 +96,7 @@ export default class SleepScene extends Phaser.Scene {
     this.construirVelo();
     this.construirLuna();
     this.construirMax();
+    this.construirZetas();
     this.construirCama();
     this.construirDialogo();
     this.construirControlesFacilitador();
@@ -167,9 +168,8 @@ export default class SleepScene extends Phaser.Scene {
     this.cama?.setAlpha(0.4);
     this.velo.setAlpha(0);
     this.luna.setAlpha(0);
-    this.max.detenerAnimacion();
+    this.max.detenerAnimacion({ volverAReposo: false });
     this.max.setExpresion('alegria');
-    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
   }
 
   // --- Construcción de la pantalla ---------------------------------------
@@ -210,8 +210,79 @@ export default class SleepScene extends Phaser.Scene {
   construirMax() {
     this.max = new MaxActor(this, { ...DISPOSICION.max, vista: 'frontal', estado: 'musculoso' });
     this.max.setProfundidad(PROFUNDIDAD.max);
-    this.max.setExpresion('cansancio');
-    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
+    // Max bosteza (§7.3). La Fase 3 no entregó M13: el sustituto del
+    // catálogo es sostener la expresión de bostezo, que es justo lo que
+    // pide la escena antes de que lo acuesten.
+    this.max.setExpresion('bostezo');
+  }
+
+  // Los zZz los dibuja el juego, no el arte: la entrega de la Fase 3 no los
+  // trae. Son tres letras que suben y se desvanecen por encima de la cabeza
+  // de Max dormido, escalonadas para que siempre haya una en el aire.
+  //
+  // Nada parpadea: cada letra hace un único recorrido de opacidad (entra,
+  // sube, sale) en 2,8 s, muy por debajo del límite de 3 destellos por
+  // segundo de CLAUDE.md.
+  construirZetas() {
+    const { zetas } = DISPOSICION;
+    this.zetas = [];
+    for (let i = 0; i < zetas.cantidad; i += 1) {
+      const letra = this.add
+        .text(0, 0, 'z', {
+          fontFamily: FUENTE,
+          fontSize: `${zetas.tamanoBase + i * zetas.crecimiento}px`,
+          color: zetas.color,
+          // Contorno oscuro: la habitación está a media luz y una letra
+          // clara sin borde se pierde contra la cama y la pared.
+          stroke: '#0b0e14',
+          strokeThickness: 6
+        })
+        .setOrigin(0.5)
+        .setDepth(PROFUNDIDAD.max + 1)
+        .setAlpha(0);
+      this.zetas.push(letra);
+    }
+  }
+
+  // Arranca el vaivén de los zZz sobre la cabeza del Max dormido. El punto
+  // de partida sale de la geometría del clip (origenAcostado más el
+  // desplazamiento de la cabeza), no de un número suelto.
+  iniciarZetas() {
+    const { zetas } = DISPOSICION;
+    const origen = DISPOSICION.max.origenAcostado;
+    const salida = { x: origen.x + zetas.desde.x, y: origen.y + zetas.desde.y };
+    this.detenerZetas();
+
+    this.tweensZetas = this.zetas.map((letra, i) => {
+      letra.setPosition(salida.x, salida.y).setAlpha(0);
+      return this.tweens.add({
+        targets: letra,
+        x: salida.x + zetas.derivaPx,
+        y: salida.y - zetas.subidaPx,
+        duration: zetas.duracionMs,
+        delay: i * (zetas.duracionMs / this.zetas.length),
+        repeat: -1,
+        onRepeat: () => letra.setPosition(salida.x, salida.y),
+        // La opacidad se lleva aquí y no como propiedad del tween porque es
+        // una curva, no una interpolación: entra en el primer tercio de la
+        // subida y se va en los otros dos. Una sola subida y una sola
+        // bajada por letra, sin parpadeo.
+        //
+        // Se calcula desde la ALTURA recorrida y no desde `tween.progress`:
+        // con `repeat: -1` el progreso de un tween no es un número de 0 a 1
+        // por vuelta, y la letra se quedaba invisible.
+        onUpdate: (tween, objetivo) => {
+          const recorrido = Phaser.Math.Clamp((salida.y - objetivo.y) / zetas.subidaPx, 0, 1);
+          objetivo.setAlpha(recorrido < 0.3 ? recorrido / 0.3 : Math.max(0, 1 - (recorrido - 0.3) / 0.7));
+        }
+      });
+    });
+  }
+
+  detenerZetas() {
+    (this.tweensZetas || []).forEach((tween) => tween.remove());
+    this.tweensZetas = null;
+    (this.zetas || []).forEach((letra) => letra.setAlpha(0));
   }
 
   // La cama: dibujada (sin arte propio todavía, igual que la mesa de
@@ -393,11 +464,15 @@ export default class SleepScene extends Phaser.Scene {
     // a un temporizador a ojo. Cuánto dura "dormido" es un asunto aparte
     // (TIEMPOS.dormidoMs), que corre sobre el final de la animación, no de
     // la voz.
+    // `gesto: false`: estas dos frases suenan mientras Max se acuesta y
+    // duerme. Si Max las "gesticulara" con el clip de hablar, se pondría de
+    // pie en mitad de la cama.
     this.decir(GUION.sleep[1], {
       categoria: 'reaccion',
+      gesto: false,
       alTerminar: () => {
         if (this.cerrando) return;
-        this.decir(GUION.sleep[2], { categoria: 'reaccion' });
+        this.decir(GUION.sleep[2], { categoria: 'reaccion', gesto: false });
       }
     });
 
@@ -409,6 +484,7 @@ export default class SleepScene extends Phaser.Scene {
       movimientoReducido: reducido,
       alTerminar: () => {
         if (this.cerrando) return;
+        this.iniciarZetas();
         this.time.delayedCall(TIEMPOS.dormidoMs, () => this.despertarAMax());
       }
     });
@@ -431,18 +507,24 @@ export default class SleepScene extends Phaser.Scene {
       ease: 'Sine.easeInOut'
     });
 
+    this.detenerZetas();
     this.max.despertar({
       destino: DISPOSICION.max.origen,
       movimientoReducido: this.movimientoReducido,
       alTerminar: () => {
         if (this.cerrando || !this.max) return;
+        // Despierto y descansado: celebra y, al acabar el gesto, lo cuenta.
         this.max.setExpresion('alegria');
-        this.max.play('celebrar');
+        this.max.play('celebrar', {
+          alTerminar: () => {
+            if (this.cerrando) return;
+            this.decir(GUION.sleep[3], { categoria: 'reaccion' });
+          }
+        });
       }
     });
 
     audioManager.efecto(SFX_CELEBRACION);
-    this.decir(GUION.sleep[3], { categoria: 'reaccion' });
   }
 
   // Reinicio del facilitador: vuelve a pedir que lo acuesten, sin recargar
@@ -453,10 +535,11 @@ export default class SleepScene extends Phaser.Scene {
     this.progreso.reiniciar();
     this.velo.setAlpha(0);
     this.luna.setAlpha(0);
+    this.detenerZetas();
     this.max.detenerAnimacion({ volverAReposo: false });
     this.max.lienzo.setAngle(0).setAlpha(1);
     this.max.setPosicion(DISPOSICION.max.origen.x, DISPOSICION.max.origen.y);
-    this.max.setExpresion('cansancio');
+    this.max.setExpresion('bostezo');
     this.decir(GUION.sleep[0]);
   }
 
@@ -485,10 +568,13 @@ export default class SleepScene extends Phaser.Scene {
     this.modoTecnico?.registrarAvisos(avisos);
   }
 
-  decir(frase, { categoria = 'instruccion', alTerminar } = {}) {
+  decir(frase, { categoria = 'instruccion', gesto = true, alTerminar } = {}) {
     if (!frase) return null;
     this.dialogo.decir(frase.texto);
-    audioManager.decir(frase.id, { categoria, texto: frase.texto, alTerminar });
+    // Lo dice Max, no el AudioManager a secas: MaxActor reproduce D2/M2
+    // mientras dura la voz y vuelve a su pose al terminar, contando las
+    // voces encadenadas para no cerrar la boca entre frase y frase.
+    this.max.hablar(frase.id, { categoria, texto: frase.texto, gesto, alTerminar });
     return frase;
   }
 

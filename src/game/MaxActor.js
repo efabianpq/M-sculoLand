@@ -105,7 +105,9 @@ export default class MaxActor {
       estado = 'delgado',
       expresion = EXPRESION_DE_LA_BASE,
       espejo = false,
-      sombra = false
+      sombra = false,
+      animarAlHablar = true,
+      reposo = 'idle'
     } = {}
   ) {
     this.escena = escena;
@@ -115,6 +117,16 @@ export default class MaxActor {
     this.vista = vista;
     this.espejo = espejo;
     this.expresion = expresion;
+    // Si la escena tiene overlays musculares puestos (la etapa de zonas),
+    // animar el habla los escondería: están recortados contra la pose base
+    // y no contra los fotogramas del clip. Esas escenas apagan esto y Max
+    // habla sosteniendo su pose.
+    this.animarAlHablar = animarAlHablar;
+    // A qué vuelve Max cuando termina de hacer algo: a su clip de idle (lo
+    // normal, Max respira dibujado) o a la pose fija (las etapas con
+    // overlays musculares encima, que solo encajan sobre la pose base).
+    this.reposo = reposo;
+    this.vocesEnCurso = 0;
     this.animacionActual = null;
     this.girando = false;
     this.tweenGiro = null;
@@ -148,9 +160,12 @@ export default class MaxActor {
 
     this._mostrarPose(idInicial);
     this.aplicarEspejo();
-    this._iniciarRespiracion();
 
     this.sprite.on('animationcomplete', (animacionFinalizada) => this._alTerminarClip(animacionFinalizada.key));
+
+    // Arranca ya en su reposo: el idle dibujado, o la pose base con
+    // respiración si la escena lo pidió así.
+    this.volverAReposo();
   }
 
   // --- Carga/descarga de texturas ------------------------------------------
@@ -519,11 +534,15 @@ export default class MaxActor {
     if (!datos) return;
     if (claveAnimacion !== `max__${datos.estado}__${datos.accion}`) return;
 
+    // El callback se recoge ANTES de volver al reposo: volver al reposo
+    // puede arrancar el clip de idle, y ese `play` pisaría la referencia
+    // dejando la animación sin aviso de fin.
+    const callback = this._alTerminarExterno;
+    this._alTerminarExterno = null;
+
     if (datos.expresionSustituta) this.setExpresion(datos.expresionSustituta);
     else this.volverAReposo();
 
-    const callback = this._alTerminarExterno;
-    this._alTerminarExterno = null;
     callback?.();
   }
 
@@ -536,8 +555,17 @@ export default class MaxActor {
     return this;
   }
 
-  // Vuelve a la pose fija que corresponde (base o expresión) y a respirar.
+  // Vuelve a lo que corresponda cuando Max no está haciendo nada.
+  //
+  // La expresión manda: si la escena le puso cara de sed o de cansancio, el
+  // reposo es esa pose, no el idle, porque el clip de idle borraría la cara
+  // (en el arte ilustrado no hay capa de rostro separada). Sin expresión,
+  // vuelve al idle dibujado, o a la pose base en las etapas que lo piden.
   volverAReposo() {
+    const expresionPuesta = (ALIAS_EXPRESION[this.expresion] || this.expresion) !== EXPRESION_DE_LA_BASE;
+    if (!expresionPuesta && this.reposo === 'idle' && this.vista === 'frontal' && animacion(this.estado, 'idle')) {
+      return this.play('idle', { bucle: true });
+    }
     this._mostrarPose(this._poseDeReposo());
     this._iniciarRespiracion();
     return this;
@@ -545,21 +573,50 @@ export default class MaxActor {
 
   // --- Voz -------------------------------------------------------------------
 
-  // Habla en bucle mientras dura esa voz en AudioManager (cola única del
-  // juego, §3.2/§3.4 de ARQUITECTURA.md: nunca se solapa) y vuelve a la pose
-  // de reposo cuando AudioManager avisa que terminó.
-  hablar(idAudio, { categoria = 'instruccion', texto = '', prioridad = 'normal', alTerminar = null } = {}) {
-    this.play('hablar', { bucle: true });
+  // Habla mientras dura esa voz y vuelve a su pose cuando termina.
+  //
+  // La cola de voz del juego es única y nunca solapa (ARQUITECTURA.md §3.2
+  // y §3.4), pero sí encadena: una escena puede pedir dos frases seguidas y
+  // la segunda empieza justo cuando acaba la primera. Por eso se cuentan
+  // las voces en curso en vez de volver a la pose al terminar cada una: si
+  // se hiciera así, Max cerraría la boca entre frase y frase de la misma
+  // parrafada.
+  hablar(idAudio, { categoria = 'instruccion', texto = '', prioridad = 'normal', gesto = true, alTerminar = null } = {}) {
+    // `gesto: false` para las frases que suenan mientras Max está haciendo
+    // otra cosa que no se puede interrumpir: bebiendo, o dormido en la
+    // cama. Ahí se oye la voz pero el cuerpo sigue a lo suyo, que es lo
+    // contrario de lo que haría un clip de hablar encima.
+    const animar = this.animarAlHablar && gesto;
+    if (animar) {
+      this.vocesEnCurso += 1;
+      this.play('hablar', { bucle: true });
+    }
+
     audioManager.decir(idAudio, {
       categoria,
       texto,
       prioridad,
       alTerminar: () => {
-        // La escena pudo cerrarse mientras sonaba la frase.
-        if (this.sprite?.scene) this.volverAReposo();
+        if (animar) {
+          this.vocesEnCurso = Math.max(0, this.vocesEnCurso - 1);
+          // Solo se vuelve al reposo si Max SIGUE hablando: entre que
+          // empezó la frase y terminó, la escena pudo mandarlo a beber, a
+          // saltar o a dormir, y la voz no tiene por qué arrancarlo de
+          // ahí. (La escena también pudo cerrarse, de ahí el `scene`.)
+          const sigueHablando = this.animacionActual === 'hablar';
+          if (this.vocesEnCurso === 0 && sigueHablando && this.sprite?.scene) this.volverAReposo();
+        }
         alTerminar?.();
       }
     });
+    return this;
+  }
+
+  // Corta el habla sin tocar la cola de voz (de eso se encarga la escena con
+  // audioManager.detenerVoz): deja a Max en su pose de reposo.
+  dejarDeHablar() {
+    this.vocesEnCurso = 0;
+    if (this.animacionActual === 'hablar') this.volverAReposo();
     return this;
   }
 
@@ -569,9 +626,20 @@ export default class MaxActor {
   // izquierda); 'der' es su espejo, como indica el LEEME de Fase 3
   // ("game may mirror for right").
   esquivar(lado, { alTerminar } = {}) {
+    // El espejo se deshace al terminar. Si se quedara puesto, el siguiente
+    // reto del circuito saldría reflejado: Max correría, se agacharía y
+    // bailaría al revés durante el resto de la etapa.
+    const espejoPrevio = this.espejo;
     this.espejo = lado === 'der';
     this.aplicarEspejo();
-    return this.play('esquivar', { bucle: false, alTerminar });
+    return this.play('esquivar', {
+      bucle: false,
+      alTerminar: () => {
+        this.espejo = espejoPrevio;
+        this.aplicarEspejo();
+        alTerminar?.();
+      }
+    });
   }
 
   // La altura del salto ya está en la animación (el personaje sube y baja

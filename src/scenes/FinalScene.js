@@ -215,11 +215,25 @@ export default class FinalScene extends Phaser.Scene {
   construirMax() {
     this.max = new MaxActor(this, { ...DISPOSICION.max, vista: 'frontal', estado: 'musculoso' });
     this.max.setExpresion('celebracion');
-    this.max.reproducirAnimacion('celebrar', {
-      movimientoReducido: this.movimientoReducido,
+    this.secuenciaDeFiesta();
+  }
+
+  // La fiesta final, en el orden del encargo: flexiona enseñando los
+  // músculos que los niños le devolvieron (M4), celebra (M10) y se queda
+  // agradeciendo con la cara de celebración. "Agradecer" (M17) no se
+  // entregó: el catálogo lo resuelve con flexionar + risa, y aquí la
+  // expresión que queda puesta es la de celebración, que es la que pide
+  // §8 para la foto final.
+  secuenciaDeFiesta() {
+    this.max.play('flexionar', {
       alTerminar: () => {
         if (this.cerrando || !this.max) return;
-        this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
+        this.max.play('celebrar', {
+          alTerminar: () => {
+            if (this.cerrando || !this.max) return;
+            this.max.setExpresion('celebracion');
+          }
+        });
       }
     });
   }
@@ -556,7 +570,11 @@ export default class FinalScene extends Phaser.Scene {
     const [actual, ...resto] = ids;
     const frase = GUION.finale.find((f) => f.id === actual);
     if (!frase) return;
+    // `gesto: false`: la fiesta de Max (flexionar + celebrar) corre en
+    // paralelo a la cadena de frases. Con gesto, el clip de hablar la
+    // cortaría en el primer parlamento.
     this.decir(frase, {
+      gesto: false,
       alTerminar: () => {
         if (this.cerrando || resto.length === 0) return;
         this.decirEnCadena(resto);
@@ -568,15 +586,9 @@ export default class FinalScene extends Phaser.Scene {
     audioManager.detenerVoz();
     this.cancelarSostenido();
     this.ocultarDiplomas();
-    this.max.detenerAnimacion();
+    this.max.detenerAnimacion({ volverAReposo: false });
     this.max.setExpresion('celebracion');
-    this.max.reproducirAnimacion('celebrar', {
-      movimientoReducido: this.movimientoReducido,
-      alTerminar: () => {
-        if (this.cerrando || !this.max) return;
-        this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
-      }
-    });
+    this.secuenciaDeFiesta();
     this.reproducirCelebracion();
   }
 
@@ -599,10 +611,13 @@ export default class FinalScene extends Phaser.Scene {
     this.modoTecnico?.registrarAvisos(avisos);
   }
 
-  decir(frase, { categoria = 'instruccion', alTerminar } = {}) {
+  decir(frase, { categoria = 'instruccion', gesto = true, alTerminar } = {}) {
     if (!frase) return null;
     this.dialogo.decir(frase.texto);
-    audioManager.decir(frase.id, { categoria, texto: frase.texto, alTerminar });
+    // Lo dice Max, no el AudioManager a secas: MaxActor reproduce D2/M2
+    // mientras dura la voz y vuelve a su pose al terminar, contando las
+    // voces encadenadas para no cerrar la boca entre frase y frase.
+    this.max.hablar(frase.id, { categoria, texto: frase.texto, gesto, alTerminar });
     return frase;
   }
 

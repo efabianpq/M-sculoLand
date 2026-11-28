@@ -682,7 +682,7 @@ export default class MovementFrontScene extends Phaser.Scene {
     // Primera ronda: Max cuenta qué músculos se están encendiendo (mejora
     // M6). Segunda: repite la instrucción con otra variante, que es la forma
     // natural de decir «otra vez» sin regañar a nadie.
-    if (ronda === 1) this.decir(frasesDeReto(reto.id, 'musculos'), { categoria: 'reaccion' });
+    if (ronda === 1) this.decir(frasesDeReto(reto.id, 'musculos'), { categoria: 'reaccion', gesto: false });
     else this.decirInstruccion(reto);
   }
 
@@ -724,7 +724,7 @@ export default class MovementFrontScene extends Phaser.Scene {
       if (animacion) this.reproducirRespuesta(animacion, paso);
       if (paso) this.darPasoLateral(paso);
       audioManager.efecto(SFX_PASO);
-      this.decir(frasesDeReto(reto.id, 'respuesta'), { categoria: 'reaccion' });
+      this.decir(frasesDeReto(reto.id, 'respuesta'), { categoria: 'reaccion', gesto: false });
     });
   }
 
@@ -759,7 +759,7 @@ export default class MovementFrontScene extends Phaser.Scene {
     this.anillo.ocultar();
     this.max.reproducirAnimacion('celebrar', { movimientoReducido: this.movimientoReducido });
     audioManager.efecto(SFX_CELEBRACION);
-    this.decir(GUION.movement.cierre);
+    this.decir(GUION.movement.cierre, { gesto: false });
   }
 
   // --- Piezas de la secuencia ---------------------------------------------
@@ -953,11 +953,17 @@ export default class MovementFrontScene extends Phaser.Scene {
 
   // El globo de diálogo (Phaser) y la voz/subtítulo (AudioManager) muestran
   // siempre la misma frase, elegida una sola vez (§3.2, §3.4).
-  decir(lista, { categoria = 'instruccion' } = {}) {
+  // `gesto: false` para las frases que suenan mientras Max está haciendo
+  // un movimiento del circuito: si gesticulara al hablar, el clip de
+  // hablar sustituiría al de saltar o bailar y Max no llegaría a hacerlo.
+  decir(lista, { categoria = 'instruccion', gesto = true } = {}) {
     const frase = siguienteFrase(lista);
     if (!frase) return null;
     this.dialogo.decir(frase.texto);
-    audioManager.decir(frase.id, { categoria, texto: frase.texto });
+    // Lo dice Max, no el AudioManager a secas: MaxActor reproduce D2/M2
+    // mientras dura la voz y vuelve a su pose al terminar, contando las
+    // voces encadenadas para no cerrar la boca entre frase y frase.
+    this.max.hablar(frase.id, { categoria, texto: frase.texto, gesto });
     return frase;
   }
 

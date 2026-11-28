@@ -52,7 +52,7 @@ export default class IntroScene extends Phaser.Scene {
   }
 
   preload() {
-    MaxActor.precargar(this, { estado: 'musculoso', acciones: ['idle', 'hablar'] });
+    MaxActor.precargar(this, { estado: 'delgado', acciones: ['idle', 'hablar'] });
   }
 
   create(datos = {}) {
@@ -175,9 +175,11 @@ export default class IntroScene extends Phaser.Scene {
       origen: { ...DISPOSICION.max.origenFuera },
       alto: DISPOSICION.max.alto,
       vista: 'frontal',
-      // Max todavía no perdió sus músculos: eso lo cuenta DialogueScene justo
-      // después (ARQUITECTURA.md §1.1, filas 1-2).
-      estado: 'musculoso'
+      // Max llega ya sin sus músculos: es lo que viene a contar («vine a
+      // pedirles un favor», GUION.intro) y lo que explica en la etapa
+      // siguiente. El arte ilustrado solo tiene D1 y D2 para el delgado,
+      // que son justo las dos acciones que esta etapa necesita.
+      estado: 'delgado'
     });
   }
 
@@ -350,7 +352,8 @@ export default class IntroScene extends Phaser.Scene {
     }
 
     this.dialogo.decir(frase.texto);
-    audioManager.decir(frase.id, {
+    // Lo dice Max: D2 mientras dura la voz y vuelta a su pose al terminar.
+    this.max.hablar(frase.id, {
       categoria: 'instruccion',
       texto: frase.texto,
       alTerminar: () => {

@@ -118,3 +118,21 @@ export async function desplazarVertical(buffer, ancho, alto, offsetPx) {
     .toBuffer();
   return sharp(recorte).extend({ top: 0, bottom: magnitud, left: 0, right: 0, background: transparente }).png().toBuffer();
 }
+
+// Borra (deja transparente) una banda horizontal del PNG, conservando el
+// tamaño del lienzo. Se usa para quitar restos de dibujo que quedaron fuera
+// del personaje y que en pantalla se leen como manchas flotantes.
+//
+// Se hace sobre los píxeles en crudo y no con un `composite`: los modos de
+// mezcla de sharp se aplican al lienzo entero, no solo al rectángulo que se
+// les pasa, y borrarían la imagen completa.
+export async function borrarBanda(bufferOruta, desdeY, hastaY) {
+  const { data, info } = await sharp(bufferOruta).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const desde = Math.max(0, Math.floor(desdeY));
+  const hasta = Math.min(info.height, Math.ceil(hastaY));
+  for (let y = desde; y < hasta; y += 1) {
+    const base = y * info.width * info.channels;
+    for (let x = 0; x < info.width; x += 1) data[base + x * info.channels + 3] = 0;
+  }
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } }).png().toBuffer();
+}

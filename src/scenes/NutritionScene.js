@@ -205,7 +205,9 @@ export default class NutritionScene extends Phaser.Scene {
 
   construirMax() {
     this.max = new MaxActor(this, { ...DISPOSICION.max, vista: 'frontal', estado: 'musculoso' });
-    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
+    // «Max llega cansado» (§7.1). La expresión es una pose fija con su
+    // respiración; en cuanto llega el primer alimento vuelve a su idle.
+    this.max.setExpresion('cansancio');
   }
 
   construirHud() {
@@ -503,12 +505,11 @@ export default class NutritionScene extends Phaser.Scene {
     this.plato.establecer(grupo.id, conteo);
     audioManager.efecto(SFX_AGREGA);
 
-    const reducido = this.movimientoReducido;
-    this.max.reproducirAnimacion('flexionar', { movimientoReducido: reducido });
-    this.time.delayedCall(700, () => {
-      if (this.cerrando || !this.max) return;
-      this.max.reproducirAnimacion('idle', { movimientoReducido: reducido });
-    });
+    // El cansancio con el que llegó se le quita con el primer alimento:
+    // pasa a su idle (M1) y de ahí en adelante reacciona hablando (M2),
+    // que es lo que hace `decir` unas líneas más abajo.
+    this.max.setExpresion('alegria');
+    this.max.play('idle');
 
     this.refrescarTodo();
 
@@ -527,15 +528,16 @@ export default class NutritionScene extends Phaser.Scene {
     }
   }
 
+  // Plato variado: Max se queda riéndose. Es la cara con la que termina la
+  // etapa, no un gesto de un segundo, para que la foto final del plato sea
+  // un Max contento y no un Max neutro.
   celebrarCierre() {
-    const reducido = this.movimientoReducido;
-    this.max.reproducirAnimacion('celebrar', { movimientoReducido: reducido });
     audioManager.efecto(SFX_CELEBRACION);
+    // Primero la cara, luego la frase: Max habla (M2) sobre la pose de
+    // risa y vuelve a ella al terminar, porque `volverAReposo` restaura la
+    // expresión vigente.
+    this.max.setExpresion('risa');
     this.decir(GUION.nutrition.cierre);
-    this.time.delayedCall(1200, () => {
-      if (this.cerrando || !this.max) return;
-      this.max.reproducirAnimacion('idle', { movimientoReducido: reducido });
-    });
   }
 
   // Reinicio del facilitador: el plato vuelve a cero, sin recargar la
@@ -546,8 +548,8 @@ export default class NutritionScene extends Phaser.Scene {
     this.progreso.reiniciar();
     this.plato.reiniciar();
     this.cierreMostrado = false;
-    this.max.detenerAnimacion();
-    this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
+    this.max.detenerAnimacion({ volverAReposo: false });
+    this.max.setExpresion('cansancio');
     this.refrescarTodo();
     this.decir(GUION.nutrition.bienvenida, { categoria: 'reaccion' });
   }
@@ -599,7 +601,10 @@ export default class NutritionScene extends Phaser.Scene {
     const frase = siguienteFrase(lista);
     if (!frase) return null;
     this.dialogo.decir(frase.texto);
-    audioManager.decir(frase.id, { categoria, texto: frase.texto });
+    // Lo dice Max, no el AudioManager a secas: MaxActor reproduce D2/M2
+    // mientras dura la voz y vuelve a su pose al terminar, contando las
+    // voces encadenadas para no cerrar la boca entre frase y frase.
+    this.max.hablar(frase.id, { categoria, texto: frase.texto });
     return frase;
   }
 

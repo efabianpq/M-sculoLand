@@ -278,7 +278,13 @@ export default class MuscleScene extends Phaser.Scene {
     this.max = new MaxActor(this, {
       ...DISPOSICION.max,
       vista: this.progreso.vista,
-      estado: 'delgado'
+      estado: 'delgado',
+      // Aquí Max habla sin cambiar de pose: los 16 overlays están
+      // recortados contra la pose base, y el clip de hablar los dejaría
+      // fuera del cuerpo justo cuando el niño acaba de recuperar uno.
+      animarAlHablar: false,
+      // Y por lo mismo su reposo es la pose base, no el clip de idle.
+      reposo: 'pose'
     });
     this.montarOverlays();
     // Aquí Max NO reproduce el clip de idle: sostiene su pose base con la
@@ -744,13 +750,28 @@ export default class MuscleScene extends Phaser.Scene {
   // parpadeos: ninguna propiedad va y vuelve más de una vez, y el cambio de
   // piezas ocurre dentro del pulso, no como un corte (CLAUDE.md, §5.3).
   transformacionFinal() {
-    const reducido = this.movimientoReducido;
+    // La zona 16 puede ser una de la espalda, y entonces Max estaría de
+    // espaldas justo en el momento en que todo el mundo quiere verle la
+    // cara. Se da la vuelta antes de transformarse: la transformación y la
+    // flexión que vienen después solo existen de frente en el arte.
+    if (this.max.vista !== 'frontal') {
+      this.girarVista({ alTerminar: () => this.transformarDeFrente() });
+      return;
+    }
+    this.transformarDeFrente();
+  }
+
+  // 16/16: Max pasa de delgado a musculoso con un solo pulso de escala, con
+  // los 16 músculos ya compuestos encima del cuerpo. Después flexiona (M4)
+  // enseñando los músculos nuevos y se queda con la cara de celebración.
+  // Sin parpadeos: ninguna propiedad va y vuelve más de una vez
+  // (CLAUDE.md, §5.3).
+  transformarDeFrente() {
+    if (this.cerrando || !this.max) return;
     this.max.transformarEnMusculoso({
-      movimientoReducido: reducido,
+      movimientoReducido: this.movimientoReducido,
       alTerminar: () => {
         if (this.cerrando || !this.max) return;
-        // Ya musculoso: flexiona enseñando los músculos nuevos y se queda
-        // con la cara de celebración (M4 + expresión, mapa del encargo).
         this.max.play('flexionar', {
           alTerminar: () => {
             if (this.cerrando || !this.max) return;
@@ -830,7 +851,10 @@ export default class MuscleScene extends Phaser.Scene {
     const frase = siguienteFrase(lista);
     if (!frase) return;
     this.dialogo.decir(frase.texto);
-    audioManager.decir(frase.id, { categoria, texto: frase.texto });
+    // Lo dice Max, no el AudioManager a secas: MaxActor reproduce D2/M2
+    // mientras dura la voz y vuelve a su pose al terminar, contando las
+    // voces encadenadas para no cerrar la boca entre frase y frase.
+    this.max.hablar(frase.id, { categoria, texto: frase.texto });
   }
 
   // --- Verificaciones de desarrollo --------------------------------------

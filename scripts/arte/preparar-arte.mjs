@@ -21,7 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-import { cajaAlfa, csvAObjetos, desplazarVertical } from './util.mjs';
+import { borrarBanda, cajaAlfa, csvAObjetos, desplazarVertical } from './util.mjs';
 import { empaquetarGrupo, jsonDeAtlas } from './empaquetador.mjs';
 
 const RAIZ = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
@@ -57,6 +57,19 @@ const LIENZO_BASE = {
 };
 
 const LIENZO_ANIMACION = { ancho: 640, alto: 800, lineaSuelo: LINEA_PISO_ANIMACION };
+
+// Bandas del lienzo que se borran antes de empaquetar, por acción.
+//
+// dormir (M15): los fotogramas 2 a 5 traen una marca de 13px de alto en
+// y = 208-220, a 262px por encima del cuerpo, que quedó donde estaba la cara
+// ANTES de que el ilustrador girara el personaje a horizontal. En pantalla
+// se lee como dos pestañas flotando solas en medio del cuarto. El cuerpo
+// dormido vive en y = 482-657 en los seis fotogramas, así que borrar todo
+// por encima de y = 400 quita la marca sin tocar un píxel del personaje.
+// Los zZz del sueño los dibuja el juego (SleepScene), no el arte.
+const BANDAS_A_BORRAR = {
+  dormir: { desde: 0, hasta: 400 }
+};
 
 // Acción -> grupo de atlas. Lista exacta del circuito frontal según
 // ESPECIFICACION.md §6.2 (idle, hablar, señalar→hablar, correr, saltar,
@@ -126,7 +139,9 @@ async function construirItemsAnimacion(ids, porIdFase3) {
 
     for (const [indice, fotograma] of clip.fotogramas.entries()) {
       const bufferOriginal = await readFile(fotograma.ruta);
-      const buffer = await desplazarVertical(bufferOriginal, 640, 800, desplazamientos[indice]);
+      const banda = BANDAS_A_BORRAR[clip.accion];
+      const bufferLimpio = banda ? await borrarBanda(bufferOriginal, banda.desde, banda.hasta) : bufferOriginal;
+      const buffer = await desplazarVertical(bufferLimpio, 640, 800, desplazamientos[indice]);
       const idFotograma = nombreFotogramaAnimacion(clip.estado, clip.accion, fotograma.numero);
       items.push({ id: idFotograma, ancho: 640, alto: 800, buffer });
       idsFotograma.push(idFotograma);
