@@ -13,6 +13,7 @@ import BotonInicio from '../components/BotonInicio.js';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
 const FONDO = 'bg_bedroom';
+const ASSET_CAMA = 'obj_cama';
 const SFX_CELEBRACION = 'sfx_celebracion';
 
 const PROFUNDIDAD = {
@@ -51,7 +52,7 @@ export default class SleepScene extends Phaser.Scene {
     orden: 7,
     titulo: 'Descanso',
     duracionObjetivoSeg: 90,
-    assetsRequeridos: [FONDO, SFX_CELEBRACION],
+    assetsRequeridos: [FONDO, ASSET_CAMA, SFX_CELEBRACION],
     musica: 'mus_sleep',
     permiteSaltar: true,
     tienePasosInternos: true
@@ -76,6 +77,7 @@ export default class SleepScene extends Phaser.Scene {
     });
 
     this.load.image(FONDO, rutaDeAsset(FONDO));
+    this.load.image(ASSET_CAMA, rutaDeAsset(ASSET_CAMA));
     MaxActor.precargar(this, { estado: 'musculoso', acciones: ['idle', 'hablar', 'dormir', 'celebrar'] });
   }
 
@@ -168,7 +170,8 @@ export default class SleepScene extends Phaser.Scene {
   // manda).
   aplicarInstantaneaVisual() {
     if (!this.progreso.completa) return;
-    this.cama?.setAlpha(0.4);
+    this.detenerLlamadaCama();
+    this.cama?.setAlpha(0.75);
     this.velo.setAlpha(0);
     this.luna.setAlpha(0);
     this.max.detenerAnimacion({ volverAReposo: false });
@@ -199,14 +202,23 @@ export default class SleepScene extends Phaser.Scene {
       .setAlpha(0);
   }
 
+  // Halo sobre la luna que ya dibuja el fondo dentro de la ventana. Se
+  // enciende cuando Max se duerme y se apaga cuando despierta: es el único
+  // cambio de luz de la etapa, aparte del velo.
+  //
+  // Son cinco círculos concéntricos cada vez más tenues y no un degradado:
+  // Phaser Graphics no tiene degradados radiales, y cinco pasos a esta
+  // escala se leen como un halo continuo.
   construirLuna() {
     const { luna } = DISPOSICION;
     this.luna = this.add.container(luna.x, luna.y).setDepth(PROFUNDIDAD.luna).setAlpha(0);
     const g = this.add.graphics();
-    g.fillStyle(0xfff3c4, 0.95);
+    for (let paso = 5; paso >= 1; paso -= 1) {
+      g.fillStyle(0xfff3c4, 0.1);
+      g.fillCircle(0, 0, luna.radio * (0.9 + paso * 0.5));
+    }
+    g.fillStyle(0xfff8dc, 0.85);
     g.fillCircle(0, 0, luna.radio);
-    g.fillStyle(0x060a18, 1);
-    g.fillCircle(luna.radio * 0.4, -luna.radio * 0.3, luna.radio * 0.8);
     this.luna.add(g);
   }
 
@@ -288,34 +300,53 @@ export default class SleepScene extends Phaser.Scene {
     (this.zetas || []).forEach((letra) => letra.setAlpha(0));
   }
 
-  // La cama: dibujada (sin arte propio todavía, igual que la mesa de
-  // NutritionScene). Toda la caja es la zona táctil, bien por encima del
-  // mínimo de 120 px.
+  // La cama: el PNG ilustrado `obj_cama`, apoyado sobre la alfombra del
+  // cuarto. Toda su caja es la zona táctil, muy por encima del mínimo de
+  // 120 px (CLAUDE.md).
+  //
+  // Mientras Max está despierto la cama respira muy despacio (un ciclo de
+  // 2,4 s, sin cambio de color): es lo único que se mueve en la pantalla
+  // aparte de Max, así que es lo que dice «tócame» sin una sola palabra.
   construirCama() {
     const { cama } = DISPOSICION;
-    const contenedor = this.add.container(cama.x + cama.ancho / 2, cama.y + cama.alto / 2).setDepth(PROFUNDIDAD.cama);
+    const contenedor = this.add
+      .container(cama.x + cama.ancho / 2, cama.y + cama.alto / 2)
+      .setDepth(PROFUNDIDAD.cama);
 
-    const g = this.add.graphics();
-    g.fillStyle(0x6b4a33, 1);
-    g.fillRoundedRect(-cama.ancho / 2, -cama.alto / 2, cama.ancho, cama.alto, 24);
-    g.fillStyle(0xe9e9e9, 1);
-    g.fillRoundedRect(-cama.ancho / 2 + 20, -cama.alto / 2 - 30, cama.ancho / 3, 60, 18);
-    g.lineStyle(4, 0x4a3221, 1);
-    g.strokeRoundedRect(-cama.ancho / 2, -cama.alto / 2, cama.ancho, cama.alto, 24);
-
-    contenedor.add(g);
+    const imagen = this.add.image(0, 0, ASSET_CAMA).setDisplaySize(cama.ancho, cama.alto);
+    contenedor.add(imagen);
     contenedor.setSize(cama.ancho, cama.alto).setInteractive({ useHandCursor: true });
 
+    if (!this.movimientoReducido) {
+      this.tweenLlamadaCama = this.tweens.add({
+        targets: contenedor,
+        scaleX: 1.018,
+        scaleY: 1.018,
+        duration: 1200,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut'
+      });
+    }
+
     contenedor.on('pointerover', () => {
-      if (!this.progreso.dormido) contenedor.setScale(1.03);
+      if (!this.progreso.dormido) imagen.setTint(0xfff0c8);
     });
-    contenedor.on('pointerout', () => contenedor.setScale(1));
+    contenedor.on('pointerout', () => imagen.clearTint());
     contenedor.on('pointerup', () => {
-      contenedor.setScale(1);
+      imagen.clearTint();
       this.acostarAMax();
     });
 
     this.cama = contenedor;
+  }
+
+  // La cama deja de llamar la atención en cuanto cumple su función.
+  detenerLlamadaCama() {
+    if (!this.tweenLlamadaCama) return;
+    this.tweenLlamadaCama.remove();
+    this.tweenLlamadaCama = null;
+    this.cama?.setScale(1);
   }
 
   construirDialogo() {
@@ -446,6 +477,7 @@ export default class SleepScene extends Phaser.Scene {
   acostarAMax() {
     if (this.progreso.dormido) return;
     this.progreso.acostar();
+    this.detenerLlamadaCama();
 
     const reducido = this.movimientoReducido;
 

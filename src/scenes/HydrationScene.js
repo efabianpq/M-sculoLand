@@ -44,7 +44,7 @@ export default class HydrationScene extends Phaser.Scene {
     orden: 6,
     titulo: 'Hidratación',
     duracionObjetivoSeg: 90,
-    assetsRequeridos: [FONDO, SFX_BEBIDA],
+    assetsRequeridos: [FONDO, SFX_BEBIDA, ...VASOS.map((vaso) => vaso.asset)],
     musica: 'mus_hydration',
     permiteSaltar: true,
     tienePasosInternos: true
@@ -70,6 +70,7 @@ export default class HydrationScene extends Phaser.Scene {
     });
 
     this.load.image(FONDO, rutaDeAsset(FONDO));
+    for (const vaso of VASOS) this.load.image(vaso.asset, rutaDeAsset(vaso.asset));
     MaxActor.precargar(this, { estado: 'musculoso', acciones: ['idle', 'hablar', 'beber'] });
   }
 
@@ -195,9 +196,9 @@ export default class HydrationScene extends Phaser.Scene {
     this.dialogo.setProfundidad(PROFUNDIDAD.interfaz);
   }
 
-  // Cada vaso es un dibujo (no hay arte individual todavía, igual que los
-  // alimentos de NutritionScene): el mismo gesto —pulsar— con el mismo
-  // resultado para los tres, así ningún vaso se siente "mejor" que otro.
+  // Cada vaso es un PNG ilustrado (`vaso_pequeno`, `vaso_mediano`,
+  // `vaso_grande`): el mismo gesto —pulsar— con el mismo resultado para los
+  // tres, así ningún vaso se siente "mejor" que otro.
   construirVasos() {
     const { vasos } = DISPOSICION;
     this.vasos.clear();
@@ -208,35 +209,30 @@ export default class HydrationScene extends Phaser.Scene {
     });
   }
 
-  // Los tres vasos se apoyan en la misma línea de base (`baseY`), como si
-  // estuvieran sobre una mesa: solo cambia la altura del vaso, nunca su
-  // posición. La zona táctil se ancla igual, así que un vaso "pequeño" no
-  // queda con un área de toque más chica que el mínimo de 120 px.
+  // Los tres vasos se apoyan en la misma línea de mesa (`baseY`): solo
+  // cambia su tamaño, nunca su apoyo. La zona táctil se ancla igual y mide
+  // lo mismo para los tres, así que el vaso "pequeño" no queda con un área
+  // de toque por debajo del mínimo de 120 px (CLAUDE.md).
   crearVaso(vaso, x, vasos) {
     const alto = vasos.altoMaximo * vaso.alturaRel;
-    const baseY = vasos.y + vasos.altoMaximo;
-    const color = Number.parseInt(vaso.color.replace('#', ''), 16);
+    // El dibujo mide 300 × 420 y se escala por el alto; el ancho sale de la
+    // proporción para que el vidrio no salga deformado.
+    const ancho = alto * (300 / 420);
+    const baseY = vasos.baseY;
 
     const contenedor = this.add.container(x, baseY).setDepth(PROFUNDIDAD.mesa);
 
-    const g = this.add.graphics();
-    // El cuerpo del vaso.
-    g.fillStyle(0xbfe3ff, 0.35);
-    g.lineStyle(5, color, 1);
-    g.fillRect(-vasos.ancho / 2, -alto, vasos.ancho, alto);
-    g.strokeRect(-vasos.ancho / 2, -alto, vasos.ancho, alto);
-    // El agua, casi llena.
-    g.fillStyle(color, 0.85);
-    g.fillRect(-vasos.ancho / 2 + 8, -alto + 16, vasos.ancho - 16, alto - 24);
+    const imagen = this.add.image(0, 0, vaso.asset).setOrigin(0.5, 1).setDisplaySize(ancho, alto);
 
     const marca = this.add
-      .text(0, -alto - 24, '✔', { fontFamily: FUENTE, fontSize: '40px', color: '#ffffff' })
+      .text(0, -alto - 16, '✔', { fontFamily: FUENTE, fontSize: '48px', color: '#ffffff' })
       .setOrigin(0.5)
       .setVisible(false);
 
-    contenedor.add([g, marca]);
+    contenedor.add([imagen, marca]);
+    const ladoTactil = Math.max(140, ancho);
     contenedor.setInteractive(
-      new Phaser.Geom.Rectangle(-vasos.ancho / 2, -vasos.altoMaximo, vasos.ancho, vasos.altoMaximo),
+      new Phaser.Geom.Rectangle(-ladoTactil / 2, -vasos.altoMaximo, ladoTactil, vasos.altoMaximo),
       Phaser.Geom.Rectangle.Contains
     );
     contenedor.input.cursor = 'pointer';
@@ -249,12 +245,16 @@ export default class HydrationScene extends Phaser.Scene {
       this.elegirVaso(vaso.id);
     });
 
+    // Contorno oscuro: el rótulo cae sobre el suelo claro del cuarto y sin
+    // él no llega al contraste de 4,5:1 que exige CLAUDE.md.
     this.add
       .text(x, vasos.etiqueta.y, vaso.nombre, {
         fontFamily: FUENTE,
         fontSize: `${vasos.etiqueta.tamano}px`,
         color: '#ffffff',
-        align: 'center'
+        align: 'center',
+        stroke: '#10131a',
+        strokeThickness: 6
       })
       .setOrigin(0.5)
       .setDepth(PROFUNDIDAD.mesa);

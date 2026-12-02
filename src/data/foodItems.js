@@ -166,7 +166,10 @@ export const DISPOSICION = {
     etiquetaX: 1405,
     etiquetaAncho: 220,
     botonX: 1610,
-    icono: { ancho: 150, alto: 150 },
+    // El dibujo del grupo es lo que identifica la fila, así que manda en
+    // tamaño: 170 px frente a los 26 px del rótulo, que está ahí para la
+    // docente y no para los niños (hallazgo 7).
+    icono: { ancho: 170, alto: 170 },
     etiqueta: { tamano: 26 },
     boton: { ancho: 150, alto: 150 }
   },
