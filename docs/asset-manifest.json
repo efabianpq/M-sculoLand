@@ -800,6 +800,15 @@
       "alto": 420,
       "requiereAlfa": true,
       "estado": "final"
+    },
+    {
+      "id": "obj_nube",
+      "tipo": "objeto",
+      "ruta": "assets/props/obj_nube.png",
+      "ancho": 320,
+      "alto": 160,
+      "requiereAlfa": true,
+      "estado": "final"
     }
   ]
 }

@@ -67,6 +67,16 @@ function paginasDeEstado(estado) {
 //
 // Las escenas no tocan nada de esto: piden estado, orientación, expresión y
 // animación.
+// Qué movimiento de cuerpo entero acompaña a cada acción. Es una tabla y no
+// un `switch` dentro del método para que se vea de un vistazo cuáles tienen
+// acompañamiento y cuáles no: las que faltan se reproducen tal cual.
+const ACOMPANAMIENTOS = {
+  bailar: (actor) => actor._balancearBaile(),
+  correr: (actor) => actor._rebotarCarrera(),
+  celebrar: (actor) => actor._saltitosCelebracion(),
+  flexionar: (actor) => actor._saltitosCelebracion()
+};
+
 export default class MaxActor {
   static get LIENZO() {
     return LIENZO_MAX;
@@ -913,6 +923,103 @@ export default class MaxActor {
       })
     );
     return this;
+  }
+
+  // --- Movimiento de acompañamiento (hallazgo 11) --------------------------
+
+  // «Los movimientos del personaje también [son muy planos]». Lo son de
+  // origen: medidos fotograma a fotograma sobre la entrega, el clip de
+  // bailar son doce poses casi idénticas, el de saltar no despega del suelo
+  // y el de celebrar es una copia exacta del de flexionar. Ninguno de esos
+  // clips puede arreglarse con más fotogramas de los mismos dibujos.
+  //
+  // Lo que sí se puede es añadirles el movimiento del CUERPO ENTERO que les
+  // falta: el balanceo del baile, el rebote de la carrera, los saltitos de
+  // la celebración. Eso vive aquí, en los mismos `gesto.*` que usan saltar,
+  // agacharse y esquivar, y se suma a la pose dibujada en vez de sustituirla.
+  //
+  // `reproducirConMovimiento` es lo que llaman las escenas: si la acción
+  // tiene acompañamiento, lo pone; si no, es exactamente
+  // `reproducirAnimacion` y no cambia nada.
+  reproducirConMovimiento(nombre, { movimientoReducido = false, alTerminar = null } = {}) {
+    const acompanamiento = ACOMPANAMIENTOS[nombre];
+    if (!acompanamiento || movimientoReducido) {
+      return this.reproducirAnimacion(nombre, { movimientoReducido, alTerminar });
+    }
+    this.cancelarGesto();
+    this.reproducirAnimacion(nombre, { alTerminar });
+    acompanamiento(this);
+    return this;
+  }
+
+  // Balanceo de un lado a otro con rebote y una pizca de inclinación. Un
+  // compás completo (ida y vuelta) dura 1,1 s: es un vaivén de posición, no
+  // un cambio de luminancia, así que el límite de 3 destellos por segundo de
+  // CLAUDE.md no entra en juego.
+  _balancearBaile() {
+    const { tweens } = this.escena;
+    this.tweensGesto.push(
+      tweens.add({
+        targets: this.gesto,
+        x: { from: -30, to: 30 },
+        angulo: { from: -6, to: 6 },
+        duration: 560,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+        onUpdate: () => this._aplicarGesto()
+      })
+    );
+    this.tweensGesto.push(
+      tweens.add({
+        targets: this.gesto,
+        y: -22,
+        escalaY: 1.03,
+        duration: 280,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+        onUpdate: () => this._aplicarGesto()
+      })
+    );
+  }
+
+  // Trote en el sitio: un rebote corto y rápido. Sin desplazamiento lateral,
+  // porque el reto es «correr en el sitio» y Max tiene que hacer lo mismo
+  // que los niños (efecto espejo, mejora M9).
+  _rebotarCarrera() {
+    this.tweensGesto.push(
+      this.escena.tweens.add({
+        targets: this.gesto,
+        y: -26,
+        escalaY: 1.02,
+        duration: 170,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+        onUpdate: () => this._aplicarGesto()
+      })
+    );
+  }
+
+  // Celebrar: dos saltitos con aplastado al caer. No es `saltar`: son más
+  // bajos, más rápidos y en bucle mientras dura la fiesta.
+  _saltitosCelebracion() {
+    this.tweensGesto.push(
+      this.escena.tweens.add({
+        targets: this.gesto,
+        y: -80,
+        escalaY: 1.05,
+        escalaX: 0.97,
+        duration: 260,
+        yoyo: true,
+        repeat: -1,
+        hold: 40,
+        repeatDelay: 220,
+        ease: 'Quad.easeOut',
+        onUpdate: () => this._aplicarGesto()
+      })
+    );
   }
 
   // --- Transformación ------------------------------------------------------

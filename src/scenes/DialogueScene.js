@@ -1,15 +1,18 @@
 import Phaser from 'phaser';
 
 import ModoTecnico from '../app/ModoTecnico.js';
+import { rutaDeAsset } from '../app/Manifiesto.js';
 import audioManager from '../audio/AudioManager.js';
 import DialogueBox from '../components/DialogueBox.js';
 import MaxActor from '../game/MaxActor.js';
 import { DISPOSICION, EXPRESIONES_POR_PARLAMENTO } from '../data/dialogoDisposicion.js';
 import { GUION } from '../data/guion.js';
 import { ZONAS, estaHabilitada, zonaPorId } from '../data/muscles.js';
+import Ambiente from '../components/Ambiente.js';
 import BotonInicio from '../components/BotonInicio.js';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
+const FONDO = 'bg_parque';
 
 // Beat entre poner la cara y empezar a hablar (ms).
 //
@@ -50,7 +53,7 @@ export default class DialogueScene extends Phaser.Scene {
     orden: 2,
     titulo: 'Max perdió sus músculos',
     duracionObjetivoSeg: 60,
-    assetsRequeridos: [],
+    assetsRequeridos: [FONDO],
     musica: 'mus_dialogo',
     permiteSaltar: true,
     tienePasosInternos: true
@@ -71,6 +74,8 @@ export default class DialogueScene extends Phaser.Scene {
 
   preload() {
     BotonInicio.precargar(this);
+    Ambiente.precargar(this, { tipo: 'nubes' });
+    this.load.image(FONDO, rutaDeAsset(FONDO));
     this.load.on('loaderror', (archivo) => {
       this.avisosCarga.push(`no cargó ${archivo.key}`);
     });
@@ -90,6 +95,7 @@ export default class DialogueScene extends Phaser.Scene {
     this.construirMax();
     this.construirTexto();
     this.construirDialogo();
+    this.construirAmbiente();
     this.construirBotonInicio();
     this.construirControlesFacilitador();
     this.construirModoTecnico();
@@ -168,14 +174,14 @@ export default class DialogueScene extends Phaser.Scene {
 
   // --- Construcción de la pantalla ---------------------------------------
 
+  // El MISMO parque que la intro (`bg_parque`), para que la etapa se lea
+  // como la continuación de la llegada de Max y no como otro sitio.
   construirFondo() {
     const { width, height } = this.scale;
-    // Sin asset propio: el mismo cielo y suelo de la intro, para que la
-    // etapa se lea como la continuación de la llegada de Max al salón.
-    this.add.rectangle(0, 0, width, height, 0x8ecae6).setOrigin(0, 0).setDepth(PROFUNDIDAD.fondo);
     this.add
-      .rectangle(0, height * 0.72, width, height * 0.28, 0x90be6d)
+      .image(0, 0, FONDO)
       .setOrigin(0, 0)
+      .setDisplaySize(width, height)
       .setDepth(PROFUNDIDAD.fondo);
   }
 
@@ -197,11 +203,16 @@ export default class DialogueScene extends Phaser.Scene {
       .setOrigin(0, 0)
       .setDepth(PROFUNDIDAD.interfaz);
 
+    // Blanco con contorno oscuro y no gris oscuro a secas: la pista cae
+    // sobre el pasto claro del parque y así llega al contraste de 4,5:1 que
+    // exige CLAUDE.md.
     this.textoPista = this.add
       .text(pista.x, pista.y, '', {
         fontFamily: FUENTE,
         fontSize: `${pista.tamano}px`,
-        color: '#10131a'
+        color: '#ffffff',
+        stroke: '#10131a',
+        strokeThickness: 5
       })
       .setOrigin(0, 0)
       .setDepth(PROFUNDIDAD.interfaz);
@@ -376,6 +387,18 @@ export default class DialogueScene extends Phaser.Scene {
   // encargo). La navegación la hace `flujo`, nunca la escena.
   construirBotonInicio() {
     this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
+
+  // Lo único que se mueve del escenario (hallazgo 11). Ver
+  // src/components/Ambiente.js: con `prefers-reduced-motion` no se crea.
+  construirAmbiente() {
+    this.ambiente = new Ambiente(this, {
+      tipo: 'nubes',
+      profundidad: -15,
+      semilla: 23,
+      movimientoReducido: this.movimientoReducido
+    });
   }
 
 }

@@ -31,7 +31,7 @@ import {
   fondoParque,
   fondoPortada
 } from './escenarios.mjs';
-import { ALIMENTOS, VASOS, botonCasa, botonJugar, cama, logo, vaso } from './objetos.mjs';
+import { ALIMENTOS, VASOS, botonCasa, botonJugar, cama, logo, nubeSuelta, vaso } from './objetos.mjs';
 import { DISPOSICION as DISPOSICION_MOVIMIENTO } from '../../src/data/movementChallenges.js';
 
 const RAIZ = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
@@ -61,6 +61,7 @@ function piezas() {
 
     // Objetos
     { id: 'obj_cama', tipo: 'objeto', ruta: 'assets/props/obj_cama.png', svg: cama() },
+    { id: 'obj_nube', tipo: 'objeto', ruta: 'assets/props/obj_nube.png', svg: nubeSuelta() },
     { id: 'ui_logo', tipo: 'ui', ruta: 'assets/ui/ui_logo.png', svg: logo() },
     { id: 'ui_boton_jugar', tipo: 'ui', ruta: 'assets/ui/ui_boton_jugar.png', svg: botonJugar() },
     { id: 'ui_boton_casa', tipo: 'ui', ruta: 'assets/ui/ui_boton_casa.png', svg: botonCasa() }

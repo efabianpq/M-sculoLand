@@ -48,7 +48,6 @@ class AudioManager {
 
     this.efectosActivos = new Set();
 
-    this.elementoSubtitulo = null;
     this._instalarRedDeSeguridad();
   }
 
@@ -233,7 +232,6 @@ class AudioManager {
     this.fuenteActual?.cancelar();
     this.fuenteActual = null;
     this.reproduciendo = false;
-    this._mostrarSubtitulo(null);
     this._cancelarTemporizadorDesduck();
     this.enDucking = false;
     this._aplicarVolumenMusicaActual(200);

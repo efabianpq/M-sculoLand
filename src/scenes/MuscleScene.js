@@ -10,6 +10,7 @@ import FichaTurno from '../components/FichaTurno.js';
 import MaxActor from '../game/MaxActor.js';
 import MuscleOverlay from '../components/MuscleOverlay.js';
 import { GUION, siguienteFrase, frasesDeZona } from '../data/guion.js';
+import Ambiente from '../components/Ambiente.js';
 import BotonInicio from '../components/BotonInicio.js';
 import {
   DISPOSICION,
@@ -151,6 +152,7 @@ export default class MuscleScene extends Phaser.Scene {
     this.construirPanel();
     this.construirBotonVista();
     this.construirDialogo();
+    this.construirAmbiente();
     this.construirBotonInicio();
     this.construirControlesFacilitador();
     this.construirModoTecnico();
@@ -901,6 +903,18 @@ export default class MuscleScene extends Phaser.Scene {
   // encargo). La navegación la hace `flujo`, nunca la escena.
   construirBotonInicio() {
     this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
+
+  // Lo único que se mueve del escenario (hallazgo 11). Ver
+  // src/components/Ambiente.js: con `prefers-reduced-motion` no se crea.
+  construirAmbiente() {
+    this.ambiente = new Ambiente(this, {
+      tipo: 'motas',
+      profundidad: -5,
+      semilla: 43,
+      movimientoReducido: this.movimientoReducido
+    });
   }
 
 }

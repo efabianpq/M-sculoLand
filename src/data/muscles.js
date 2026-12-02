@@ -113,7 +113,11 @@ export const DISPOSICION = {
   // Ficha «Turno de [nombre]» (decisión D4): arriba a la izquierda, encima
   // del globo de diálogo y lejos de los botones, para que el niño al que le
   // toca se reconozca sin buscar.
-  fichaTurno: { x: 48, y: 128, ancho: 430, alto: 176 },
+  // La ficha termina en y = 272 y el globo empieza en y = 300: antes
+  // acababa justo en 304 y su recuadro redondeado se montaba sobre el borde
+  // superior del globo. El globo no se puede bajar porque su frase más
+  // larga necesita los 442 px que declara (lo comprueba datos:validar).
+  fichaTurno: { x: 48, y: 104, ancho: 430, alto: 168 },
   panel: { x: 1120, y: 96, columnas: 4, filas: 4, lado: 176, separacion: 24 },
   // Botón de cambio de vista, debajo de la rejilla (§5.2). Es de los niños,
   // no del facilitador: girar a Max forma parte del juego.

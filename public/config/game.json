@@ -21,7 +21,7 @@
     {
       "id": "boot",
       "orden": 0,
-      "titulo": "Chequeo previo",
+      "titulo": "Portada",
       "permiteSaltar": false
     },
     {

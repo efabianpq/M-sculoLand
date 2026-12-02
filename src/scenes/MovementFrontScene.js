@@ -23,6 +23,7 @@ import {
   VISTA_CIRCUITO
 } from '../data/movementChallenges.js';
 import { zonaEspejoDe, zonaPorId } from '../data/muscles.js';
+import Ambiente from '../components/Ambiente.js';
 import BotonInicio from '../components/BotonInicio.js';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
@@ -174,6 +175,7 @@ export default class MovementFrontScene extends Phaser.Scene {
 
   preload() {
     BotonInicio.precargar(this);
+    Ambiente.precargar(this, { tipo: 'nubes' });
     this.load.on('loaderror', (archivo) => {
       this.avisosCarga.push(`no cargó ${archivo.key}`);
     });
@@ -220,6 +222,7 @@ export default class MovementFrontScene extends Phaser.Scene {
     this.construirAnillo();
     this.construirDialogo();
     this.construirTarjetaFacilitador();
+    this.construirAmbiente();
     this.construirBotonInicio();
     this.construirControles();
     this.construirModoTecnico();
@@ -783,7 +786,9 @@ export default class MovementFrontScene extends Phaser.Scene {
   // Max sin esquivar, que es justo lo que se está arreglando.
   reproducirRespuesta(animacion, paso, evasion) {
     if (!evasion) {
-      this.max.reproducirAnimacion(animacion, { movimientoReducido: this.movimientoReducido });
+      // Correr y bailar: no hay nada que esquivar, pero sí movimiento de
+      // cuerpo entero que el clip no trae (hallazgo 11).
+      this.max.reproducirConMovimiento(animacion, { movimientoReducido: this.movimientoReducido });
       return;
     }
 
@@ -815,6 +820,9 @@ export default class MovementFrontScene extends Phaser.Scene {
     this.detenerDemostracion();
     this.quitarObstaculo();
     this.huellas.apagarTodas();
+    // La pausa de respiración es una pausa de verdad: se suelta cualquier
+    // gesto procedural en curso, no solo el clip.
+    this.max.cancelarGesto();
     this.max.reproducirAnimacion('idle', { movimientoReducido: this.movimientoReducido });
     this.anillo.mostrarRespiracion({ segundos: this.runner.restanteSeg });
     this.decir(GUION.movement.respiracion);
@@ -825,7 +833,7 @@ export default class MovementFrontScene extends Phaser.Scene {
     this.quitarObstaculo();
     this.huellas.setVisible(false);
     this.anillo.ocultar();
-    this.max.reproducirAnimacion('celebrar', { movimientoReducido: this.movimientoReducido });
+    this.max.reproducirConMovimiento('celebrar', { movimientoReducido: this.movimientoReducido });
     audioManager.efecto(SFX_CELEBRACION);
     this.decir(GUION.movement.cierre, { gesto: false });
   }
@@ -853,9 +861,21 @@ export default class MovementFrontScene extends Phaser.Scene {
     this.detenerDemostracion();
     if (!demostracion?.animacion) return;
 
+    // La demostración usa los gestos completos: saltar y agacharse son los
+    // mismos que luego superan el obstáculo, para que lo que los niños ven
+    // ensayar sea exactamente lo que después funciona (hallazgos 6 y 11).
     const reproducir = () => {
       if (this.cerrando) return;
-      this.max.reproducirAnimacion(demostracion.animacion, {
+      const evasion = EVASION[demostracion.animacion];
+      if (evasion && evasion.tipo === 'saltar') {
+        this.max.saltar({ alturaPx: evasion.alturaPx, duracionMs: evasion.duracionMs });
+        return;
+      }
+      if (evasion && evasion.tipo === 'agacharse') {
+        this.max.agacharse({ profundidad: evasion.profundidad, duracionMs: evasion.duracionMs });
+        return;
+      }
+      this.max.reproducirConMovimiento(demostracion.animacion, {
         movimientoReducido: this.movimientoReducido
       });
     };
@@ -875,6 +895,9 @@ export default class MovementFrontScene extends Phaser.Scene {
       this.temporizadorDemostracion.remove(false);
       this.temporizadorDemostracion = null;
     }
+    // Los acompañamientos de bailar y correr son tweens en bucle: si no se
+    // sueltan aquí, Max sigue balanceándose durante el reto siguiente.
+    this.max?.cancelarGesto();
   }
 
   cancelarRespuestaPendiente() {
@@ -1052,6 +1075,18 @@ export default class MovementFrontScene extends Phaser.Scene {
   // encargo). La navegación la hace `flujo`, nunca la escena.
   construirBotonInicio() {
     this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
+
+  // Lo único que se mueve del escenario (hallazgo 11). Ver
+  // src/components/Ambiente.js: con `prefers-reduced-motion` no se crea.
+  construirAmbiente() {
+    this.ambiente = new Ambiente(this, {
+      tipo: 'nubes',
+      profundidad: -25,
+      semilla: 31,
+      movimientoReducido: this.movimientoReducido
+    });
   }
 
 }

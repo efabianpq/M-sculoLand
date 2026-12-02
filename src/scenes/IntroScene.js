@@ -6,9 +6,11 @@ import MaxActor from '../game/MaxActor.js';
 import DialogueBox from '../components/DialogueBox.js';
 import { GUION, siguienteFrase } from '../data/guion.js';
 import { DISPOSICION, DURACION_CAMINATA_MS, ESPERA_MAXIMA_VIDEO_MS } from '../data/introDisposicion.js';
+import Ambiente from '../components/Ambiente.js';
 import BotonInicio from '../components/BotonInicio.js';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
+const FONDO = 'bg_parque';
 const ESCUELA_POR_DEFECTO = { schoolName: 'Colorín Colorado', classroomName: 'Jardín B' };
 
 // IntroScene — etapa 1 de la especificación (§4) y tarea P9 del plan de
@@ -31,7 +33,7 @@ export default class IntroScene extends Phaser.Scene {
     orden: 1,
     titulo: 'Video del colegio',
     duracionObjetivoSeg: 120,
-    assetsRequeridos: [],
+    assetsRequeridos: [FONDO],
     musica: 'mus_intro',
     permiteSaltar: true,
     tienePasosInternos: false
@@ -54,6 +56,8 @@ export default class IntroScene extends Phaser.Scene {
 
   preload() {
     BotonInicio.precargar(this);
+    Ambiente.precargar(this, { tipo: 'nubes' });
+    this.load.image(FONDO, rutaDeAsset(FONDO));
     MaxActor.precargar(this, { estado: 'delgado', acciones: ['idle', 'hablar'] });
   }
 
@@ -70,6 +74,7 @@ export default class IntroScene extends Phaser.Scene {
     this.construirMax();
     this.construirTexto();
     this.construirDialogo();
+    this.construirAmbiente();
     this.construirBotonInicio();
     this.vigilarRedimension();
 
@@ -165,12 +170,13 @@ export default class IntroScene extends Phaser.Scene {
 
   // --- Construcción de la pantalla ---------------------------------------
 
+  // El parque ilustrado (`bg_parque`). Antes eran dos rectángulos de color
+  // —cielo arriba, verde abajo— y era la primera cosa que un niño veía del
+  // juego después del video: justo lo que el hallazgo 11 llama «gráficos
+  // muy planos».
   construirFondo() {
     const { width, height } = this.scale;
-    // Paleta sencilla de "día de colegio": cielo arriba, zona verde abajo.
-    // Sin asset nuevo: el video, cuando existe, tapa esto por completo.
-    this.add.rectangle(0, 0, width, height, 0x8ecae6).setOrigin(0, 0);
-    this.add.rectangle(0, height * 0.72, width, height * 0.28, 0x90be6d).setOrigin(0, 0);
+    this.add.image(0, 0, FONDO).setOrigin(0, 0).setDisplaySize(width, height).setDepth(-20);
   }
 
   construirMax() {
@@ -374,6 +380,18 @@ export default class IntroScene extends Phaser.Scene {
   // encargo). La navegación la hace `flujo`, nunca la escena.
   construirBotonInicio() {
     this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
+
+  // Lo único que se mueve del escenario (hallazgo 11). Ver
+  // src/components/Ambiente.js: con `prefers-reduced-motion` no se crea.
+  construirAmbiente() {
+    this.ambiente = new Ambiente(this, {
+      tipo: 'nubes',
+      profundidad: -15,
+      semilla: 11,
+      movimientoReducido: this.movimientoReducido
+    });
   }
 
 }

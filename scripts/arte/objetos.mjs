@@ -8,7 +8,7 @@
 //
 // Todos salen con fondo transparente y con el mismo lenguaje gráfico que el
 // dibujo de Max: contorno grueso, color plano y un brillo claro arriba.
-import { COLOR, svg, trazo, degradadoVertical, degradadoRadial, sombraContacto } from './paleta.mjs';
+import { COLOR, nube, svg, trazo, degradadoVertical, degradadoRadial, sombraContacto } from './paleta.mjs';
 
 // --- Vasos de agua --------------------------------------------------------
 
@@ -299,6 +299,21 @@ export function cama() {
     <path d="M236 240 q68 -18 150 -22" fill="none" stroke="#E3D6C2" stroke-width="7" stroke-linecap="round"/>`;
 
   return svg(ancho, alto, defs, cuerpo);
+}
+
+// --- Nube suelta ----------------------------------------------------------
+
+// La misma nube que pinta el fondo (`paleta.mjs`), pero como PNG aparte: la
+// capa de ambiente (src/components/Ambiente.js) la pasea muy despacio por el
+// cielo para que el escenario no sea una lámina quieta (hallazgo 11).
+//
+// Tiene que ser un PNG y no tres círculos dibujados con Phaser: con tres
+// círculos semitransparentes, las zonas donde se solapan suman opacidad y la
+// nube sale con tres pompas dentro. Un solo dibujo se funde de una vez.
+export function nubeSuelta() {
+  const ancho = 320;
+  const alto = 160;
+  return svg(ancho, alto, '', `<g transform="translate(160 110)">${nube(0, 0, 1)}</g>`);
 }
 
 // --- Logo -----------------------------------------------------------------

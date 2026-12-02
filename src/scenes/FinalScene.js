@@ -10,6 +10,7 @@ import MaxActor from '../game/MaxActor.js';
 import { DISPOSICION } from '../data/finaleDisposicion.js';
 import { GUION } from '../data/guion.js';
 import { zonaPorId } from '../data/muscles.js';
+import Ambiente from '../components/Ambiente.js';
 import BotonInicio from '../components/BotonInicio.js';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
@@ -92,6 +93,7 @@ export default class FinalScene extends Phaser.Scene {
     this.construirMural();
     this.construirBotonDiplomas();
     this.construirPanelDiplomas();
+    this.construirAmbiente();
     this.construirBotonInicio();
     this.construirControlesFacilitador();
     this.construirModoTecnico();
@@ -228,12 +230,20 @@ export default class FinalScene extends Phaser.Scene {
   // expresión que queda puesta es la de celebración, que es la que pide
   // §8 para la foto final.
   secuenciaDeFiesta() {
-    this.max.play('flexionar', {
+    // `reproducirConMovimiento` y no `play`: los dos clips son la misma
+    // tanda de poses casi quietas (validar-entrega.mjs confirma por hash que
+    // celebrar es copia exacta de flexionar), así que los saltitos que les
+    // pone MaxActor son todo lo que distingue una fiesta de una foto
+    // (hallazgo 11).
+    this.max.reproducirConMovimiento('flexionar', {
+      movimientoReducido: this.movimientoReducido,
       alTerminar: () => {
         if (this.cerrando || !this.max) return;
-        this.max.play('celebrar', {
+        this.max.reproducirConMovimiento('celebrar', {
+          movimientoReducido: this.movimientoReducido,
           alTerminar: () => {
             if (this.cerrando || !this.max) return;
+            this.max.cancelarGesto();
             this.max.setExpresion('celebracion');
           }
         });
@@ -632,6 +642,18 @@ export default class FinalScene extends Phaser.Scene {
   // encargo). La navegación la hace `flujo`, nunca la escena.
   construirBotonInicio() {
     this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
+
+  // Lo único que se mueve del escenario (hallazgo 11). Ver
+  // src/components/Ambiente.js: con `prefers-reduced-motion` no se crea.
+  construirAmbiente() {
+    this.ambiente = new Ambiente(this, {
+      tipo: 'motas',
+      profundidad: -5,
+      semilla: 71,
+      movimientoReducido: this.movimientoReducido
+    });
   }
 
 }

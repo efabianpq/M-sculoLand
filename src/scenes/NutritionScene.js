@@ -10,6 +10,7 @@ import PlatoNutricion from '../components/PlatoNutricion.js';
 import { DISPOSICION, GRUPOS } from '../data/foodItems.js';
 import { GUION, frasesDeGrupo, siguienteFrase } from '../data/guion.js';
 import { zonaPorId } from '../data/muscles.js';
+import Ambiente from '../components/Ambiente.js';
 import BotonInicio from '../components/BotonInicio.js';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
@@ -116,6 +117,7 @@ export default class NutritionScene extends Phaser.Scene {
     this.construirPlato();
     this.construirMesa();
     this.construirBandeja();
+    this.construirAmbiente();
     this.construirBotonInicio();
     this.construirControlesFacilitador();
     this.construirModoTecnico();
@@ -619,6 +621,18 @@ export default class NutritionScene extends Phaser.Scene {
   // encargo). La navegación la hace `flujo`, nunca la escena.
   construirBotonInicio() {
     this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
+
+  // Lo único que se mueve del escenario (hallazgo 11). Ver
+  // src/components/Ambiente.js: con `prefers-reduced-motion` no se crea.
+  construirAmbiente() {
+    this.ambiente = new Ambiente(this, {
+      tipo: 'motas',
+      profundidad: -5,
+      semilla: 53,
+      movimientoReducido: this.movimientoReducido
+    });
   }
 
 }

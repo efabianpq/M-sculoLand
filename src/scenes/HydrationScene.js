@@ -9,6 +9,7 @@ import MaxActor from '../game/MaxActor.js';
 import { DISPOSICION, VASOS } from '../data/hydrationDisposicion.js';
 import { GUION } from '../data/guion.js';
 import { zonaPorId } from '../data/muscles.js';
+import Ambiente from '../components/Ambiente.js';
 import BotonInicio from '../components/BotonInicio.js';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
@@ -93,6 +94,7 @@ export default class HydrationScene extends Phaser.Scene {
     this.construirMax();
     this.construirDialogo();
     this.construirVasos();
+    this.construirAmbiente();
     this.construirBotonInicio();
     this.construirControlesFacilitador();
     this.construirModoTecnico();
@@ -468,6 +470,18 @@ export default class HydrationScene extends Phaser.Scene {
   // encargo). La navegación la hace `flujo`, nunca la escena.
   construirBotonInicio() {
     this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
+
+  // Lo único que se mueve del escenario (hallazgo 11). Ver
+  // src/components/Ambiente.js: con `prefers-reduced-motion` no se crea.
+  construirAmbiente() {
+    this.ambiente = new Ambiente(this, {
+      tipo: 'motas',
+      profundidad: -5,
+      semilla: 61,
+      movimientoReducido: this.movimientoReducido
+    });
   }
 
 }
