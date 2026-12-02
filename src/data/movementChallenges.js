@@ -25,13 +25,10 @@ export const VISTA_CIRCUITO = 'frontal';
 // Las dos rondas no son relleno: un niño de 4 años necesita ver el
 // movimiento, hacerlo, ver que funcionó y volver a hacerlo.
 //
-// Lo que sí era relleno eran los tiempos (hallazgo 5 del encargo: «no debe
-// esperar tanto tiempo para superar un obstáculo, el cronómetro de 20 y 15
-// segundos no es necesario, debe ser más rápido el juego»). Veinte segundos
-// saltando en el sitio son una eternidad a los cuatro años: el salón se
-// mueve diez segundos y espera otros diez. Ahora cada tanda de movimiento
-// dura entre 9 y 14 segundos y la respuesta de Max llega en 5, que es lo
-// que de verdad tardan en hacer cinco saltos.
+// Lo que sí era relleno eran los tiempos (hallazgo 5, y hallazgo 6 del
+// segundo encargo: «el tiempo de espera no debe ser 12 o 10 segundos, debe
+// ser de 5 segundos»). Ahora cada tanda de movimiento y la respuesta de Max
+// duran 5 segundos, que es lo que de verdad tardan en hacer cinco saltos.
 export const FASES = {
   presentacion: 'presentacion',
   movimiento: 'movimiento',
@@ -63,7 +60,7 @@ const RETOS_BASE = [
     accionNinos: 'Cinco saltos suaves en el sitio.',
     alternativaBajoImpacto: 'Brazos arriba y abajo, sin saltar.',
     rondas: 2,
-    fases: { presentacionSeg: 6, movimientoSeg: 10, respuestaSeg: 5, respiracionSeg: 5 },
+    fases: { presentacionSeg: 6, movimientoSeg: 5, respuestaSeg: 5, respiracionSeg: 5 },
     // Mejora M6: las zonas que de verdad trabajan al saltar. Se iluminan con
     // suavidad sobre el cuerpo de Max y él lo dice en una frase corta.
     zonasIluminadas: ['muslo_izq', 'muslo_der', 'pantorrilla_izq', 'pantorrilla_der'],
@@ -86,7 +83,7 @@ const RETOS_BASE = [
     accionNinos: 'Un paso pequeño a cada lado.',
     alternativaBajoImpacto: 'Inclinarse a cada lado, sin mover los pies.',
     rondas: 2,
-    fases: { presentacionSeg: 6, movimientoSeg: 11, respuestaSeg: 5, respiracionSeg: 5 },
+    fases: { presentacionSeg: 6, movimientoSeg: 5, respuestaSeg: 5, respiracionSeg: 5 },
     zonasIluminadas: ['muslo_izq', 'muslo_der', 'abdomen'],
     demostracion: { animacion: 'esquivar' },
     // Una ronda por paso: Max se mueve al MISMO lado de la pantalla que los
@@ -112,7 +109,7 @@ const RETOS_BASE = [
     accionNinos: 'Marcha o trote suave en el sitio.',
     alternativaBajoImpacto: 'Mover los brazos, sentados o de pie.',
     rondas: 2,
-    fases: { presentacionSeg: 6, movimientoSeg: 12, respuestaSeg: 5, respiracionSeg: 5 },
+    fases: { presentacionSeg: 6, movimientoSeg: 5, respuestaSeg: 5, respiracionSeg: 5 },
     zonasIluminadas: ['muslo_izq', 'muslo_der', 'pantorrilla_izq', 'pantorrilla_der'],
     demostracion: { animacion: 'correr' },
     respuesta: { animacion: 'correr' },
@@ -128,7 +125,7 @@ const RETOS_BASE = [
     accionNinos: 'Doblar las rodillas despacio y subir.',
     alternativaBajoImpacto: 'Inclinar el torso, sin doblar rodillas.',
     rondas: 2,
-    fases: { presentacionSeg: 6, movimientoSeg: 9, respuestaSeg: 5, respiracionSeg: 5 },
+    fases: { presentacionSeg: 6, movimientoSeg: 5, respuestaSeg: 5, respiracionSeg: 5 },
     // La espalda de abajo también trabaja al agacharse, pero es una zona de
     // la vista posterior: iluminarla de frente pondría un músculo de la
     // espalda sobre la barriga de Max (ARQUITECTURA.md §4.2). Se ilumina
@@ -154,7 +151,7 @@ const RETOS_BASE = [
     accionNinos: 'Movimiento libre de brazos y piernas.',
     alternativaBajoImpacto: 'Mover solo los brazos al ritmo.',
     rondas: 2,
-    fases: { presentacionSeg: 6, movimientoSeg: 14, respuestaSeg: 6, respiracionSeg: 6 },
+    fases: { presentacionSeg: 6, movimientoSeg: 5, respuestaSeg: 5, respiracionSeg: 5 },
     zonasIluminadas: ['brazo_sup_izq', 'brazo_sup_der', 'abdomen', 'pantorrilla_izq', 'pantorrilla_der'],
     demostracion: { animacion: 'bailar' },
     respuesta: { animacion: 'bailar' },
@@ -192,13 +189,15 @@ export const DURACION_TOTAL_SEG =
 // esta tabla fuera de la ventana falla la verificación en vez de cambiar la
 // actividad en silencio.
 //
-// La especificación pedía 7-9 minutos (420-540 s). El encargo pidió después
-// que el circuito fuera MÁS RÁPIDO (hallazgo 5), así que la ventana baja a
-// 3-5 minutos. El movimiento real de los niños no se recorta: lo que se
-// recorta es la espera entre que terminan de moverse y Max supera el
-// obstáculo. Si la docente quiere más, el botón «extender» suma 10 s por
-// pulsación tantas veces como haga falta.
-export const DURACION_OBJETIVO_SEG = { minimo: 180, maximo: 300 };
+// La especificación pedía 7-9 minutos (420-540 s). El primer encargo lo bajó
+// a 3-5 minutos (hallazgo 5) y el segundo encargo volvió a pedir menos
+// espera (hallazgo 6: «no debe ser 12 o 10 segundos, debe ser de 5
+// segundos»), así que la ventana baja otra vez, a 2,5-5 minutos. El
+// movimiento real de los niños no se recorta: lo que se recorta es la
+// espera entre que terminan de moverse y Max supera el obstáculo. Si la
+// docente quiere más, el botón «extender» suma 10 s por pulsación tantas
+// veces como haga falta.
+export const DURACION_OBJETIVO_SEG = { minimo: 150, maximo: 300 };
 
 // Cuántas respuestas de Max tiene el circuito completo. La barra de energía
 // solo sube y se reparte entre todas: es cooperativa, sin puntajes
@@ -282,8 +281,11 @@ export const DISPOSICION = {
     alto: 88,
     // El título arranca en x = 170 y no en el borde: la esquina superior
     // izquierda la ocupa el botón de inicio (src/components/BotonInicio.js).
+    // El contador de reto termina en x = 1760 y no en el borde: la esquina
+    // superior derecha la ocupa el botón «siguiente juego»
+    // (src/components/BotonSiguiente.js, hallazgo 7 del segundo encargo).
     titulo: { x: 170, y: 44 },
-    reto: { x: 1872, y: 44 }
+    reto: { x: 1760, y: 44 }
   },
 
   // Barra de energía del equipo: arriba, ancha y por encima de la cabeza de

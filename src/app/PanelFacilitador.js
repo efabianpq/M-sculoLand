@@ -1,4 +1,5 @@
 import audioManager from '../audio/AudioManager.js';
+import ConsolaAudios from './ConsolaAudios.js';
 
 const SOSTENER_MS = 600;
 
@@ -88,6 +89,7 @@ export default class PanelFacilitador {
         <button type="button" class="panel-boton" data-accion="reiniciar">⟲ Reiniciar escena</button>
         <button type="button" class="panel-boton" data-accion="repetir">🔊 Repetir voz (R)</button>
         <button type="button" class="panel-boton" data-accion="prueba-max">🧪 Prueba Max</button>
+        <button type="button" class="panel-boton" data-accion="consola-audios">🎙 Consola de audios</button>
       </div>
       <div class="panel-etapa">
         <div class="panel-fila">
@@ -132,6 +134,12 @@ export default class PanelFacilitador {
     panel.querySelector('[data-accion="prueba-max"]').addEventListener('click', () => {
       this.flujo.irA('pruebaMax', 'salto');
       this.ocultar();
+    });
+    // Consola de audios (hallazgo 1 del segundo encargo): un solo panel
+    // para toda la sesión, se crea la primera vez que se pide.
+    panel.querySelector('[data-accion="consola-audios"]').addEventListener('click', () => {
+      if (!this.consolaAudios) this.consolaAudios = new ConsolaAudios();
+      this.consolaAudios.mostrar();
     });
 
     // Turno y vista (ARQUITECTURA.md §5.4). Se delegan en la escena activa

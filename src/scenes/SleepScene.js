@@ -10,6 +10,7 @@ import { DISPOSICION, TIEMPOS } from '../data/sleepDisposicion.js';
 import { GUION } from '../data/guion.js';
 import { zonaPorId } from '../data/muscles.js';
 import BotonInicio from '../components/BotonInicio.js';
+import BotonSiguiente from '../components/BotonSiguiente.js';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
 const FONDO = 'bg_bedroom';
@@ -72,6 +73,7 @@ export default class SleepScene extends Phaser.Scene {
 
   preload() {
     BotonInicio.precargar(this);
+    BotonSiguiente.precargar(this);
     this.load.on('loaderror', (archivo) => {
       this.avisosCarga.push(`no cargó ${archivo.key}`);
     });
@@ -104,6 +106,7 @@ export default class SleepScene extends Phaser.Scene {
     this.construirCama();
     this.construirDialogo();
     this.construirBotonInicio();
+    this.construirBotonSiguiente();
     this.construirControlesFacilitador();
     this.construirModoTecnico();
     this.vigilarZonasTactiles();
@@ -621,6 +624,10 @@ export default class SleepScene extends Phaser.Scene {
   // encargo). La navegación la hace `flujo`, nunca la escena.
   construirBotonInicio() {
     this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
+  construirBotonSiguiente() {
+    this.botonSiguiente = new BotonSiguiente(this, { flujo: this.flujo });
   }
 
 }

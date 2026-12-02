@@ -135,7 +135,7 @@ export const DISPOSICION = {
     // El título arranca en x = 170 y no en el borde: la esquina superior
     // izquierda la ocupa el botón de inicio (src/components/BotonInicio.js).
     titulo: { x: 170, y: 44 },
-    contador: { x: 1872, y: 44 }
+    contador: { x: 1760, y: 44 }
   },
   // Globo de diálogo arriba a la izquierda, igual que en las demás etapas:
   // el rabito apunta a la altura del pecho de Max. Por completo encima de

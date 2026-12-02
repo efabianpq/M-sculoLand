@@ -12,6 +12,7 @@ import { GUION, frasesDeGrupo, siguienteFrase } from '../data/guion.js';
 import { zonaPorId } from '../data/muscles.js';
 import Ambiente from '../components/Ambiente.js';
 import BotonInicio from '../components/BotonInicio.js';
+import BotonSiguiente from '../components/BotonSiguiente.js';
 
 const FUENTE = 'Segoe UI, Arial, sans-serif';
 const FONDO = 'bg_nutrition';
@@ -84,6 +85,7 @@ export default class NutritionScene extends Phaser.Scene {
 
   preload() {
     BotonInicio.precargar(this);
+    BotonSiguiente.precargar(this);
     this.load.on('loaderror', (archivo) => {
       this.avisosCarga.push(`no cargó ${archivo.key}`);
     });
@@ -119,6 +121,7 @@ export default class NutritionScene extends Phaser.Scene {
     this.construirBandeja();
     this.construirAmbiente();
     this.construirBotonInicio();
+    this.construirBotonSiguiente();
     this.construirControlesFacilitador();
     this.construirModoTecnico();
     this.vigilarZonasTactiles();
@@ -602,14 +605,18 @@ export default class NutritionScene extends Phaser.Scene {
 
   // El globo de diálogo (Phaser) y la voz/subtítulo (AudioManager) muestran
   // siempre la misma frase, elegida una sola vez (§3.2, §3.4).
-  decir(lista, { categoria = 'instruccion' } = {}) {
+  // `gesto: false` para la reacción que sigue justo a `setExpresion()`
+  // (hallazgo 4 del segundo encargo): sin esto, el clip de hablar pisaba la
+  // cara que la escena acababa de poner (alegría, risa, cansancio) un
+  // instante antes de que la voz terminara y la devolviera igual.
+  decir(lista, { categoria = 'instruccion', gesto = true } = {}) {
     const frase = siguienteFrase(lista);
     if (!frase) return null;
     this.dialogo.decir(frase.texto);
     // Lo dice Max, no el AudioManager a secas: MaxActor reproduce D2/M2
     // mientras dura la voz y vuelve a su pose al terminar, contando las
     // voces encadenadas para no cerrar la boca entre frase y frase.
-    this.max.hablar(frase.id, { categoria, texto: frase.texto });
+    this.max.hablar(frase.id, { categoria, texto: frase.texto, gesto });
     return frase;
   }
 
@@ -621,6 +628,10 @@ export default class NutritionScene extends Phaser.Scene {
   // encargo). La navegación la hace `flujo`, nunca la escena.
   construirBotonInicio() {
     this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
+  construirBotonSiguiente() {
+    this.botonSiguiente = new BotonSiguiente(this, { flujo: this.flujo });
   }
 
 

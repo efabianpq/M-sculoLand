@@ -124,10 +124,13 @@ export const GUION = {
         { id: 'muscle_pantorrilla_der_03', texto: '¡Listo, completo! Gracias por devolverme todos mis músculos.' }
       ]
     },
-    repetida: [
-      { id: 'muscle_repetida_01', texto: '¡Ese ya lo tengo, gracias! Busquemos otro músculo, exploradores.' },
-      { id: 'muscle_repetida_02', texto: '¡Jaja, me hicieron cosquillas dos veces! Probemos otra zona.' },
-      { id: 'muscle_repetida_03', texto: 'Ese músculo ya volvió. ¡Vamos por uno nuevo!' }
+    // Ya no bloquea: un segundo toque sobre una zona marcada la QUITA
+    // (hallazgo 3 del segundo encargo, «debería poder quitarse en caso que
+    // se oprima por error»). Estas frases viven ahora bajo `quitada`.
+    quitada: [
+      { id: 'muscle_quitada_01', texto: '¡Uy! Lo quité. Si fue sin querer, tóquenlo otra vez.' },
+      { id: 'muscle_quitada_02', texto: '¡Fuera por ahora! Un toque más y vuelve a aparecer.' },
+      { id: 'muscle_quitada_03', texto: '¡Jaja, se escapó de nuevo! Lo buscamos cuando quieran.' }
     ],
     pendiente: [
       { id: 'muscle_pendiente_01', texto: '¡Ese músculo llega pronto! Hoy probamos el brazo y el pecho.' },

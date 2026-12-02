@@ -10,10 +10,17 @@ import HydrationScene from '../scenes/HydrationScene.js';
 import SleepScene from '../scenes/SleepScene.js';
 import FinalScene from '../scenes/FinalScene.js';
 import PruebaMax from '../scenes/PruebaMax.js';
+import * as reemplazosAudio from '../audio/AudioOverrides.js';
 
 // Escalado FIT a 1920x1080 (ARQUITECTURA.md §5.1): el lienzo se adapta sin
 // recortar ni deformar, centrado en la ventana o en la pantalla del kiosco.
 export function iniciar() {
+  // Trae los reemplazos de audio que la docente dejó puestos en una sesión
+  // anterior (consola de audios, hallazgo 1 del segundo encargo). No
+  // bloquea el arranque: si una voz se pide antes de que esto termine,
+  // simplemente suena el audio del manifiesto esa primera vez.
+  reemplazosAudio.cargar();
+
   const config = {
     type: Phaser.AUTO,
     parent: 'juego',

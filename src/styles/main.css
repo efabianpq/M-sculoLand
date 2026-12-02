@@ -136,6 +136,11 @@ html, body {
   background: #343b48;
 }
 
+.panel-boton-mini:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .panel-boton,
 .panel-boton-texto {
   min-height: 120px;
@@ -281,4 +286,112 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+/* Consola de audios (hallazgo 1 del segundo encargo): lista larga de texto
+   y botones, por eso ocupa casi toda la pantalla en vez de un modal
+   pequeño como los diplomas. Mismo criterio de "se desliza desde el borde"
+   que .panel-facilitador: es un panel de adulto, no algo que los niños
+   deban ver abrirse. */
+.panel-audios {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(900px, 94vw);
+  height: 100vh;
+  overflow-y: auto;
+  background: rgba(11, 14, 20, 0.97);
+  color: #ffffff;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 24px;
+  box-sizing: border-box;
+  border-left: 2px solid rgba(255, 209, 102, 0.6);
+  transform: translateX(100%);
+  transition: transform 220ms ease;
+  z-index: 120;
+}
+
+.panel-audios.visible {
+  transform: translateX(0);
+}
+
+.panel-audios-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.panel-audios-buscar {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 2px solid #3d4556;
+  background: #0b0e14;
+  color: #ffffff;
+  padding: 0 16px;
+  font-size: 20px;
+}
+
+.panel-audios-ayuda {
+  color: #9aa5b1;
+  font-size: 18px;
+  margin: 0 0 20px;
+}
+
+.panel-audios-seccion h3 {
+  color: #ffd166;
+  font-size: 22px;
+  margin: 24px 0 10px;
+}
+
+.panel-audios-seccion.oculta {
+  display: none;
+}
+
+.fila-audio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #262c38;
+}
+
+.fila-audio.oculta {
+  display: none;
+}
+
+.fila-audio-texto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fila-audio-texto strong {
+  font-size: 16px;
+  color: #9aa5b1;
+}
+
+.fila-audio-texto span {
+  font-size: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fila-audio-estado {
+  font-size: 16px;
+  color: #9aa5b1;
+  white-space: nowrap;
+}
+
+.panel-boton-archivo {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }

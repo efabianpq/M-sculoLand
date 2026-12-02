@@ -119,6 +119,28 @@ export default class MuscleOverlay {
     return true;
   }
 
+  // Deshace un toque por error (hallazgo 3 del segundo encargo): el
+  // músculo se desinfla y desaparece, el inverso corto de `activar`.
+  desactivar({ movimientoReducido = false } = {}) {
+    if (!this.activado) return false;
+    this.activado = false;
+
+    const { tweens } = this.escena;
+    tweens.killTweensOf(this.grupo);
+    tweens.killTweensOf(this.brillo);
+    this.detenerResaltado();
+    this.brillo.setAlpha(0);
+
+    tweens.add({
+      targets: this.grupo,
+      alpha: 0,
+      duration: movimientoReducido ? APARICION_REDUCIDA.fundidoMs : APARICION.fundidoMs,
+      ease: 'Sine.easeIn',
+      onComplete: () => this.grupo.setVisible(false).setScale(1)
+    });
+    return true;
+  }
+
   animarAparicion({ movimientoReducido }) {
     const { tweens } = this.escena;
     tweens.killTweensOf(this.grupo);

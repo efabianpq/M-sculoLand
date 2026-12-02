@@ -116,6 +116,7 @@ export default class MaxActor {
   }
 
   static _soltarPaginas(escena, claves) {
+    let seBorroAlguna = false;
     for (const clave of claves) {
       const cuenta = (referenciasPorPagina.get(clave) || 0) - 1;
       if (cuenta > 0) {
@@ -123,7 +124,28 @@ export default class MaxActor {
         continue;
       }
       referenciasPorPagina.delete(clave);
-      if (escena.textures.exists(clave)) escena.textures.remove(clave);
+      if (escena.textures.exists(clave)) {
+        escena.textures.remove(clave);
+        seBorroAlguna = true;
+      }
+    }
+
+    // Hallazgo 9 del segundo encargo: «al volver al inicio, la pantalla se
+    // queda en negro». Pasaba porque `anims.create` (en `_reproducirClip`)
+    // resuelve y GUARDA los objetos Frame de Phaser al crear la animación,
+    // no por clave: si después se borra la página de más arriba, esos
+    // objetos quedan apuntando a una textura destruida (`source: null`).
+    // La próxima vez que alguien reproduzca esa animación —por ejemplo,
+    // Max saludando de nuevo en la portada—, Phaser lee `sourceSize` de un
+    // Frame sin `source` y la escena entera revienta a mitad de `create()`,
+    // antes de dibujar nada: de ahí la pantalla negra. Si de verdad se borró
+    // alguna página, las animaciones de Max quedan obsoletas y hay que
+    // tirarlas: `_reproducirClip` las vuelve a crear frescas la próxima vez
+    // que se pidan, ya con los Frame de la textura recién cargada.
+    if (seBorroAlguna) {
+      for (const clave of [...escena.anims.anims.keys()]) {
+        if (clave.startsWith('max__')) escena.anims.remove(clave);
+      }
     }
   }
 

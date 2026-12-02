@@ -4,7 +4,7 @@ import ModoTecnico from '../app/ModoTecnico.js';
 import ProgresoMuscular, { MOTIVOS } from '../app/ProgresoMuscular.js';
 import audioManager from '../audio/AudioManager.js';
 import { cargarExploradores, etiquetaDeTurno } from '../app/Exploradores.js';
-import { rutaDeAsset } from '../app/Manifiesto.js';
+import { existeAsset, rutaDeAsset } from '../app/Manifiesto.js';
 import DialogueBox from '../components/DialogueBox.js';
 import FichaTurno from '../components/FichaTurno.js';
 import MaxActor from '../game/MaxActor.js';
@@ -12,6 +12,7 @@ import MuscleOverlay from '../components/MuscleOverlay.js';
 import { GUION, siguienteFrase, frasesDeZona } from '../data/guion.js';
 import Ambiente from '../components/Ambiente.js';
 import BotonInicio from '../components/BotonInicio.js';
+import BotonSiguiente from '../components/BotonSiguiente.js';
 import {
   DISPOSICION,
   TOTAL_ZONAS,
@@ -83,7 +84,8 @@ export default class MuscleScene extends Phaser.Scene {
       FONDO,
       SFX_APARECE,
       SFX_CELEBRACION,
-      ...ZONAS_HABILITADAS.map((numero) => zonaPorNumero(numero).overlay)
+      ...ZONAS_HABILITADAS.map((numero) => zonaPorNumero(numero).overlay),
+      ...ZONAS_HABILITADAS.map((numero) => `icono_${zonaPorNumero(numero).id}`)
     ],
     musica: 'mus_muscle',
     permiteSaltar: true,
@@ -110,6 +112,7 @@ export default class MuscleScene extends Phaser.Scene {
 
   preload() {
     BotonInicio.precargar(this);
+    BotonSiguiente.precargar(this);
     this.load.on('loaderror', (archivo) => {
       this.avisosCarga.push(`no cargó ${archivo.key}`);
     });
@@ -128,6 +131,17 @@ export default class MuscleScene extends Phaser.Scene {
     // justo cuando un niño de 4 años acaba de tocar su botón. En una
     // actividad de una sola sesión, ese tirón cuesta más que la memoria.
     ZONAS.forEach((zona) => MuscleOverlay.precargar(this, zona));
+
+    // Ícono real de cada botón del panel (hallazgo 2 del segundo encargo:
+    // «adapta el juego a estos diseños»), recortado del material imprimible
+    // A1 que ya usa la docente con velcro en el salón. Antes era un recorte
+    // de la textura del overlay (un trozo de manga o de piel, difícil de
+    // reconocer); ahora es la misma ilustración roja de músculo que el niño
+    // ya vio en la cartelera física.
+    ZONAS.forEach((zona) => {
+      const id = `icono_${zona.id}`;
+      if (existeAsset(id)) this.load.image(id, rutaDeAsset(id));
+    });
   }
 
   create(datos = {}) {
@@ -154,6 +168,7 @@ export default class MuscleScene extends Phaser.Scene {
     this.construirDialogo();
     this.construirAmbiente();
     this.construirBotonInicio();
+    this.construirBotonSiguiente();
     this.construirControlesFacilitador();
     this.construirModoTecnico();
     this.vigilarZonasTactiles();
@@ -418,16 +433,29 @@ export default class MuscleScene extends Phaser.Scene {
     });
   }
 
-  // El ícono del botón es el dibujo real del músculo, recortado de su propio
-  // overlay por la `cajaEsperada` de muscles.js. Sin un asset nuevo, sin
-  // medir nada a ojo y sin que se pueda desincronizar del overlay: si el
-  // generador de arte cambia una pieza, el ícono cambia con ella.
+  // El ícono del botón es la pieza roja del material imprimible A1
+  // (hallazgo 2 del segundo encargo), la misma que la docente pega con
+  // velcro en la cartelera física: así el niño reconoce en pantalla lo
+  // mismo que ya tocó en papel. Si el ícono no llegó a cargar (el día del
+  // evento puede faltar un asset), cae en el recorte del overlay de
+  // siempre, para no dejar el botón vacío.
   crearIcono(zona) {
     const { x, y, ancho, alto } = PANEL.icono;
+    const claveIcono = `icono_${zona.id}`;
+
+    if (this.textures.exists(claveIcono)) {
+      const fuente = this.textures.get(claveIcono).getSourceImage();
+      const escala = Math.min(ancho / fuente.width, alto / fuente.height);
+      return this.add
+        .image(x, y, claveIcono)
+        .setOrigin(0.5)
+        .setDisplaySize(fuente.width * escala, fuente.height * escala);
+    }
+
     const clave = zona.overlay;
     if (!this.textures.exists(clave)) return null;
 
-    const nombreRecorte = `icono_${zona.id}`;
+    const nombreRecorte = `icono_recorte_${zona.id}`;
     const textura = this.textures.get(clave);
     if (!textura.has(nombreRecorte)) {
       const [cx, cy, cancho, calto] = zona.cajaEsperada;
@@ -701,10 +729,11 @@ export default class MuscleScene extends Phaser.Scene {
       return;
     }
 
-    // «Ese ya lo tengo» se responde ANTES de girar: repetir una zona de la
-    // espalda no hace que Max dé media vuelta para nada.
+    // Tocar una zona ya marcada la QUITA (hallazgo 3 del segundo encargo:
+    // «debería poder quitarse en caso que se oprima por error»). No hace
+    // falta girar a Max para esto: la zona ya es visible tal como está.
     if (motivo === MOTIVOS.repetida) {
-      this.decir(GUION.muscle.repetida, { categoria: 'reaccion' });
+      this.quitarZona(numeroZona);
       return;
     }
 
@@ -735,6 +764,28 @@ export default class MuscleScene extends Phaser.Scene {
     this.decir(frasesZona || GUION.muscle.animo, {
       categoria: frasesZona ? 'instruccion' : 'reaccion'
     });
+  }
+
+  // Deshace un toque por error (hallazgo 3 del segundo encargo). No aplica
+  // si Max ya se transformó en musculoso (16/16): no hay animación para
+  // "desinflar" el cuerpo entero, así que a partir de ahí las 16 zonas
+  // quedan fijas.
+  quitarZona(numeroZona) {
+    if (this.max.estado === 'musculoso') {
+      this.decir(GUION.muscle.transformacion, { categoria: 'reaccion' });
+      return;
+    }
+
+    const resultado = this.progreso.desactivar(numeroZona);
+    if (!resultado.ok) return;
+
+    const { zona } = resultado;
+    const overlay = this.overlays.get(numeroZona);
+    overlay?.desactivar({ movimientoReducido: this.movimientoReducido });
+    this.max.ocultarMusculo(zona.id);
+
+    this.refrescarTodo(zona);
+    this.decir(GUION.muscle.quitada, { categoria: 'reaccion' });
   }
 
   // Max reacciona a cada músculo recuperado. De delgado no flexiona: el arte
@@ -903,6 +954,10 @@ export default class MuscleScene extends Phaser.Scene {
   // encargo). La navegación la hace `flujo`, nunca la escena.
   construirBotonInicio() {
     this.botonInicio = new BotonInicio(this, { flujo: this.flujo });
+  }
+
+  construirBotonSiguiente() {
+    this.botonSiguiente = new BotonSiguiente(this, { flujo: this.flujo });
   }
 
 

@@ -131,6 +131,23 @@ export default class ProgresoMuscular {
     return { ok: true, motivo, zona, orden, turno, completa: this.completa };
   }
 
+  // Deshace una zona ya marcada (hallazgo 3 del segundo encargo: «cuando se
+  // le da check no se le puede quitar, debería poder quitarse en caso que
+  // se oprima por error»). El turno no se toca: quitar un músculo no le
+  // devuelve el turno a nadie, solo libera esa zona para volver a elegirla.
+  desactivar(numero) {
+    if (!this.activadas.has(numero)) return { ok: false, zona: zonaPorNumero(numero) };
+
+    this.activadas.delete(numero);
+    // Reordena 1…cuenta sin huecos, conservando el orden de recuperación
+    // relativo de las zonas que siguen marcadas.
+    const porOrden = [...this.activadas.entries()].sort((a, b) => a[1] - b[1]);
+    this.activadas.clear();
+    porOrden.forEach(([n], indice) => this.activadas.set(n, indice + 1));
+
+    return { ok: true, zona: zonaPorNumero(numero), completa: this.completa };
+  }
+
   setVista(vista) {
     if (!VISTAS.includes(vista)) return this.vista;
     this.vista = vista;

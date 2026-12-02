@@ -1,0 +1,17 @@
+﻿numero,pieza,vista,zona,archivo_png
+1,Bíceps izquierdo,frontal,brazo superior,01_bíceps_izquierdo.png
+2,Bíceps derecho,frontal,brazo superior,02_bíceps_derecho.png
+3,Antebrazo izquierdo,frontal,antebrazo,03_antebrazo_izquierdo.png
+4,Antebrazo derecho,frontal,antebrazo,04_antebrazo_derecho.png
+5,Pectorales,frontal,pecho,05_pectorales.png
+6,Abdominales,frontal,abdomen,06_abdominales.png
+7,Cuádriceps izquierdo,frontal,muslo,07_cuádriceps_izquierdo.png
+8,Cuádriceps derecho,frontal,muslo,08_cuádriceps_derecho.png
+9,Tríceps izquierdo,posterior,brazo posterior,09_tríceps_izquierdo.png
+10,Tríceps derecho,posterior,brazo posterior,10_tríceps_derecho.png
+11,Espalda superior,posterior,espalda alta,11_espalda_superior.png
+12,Espalda inferior,posterior,espalda baja,12_espalda_inferior.png
+13,Isquiotibial izquierdo,posterior,muslo posterior,13_isquiotibial_izquierdo.png
+14,Isquiotibial derecho,posterior,muslo posterior,14_isquiotibial_derecho.png
+15,Pantorrilla izquierda,posterior,pantorrilla,15_pantorrilla_izquierda.png
+16,Pantorrilla derecha,posterior,pantorrilla,16_pantorrilla_derecha.png

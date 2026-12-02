@@ -809,6 +809,190 @@
       "alto": 160,
       "requiereAlfa": true,
       "estado": "final"
+    },
+    {
+      "id": "icono_brazo_sup_izq",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_brazo_sup_izq.png",
+      "ancho": 161,
+      "alto": 190,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 1,
+      "estado": "final"
+    },
+    {
+      "id": "icono_brazo_sup_der",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_brazo_sup_der.png",
+      "ancho": 159,
+      "alto": 190,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 2,
+      "estado": "final"
+    },
+    {
+      "id": "icono_brazo_post_izq",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_brazo_post_izq.png",
+      "ancho": 194,
+      "alto": 188,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 3,
+      "estado": "final"
+    },
+    {
+      "id": "icono_brazo_post_der",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_brazo_post_der.png",
+      "ancho": 192,
+      "alto": 188,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 4,
+      "estado": "final"
+    },
+    {
+      "id": "icono_antebrazo_izq",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_antebrazo_izq.png",
+      "ancho": 135,
+      "alto": 190,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 5,
+      "estado": "final"
+    },
+    {
+      "id": "icono_antebrazo_der",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_antebrazo_der.png",
+      "ancho": 136,
+      "alto": 190,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 6,
+      "estado": "final"
+    },
+    {
+      "id": "icono_pecho",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_pecho.png",
+      "ancho": 210,
+      "alto": 116,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 7,
+      "estado": "final"
+    },
+    {
+      "id": "icono_abdomen",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_abdomen.png",
+      "ancho": 170,
+      "alto": 190,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 8,
+      "estado": "final"
+    },
+    {
+      "id": "icono_espalda_sup",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_espalda_sup.png",
+      "ancho": 200,
+      "alto": 190,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 9,
+      "estado": "final"
+    },
+    {
+      "id": "icono_espalda_inf",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_espalda_inf.png",
+      "ancho": 202,
+      "alto": 189,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 10,
+      "estado": "final"
+    },
+    {
+      "id": "icono_muslo_izq",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_muslo_izq.png",
+      "ancho": 104,
+      "alto": 190,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 11,
+      "estado": "final"
+    },
+    {
+      "id": "icono_muslo_der",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_muslo_der.png",
+      "ancho": 102,
+      "alto": 190,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 12,
+      "estado": "final"
+    },
+    {
+      "id": "icono_isquio_izq",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_isquio_izq.png",
+      "ancho": 98,
+      "alto": 190,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 13,
+      "estado": "final"
+    },
+    {
+      "id": "icono_isquio_der",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_isquio_der.png",
+      "ancho": 98,
+      "alto": 190,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 14,
+      "estado": "final"
+    },
+    {
+      "id": "icono_pantorrilla_izq",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_pantorrilla_izq.png",
+      "ancho": 99,
+      "alto": 190,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 15,
+      "estado": "final"
+    },
+    {
+      "id": "icono_pantorrilla_der",
+      "tipo": "icono",
+      "ruta": "assets/muscles/iconos/icono_pantorrilla_der.png",
+      "ancho": 99,
+      "alto": 190,
+      "lienzoComun": false,
+      "requiereAlfa": true,
+      "zona": 16,
+      "estado": "final"
+    },
+    {
+      "id": "video_intro",
+      "tipo": "video",
+      "ruta": "assets/video/video_intro.mp4",
+      "estado": "pendiente",
+      "opcional": true,
+      "planB": "IntroScene.reproducirRespaldo() (Max camina hasta el centro sobre bg_parque)"
     }
   ]
 }

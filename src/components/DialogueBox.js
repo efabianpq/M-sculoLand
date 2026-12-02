@@ -90,29 +90,14 @@ export default class DialogueBox {
     fondo.fillTriangle(puntaX - MEDIA_BASE, borde, puntaX + MEDIA_BASE, borde, puntaX, punta);
   }
 
-  decir(texto, { duracionMs = ESTILO.duracionMs } = {}) {
-    if (!texto) return;
-
-    this.cancelarTemporizador();
-    this.texto.setText(texto);
-    // El globo se ajusta a la frase: nunca por debajo del alto declarado,
-    // y más alto si al texto no le cabe con sus 32 px de relleno.
-    this.caja.alto = Math.max(this.altoMinimo, this.texto.height + ESTILO.relleno * 2);
-    this.redibujar();
-    this.texto.setY(Math.max(ESTILO.relleno, (this.caja.alto - this.texto.height) / 2));
-
-    this.escena.tweens.killTweensOf(this.contenedor);
-    this.contenedor.setVisible(true);
-    this.escena.tweens.add({
-      targets: this.contenedor,
-      alpha: 1,
-      duration: ESTILO.fundidoMs,
-      ease: 'Sine.easeOut'
-    });
-
-    if (duracionMs > 0) {
-      this.temporizador = this.escena.time.delayedCall(duracionMs, () => this.ocultar());
-    }
+  // Hallazgo 8 del segundo encargo: «no necesitamos los subtítulos de la
+  // tarjeta izquierda, yo grabaré los audios». La docente va a reemplazar
+  // cada audio por el suyo (consola de audios), así que el texto en
+  // pantalla sobra y puede quedar desactualizado frente a lo que se oiga.
+  // Se apaga aquí, en un solo punto, en vez de tocar cada escena: ninguna
+  // escena deja de llamar a `decir`, solo que ya no dibuja nada.
+  decir() {
+    this.ocultar();
   }
 
   ocultar() {

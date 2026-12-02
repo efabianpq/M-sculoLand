@@ -104,7 +104,7 @@ export const DISPOSICION = {
     // El título arranca en x = 170 y no en el borde: la esquina superior
     // izquierda la ocupa el botón de inicio (src/components/BotonInicio.js).
     titulo: { x: 170, y: 44 },
-    contador: { x: 1872, y: 44 },
+    contador: { x: 1760, y: 44 },
     // La etiqueta de zona vive en la banda del HUD, entre el título y el
     // contador: dice qué músculo acaba de volver y, si no hay ninguno
     // reciente, de qué lado estamos mirando a Max.

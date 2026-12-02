@@ -1,6 +1,16 @@
 import { assetDe, existeAsset, rutaDeAsset } from '../app/Manifiesto.js';
 import { encolar } from './ColaVoz.js';
 import { hablar } from './VozRespaldo.js';
+import * as reemplazosAudio from './AudioOverrides.js';
+
+// Ruta real a pedir para un id: el reemplazo de la docente si existe
+// (consola de audios, hallazgo 1 del segundo encargo), si no el asset del
+// manifiesto de siempre. Un solo punto de decisión para voz, música y
+// efectos, así que la consola no tiene que saber nada de buffers ni de
+// elementos <audio>.
+function rutaReal(idAsset) {
+  return reemplazosAudio.obtenerRuta(idAsset) || rutaDeAsset(idAsset);
+}
 
 // AudioManager — el único módulo que toca audio en MuscoLand (CLAUDE.md,
 // ARQUITECTURA.md §3, regla 7 del contrato: "ninguna escena construye un
@@ -158,10 +168,14 @@ class AudioManager {
     const temporizadorHueco = setTimeout(terminar, 2500);
   }
 
+  // Un reemplazo de la consola de audios cuenta igual que un asset del
+  // manifiesto: la docente puede grabar un audio para una frase que todavía
+  // no tenía archivo (la mayoría, mientras el reparto real no llega) y debe
+  // sonar iguamente, no quedarse en el hueco de voz (§3.5).
   _buscarAssetDeVoz(idAudio) {
-    if (existeAsset(idAudio)) return { id: idAudio };
+    if (existeAsset(idAudio) || reemplazosAudio.tieneReemplazo(idAudio)) return { id: idAudio };
     const idDerivado = `voz_${idAudio}`;
-    if (existeAsset(idDerivado)) return { id: idDerivado };
+    if (existeAsset(idDerivado) || reemplazosAudio.tieneReemplazo(idDerivado)) return { id: idDerivado };
     return null;
   }
 
@@ -181,7 +195,7 @@ class AudioManager {
     if (this.buffers.has(idAsset)) return this.buffers.get(idAsset);
     if (this.cargasEnCurso.has(idAsset)) return this.cargasEnCurso.get(idAsset);
 
-    const promesa = fetch(rutaDeAsset(idAsset))
+    const promesa = fetch(rutaReal(idAsset))
       .then((respuesta) => respuesta.arrayBuffer())
       .then((datos) => this.ctx.decodeAudioData(datos))
       .then((buffer) => {
@@ -263,8 +277,10 @@ class AudioManager {
     // El placeholder es un tono puro en bucle (scripts/generar-placeholders.mjs):
     // sirve para distinguir etapas durante pruebas de silencio, pero en bucle
     // real suena como un zumbido constante. Mientras no llegue la música
-    // final, mejor silencio que ese zumbido (mismo plan B que un asset ausente).
-    if (assetDe(idAsset).estado === 'placeholder') {
+    // final, mejor silencio que ese zumbido (mismo plan B que un asset
+    // ausente) — salvo que la consola de audios ya tenga un reemplazo
+    // puesto, que es justo la música final que faltaba.
+    if (!reemplazosAudio.tieneReemplazo(idAsset) && assetDe(idAsset).estado === 'placeholder') {
       console.info(`AudioManager: música "${idAsset}" es un tono de prueba (placeholder); se omite hasta tener el archivo final.`);
       return;
     }
@@ -298,7 +314,7 @@ class AudioManager {
   _obtenerElementoMusica(idAsset) {
     if (this.elementosMusica.has(idAsset)) return this.elementosMusica.get(idAsset);
 
-    const elemento = new Audio(rutaDeAsset(idAsset));
+    const elemento = new Audio(rutaReal(idAsset));
     elemento.loop = true;
     elemento.preload = 'auto';
 
@@ -392,6 +408,28 @@ class AudioManager {
     this._asegurarContexto();
     this.silenciado = silenciado;
     this._rampear(this.nodos.master.gain, silenciado ? 0 : 1, 150);
+  }
+
+  // --- Consola de audios (hallazgo 1 del segundo encargo) -----------------
+
+  // La docente acaba de poner o quitar un reemplazo para `id`: lo que haya
+  // en caché (el buffer decodificado de una voz/efecto, o el <audio> de una
+  // música) todavía es el archivo viejo. Se suelta aquí para que la próxima
+  // vez que algo pida este id, `rutaReal` decida de nuevo y se cargue el
+  // archivo correcto.
+  invalidar(id) {
+    this.buffers.delete(id);
+    this.cargasEnCurso.delete(id);
+
+    const elemento = this.elementosMusica.get(id);
+    if (elemento) {
+      elemento.pause();
+      if (this.elementoMusicaActual === elemento) {
+        this.elementoMusicaActual = null;
+        this.idMusicaActual = null;
+      }
+      this.elementosMusica.delete(id);
+    }
   }
 
 }

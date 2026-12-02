@@ -1,0 +1,19 @@
+MUSCOLAND — MATERIAL IMPRIMIBLE PARA ACTIVIDAD A1
+
+Incluye:
+1. plantilla/Cartelera_Max_A1.pdf: cartelera en tamaño A1 (594 x 841 mm), con Max frontal y posterior y 16 ubicaciones numeradas.
+2. hojas_recortables/16_Piezas_Musculares_Para_Recortar_A4.pdf: cuatro hojas A4 con 16 piezas individuales, líneas punteadas y etiquetas.
+3. hojas_recortables/Guia_de_ubicacion_A4.pdf: guía de ubicación.
+4. piezas_png/: 16 piezas PNG individuales con transparencia.
+5. plantilla/: imágenes originales de Max utilizadas como base.
+6. previsualizacion/: vista previa de la cartelera.
+7. MANIFIESTO.csv: relación de piezas y zonas.
+
+Tamaño cartelera: A1, 594 x 841 mm, orientación vertical.
+Impresión de piezas: A4 al 100 %, sin “ajustar a página”.
+Recomendación: imprimir la cartelera en papel fotográfico o adhesivo y montarla sobre cartón pluma/cartulina rígida. Imprimir las piezas en cartulina de 200–250 g/m², recortar y laminar opcionalmente.
+Colocar velcro removible detrás de cada pieza y en el marcador numerado correspondiente.
+
+IMPORTANTE SOBRE LA ALINEACIÓN:
+Los círculos numerados del póster son guías de colocación. Las posiciones son aproximadas y deben comprobarse físicamente en una impresión de prueba antes de pegar el velcro definitivo. Los recortes musculares proceden de una lámina ilustrativa y se han aislado para esta actividad; no son diagramas anatómicos médicos.
+Izquierdo/derecho se refiere al lado anatómico de Max.

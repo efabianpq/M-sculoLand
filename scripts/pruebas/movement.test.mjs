@@ -96,7 +96,7 @@ test('R1 — cada reto tiene instrucción, tiempo, respuesta y alternativa de ba
   }
 });
 
-test('R2 — el circuito completo dura entre 7 y 9 minutos a ritmo normal', () => {
+test('R2 — el circuito completo dura dentro de la ventana declarada (2,5 a 5 minutos)', () => {
   const suma = RETOS.reduce((total, reto) => total + duracionDeReto(reto), 0) + CIERRE_SEG;
   assert.equal(DURACION_TOTAL_SEG, suma);
   assert.ok(
@@ -108,7 +108,7 @@ test('R2 — el circuito completo dura entre 7 y 9 minutos a ritmo normal', () =
     `el circuito dura ${DURACION_TOTAL_SEG} s, más de ${DURACION_OBJETIVO_SEG.maximo}`
   );
   // Y queda margen para que el facilitador extienda un par de retos sin
-  // pasarse de los 9 minutos.
+  // pasarse del máximo.
   assert.ok(DURACION_TOTAL_SEG + 2 * EXTENSION_SEG <= DURACION_OBJETIVO_SEG.maximo);
 });
 
