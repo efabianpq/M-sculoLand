@@ -81,14 +81,6 @@ function ventana(x, y, ancho, alto, contenido, { marco = COLOR.blanco } = {}) {
   </g>`;
 }
 
-function cuadroPared(x, y, ancho, alto, color, contenido = '') {
-  return `<g>
-    ${sombraContacto(x + ancho / 2 + 10, y + alto + 14, ancho * 0.42, 14, 0.18)}
-    <rect x="${x}" y="${y}" width="${ancho}" height="${alto}" rx="18" fill="${color}" ${trazo(7)}/>
-    ${contenido}
-  </g>`;
-}
-
 // --- 1. Portada -----------------------------------------------------------
 
 // Pantalla de inicio. Deja libre la franja central alta (el logo, y < 360) y
@@ -214,11 +206,22 @@ export function fondoMusculos() {
 
     ${ventana(1290, 150, 360, 300, vistaVentana)}
 
-    <!-- cartel de la sala, arriba a la izquierda, por encima del globo -->
-    ${cuadroPared(120, 150, 300, 190, COLOR.azul, `
-      <circle cx="270" cy="245" r="54" fill="${COLOR.amarillo}" ${trazo(6)}/>
-      <path d="M186 288 q40 -58 84 -8 q44 50 84 -6" fill="none" stroke="${COLOR.crema}" stroke-width="12" stroke-linecap="round"/>
-      <rect x="152" y="182" width="112" height="22" rx="11" fill="${COLOR.crema}" opacity="0.85"/>`)}
+    <!-- Guirnalda de banderines en lo alto de la pared.
+         Aquí no va un cartel: toda la pared izquierda de esta etapa está
+         tapada por la ficha de turno (y 104-272) y el globo de Max
+         (y 300-742), y lo que se dibujara detrás asomaría a medias por los
+         bordes. La guirnalda cruza por encima de los dos, a la altura en
+         que solo compite con la cabeza de Max. -->
+    <g opacity="0.95">
+      <path d="M470 150 Q1090 236 1700 150" fill="none" stroke="${COLOR.maderaOscura}" stroke-width="5"/>
+      ${Array.from({ length: 11 }, (_, i) => {
+        const t = i / 10;
+        const x = 470 + t * 1230;
+        const y = 150 + Math.sin(t * Math.PI) * 76;
+        const colores = [COLOR.rojo, COLOR.amarillo, COLOR.verde, COLOR.azul];
+        return `<path d="M${x - 22} ${y} L${x + 22} ${y} L${x} ${y + 58} Z" fill="${colores[i % 4]}" ${trazo(5)}/>`;
+      }).join('')}
+    </g>
 
     <!-- espaldera de madera al fondo derecho: profundidad sin ruido -->
     <g opacity="0.85">

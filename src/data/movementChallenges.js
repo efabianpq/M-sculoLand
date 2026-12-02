@@ -319,7 +319,12 @@ export const DISPOSICION = {
   // que es justo donde el adulto no la puede leer.
   facilitador: {
     x: 40,
-    y: 488,
+    // y = 600 y no 488: el globo de Max declara 377 px de alto desde y = 180
+    // pero CRECE si la frase necesita una línea más (DialogueBox nunca deja
+    // una palabra colgando fuera del recuadro), y con 488 la tarjeta se le
+    // metía debajo. Desde 600 caben las cuatro líneas del globo más largo y
+    // la tarjeta sigue muy por encima de los controles de y = 1012.
+    y: 600,
     ancho: 560,
     alto: 298,
     relleno: 22,
