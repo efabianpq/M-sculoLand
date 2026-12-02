@@ -133,9 +133,6 @@ async function validarComposicion() {
     if (solapan(cajaGlobo, bandas.hud)) {
       error(`composición — en "${etapa.id}" el globo ${describir(cajaGlobo)} invade la franja del HUD`);
     }
-    if (solapan(cajaGlobo, bandas.subtituloDom)) {
-      error(`composición — en "${etapa.id}" el globo ${describir(cajaGlobo)} queda debajo del subtítulo grande de la voz`);
-    }
     if (solapan(cajaMax, bandas.controlesFacilitador)) {
       aviso(`composición — en "${etapa.id}" Max ${describir(cajaMax)} roza los botones del facilitador`);
     }

@@ -27,7 +27,6 @@ class AudioManager {
     this.nodos = {};
     this.volumenes = { ...VOLUMENES_INICIALES };
     this.silenciado = false;
-    this.subtitulosActivos = false;
     this.factorDucking = FACTOR_DUCKING;
 
     this.cola = [];
@@ -50,7 +49,6 @@ class AudioManager {
     this.efectosActivos = new Set();
 
     this.elementoSubtitulo = null;
-    this._crearSubtitulo();
     this._instalarRedDeSeguridad();
   }
 
@@ -134,7 +132,6 @@ class AudioManager {
     const terminar = () => {
       this.reproduciendo = false;
       this.fuenteActual = null;
-      this._mostrarSubtitulo(null);
       entrada.alTerminar?.();
       this._procesarCola();
     };
@@ -142,12 +139,10 @@ class AudioManager {
     const assetVoz = this._buscarAssetDeVoz(entrada.idAudio);
     if (assetVoz) {
       this._reproducirAsset(assetVoz, terminar);
-      this._mostrarSubtitulo(entrada.texto, { obligatorio: false });
       return;
     }
 
     if (entrada.texto) {
-      this._mostrarSubtitulo(entrada.texto, { obligatorio: true });
       this.fuenteActual = hablar(entrada.texto, {
         volumen: this.silenciado ? 0 : this.volumenes.voz,
         alTerminar: terminar
@@ -156,9 +151,10 @@ class AudioManager {
     }
 
     // Ni buffer ni texto: hueco de voz (§3.5, último eslabón de la cadena).
-    // Se registra para el modo técnico y se muestra el subtítulo 2,5 s solo.
+    // Se registra para el modo técnico —que es donde el adulto lo ve— y la
+    // cola sigue adelante tras una pausa corta. Antes también se pintaba un
+    // subtítulo con puntos suspensivos; ya no hay subtítulos (hallazgo 10).
     if (!this.huecosDeVoz.includes(entrada.idAudio)) this.huecosDeVoz.push(entrada.idAudio);
-    this._mostrarSubtitulo('…', { obligatorio: true });
     this.fuenteActual = { cancelar: () => clearTimeout(temporizadorHueco) };
     const temporizadorHueco = setTimeout(terminar, 2500);
   }
@@ -400,29 +396,6 @@ class AudioManager {
     this._rampear(this.nodos.master.gain, silenciado ? 0 : 1, 150);
   }
 
-  activarSubtitulos(activos) {
-    this.subtitulosActivos = activos;
-  }
-
-  // --- Subtítulo grande opcional (§3.5) ------------------------------------
-
-  _crearSubtitulo() {
-    const elemento = document.createElement('div');
-    elemento.className = 'subtitulo-max';
-    document.body.appendChild(elemento);
-    this.elementoSubtitulo = elemento;
-  }
-
-  _mostrarSubtitulo(texto, { obligatorio = false } = {}) {
-    if (!this.elementoSubtitulo) return;
-    const debeMostrarse = Boolean(texto) && (obligatorio || this.subtitulosActivos);
-    if (!debeMostrarse) {
-      this.elementoSubtitulo.classList.remove('visible');
-      return;
-    }
-    this.elementoSubtitulo.textContent = texto;
-    this.elementoSubtitulo.classList.add('visible');
-  }
 }
 
 export const audioManager = new AudioManager();

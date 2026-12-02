@@ -396,6 +396,19 @@ fondo es parte del mensaje pedagógico y no debe desaparecer.
 
 ### 3.5 Respaldo con `speechSynthesis`
 
+> **Revisión de la docente (hallazgo 10 del encargo).** Los subtítulos se
+> retiraron del juego: «no son necesarios, retirarlos del juego, recuerda
+> que son niños de 4 años que no leen todavía». Lo que desaparece es la
+> franja grande de texto que esta sección describe (`.subtitulo-max`, su
+> casilla en el panel del facilitador y la banda `subtituloDom` de
+> `src/config/zonasSeguras.json`). Todo lo demás de §3.5 sigue en pie: cada
+> entrada de la cola conserva su `texto`, porque es lo que el respaldo de
+> `speechSynthesis` pronuncia cuando no hay audio grabado, y los huecos de
+> voz se siguen registrando para el modo técnico. Léase esta sección
+> entendiendo «subtítulo» como «el texto que viaja con la entrada», no como
+> una franja en pantalla.
+
+
 Para ensayos y como plan B el día del evento (mejora M4). La especificación
 12 es explícita: útil en prototipo, **nunca** dependencia crítica.
 

@@ -36,9 +36,8 @@ export const DISPOSICION = {
 
   // Botón visible (no oculto: ver el diploma propio es parte de la fiesta,
   // no una herramienta del facilitador). Zona táctil bien por encima del
-  // mínimo de 120 px. x arranca después del 57vw donde puede llegar el
-  // subtítulo grande (src/styles/main.css, .subtitulo-max) y y queda por
-  // encima de los botones de reinicio/volver del borde inferior derecho.
+  // mínimo de 120 px, en la mitad derecha y por encima de los botones de
+  // reinicio/volver del borde inferior derecho.
   botonDiplomas: { x: 1480, y: 860, ancho: 420, alto: 120, tamanoTexto: 40 },
 
   estrellas: [

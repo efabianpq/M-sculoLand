@@ -111,10 +111,6 @@ export default class PanelFacilitador {
           <input type="range" min="0" max="1" step="0.05" data-canal="efectos" value="${audioManager.volumenes.efectos}" />
         </label>
         <button type="button" class="panel-boton" data-accion="silenciar">Silenciar</button>
-        <label class="panel-casilla">
-          <input type="checkbox" data-accion="subtitulos" />
-          Subtítulos grandes
-        </label>
       </div>
     `;
 
@@ -148,10 +144,6 @@ export default class PanelFacilitador {
       const silenciado = !audioManager.silenciado;
       audioManager.silenciarTodo(silenciado);
       evento.currentTarget.textContent = silenciado ? 'Activar sonido' : 'Silenciar';
-    });
-
-    panel.querySelector('[data-accion="subtitulos"]').addEventListener('change', (evento) => {
-      audioManager.activarSubtitulos(evento.target.checked);
     });
 
     panel.querySelectorAll('input[type="range"][data-canal]').forEach((control) => {

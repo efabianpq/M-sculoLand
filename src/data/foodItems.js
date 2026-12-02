@@ -112,18 +112,13 @@ export function grupoPorId(id) {
 // a su derecha y la bandeja de alimentos en una columna vertical en el
 // tercio derecho de la pantalla.
 //
-// La bandeja va en columna, no en fila, por una razón que no es estética:
-// el subtítulo grande de AudioManager (src/styles/main.css, `.subtitulo-max`)
-// es una capa DOM fija en `left: 30vw` con `max-width: 54vw`, y con el
-// lienzo a 1920×1080 eso cubre aproximadamente el rectángulo x:[0,1150],
-// y:[790,1080] — EXACTAMENTE donde viviría una bandeja horizontal abajo.
-// Mientras la voz sea un tono de prueba ese subtítulo aparece siempre
-// (AudioManager lo fuerza con `obligatorio: true`), así que no es un caso
-// raro de accesibilidad: se ve en cualquier prueba con los textos de
-// guion.js. Por eso la bandeja entera vive a la derecha de x ≈ 1150 (el
-// mismo límite horizontal que respeta el panel de 16 zonas de
-// MuscleScene), y puede extenderse hacia abajo sin miedo porque esa franja
-// nunca tapa los controles de la derecha (comentario de `.subtitulo-max`).
+// La bandeja va en columna, no en fila, y se queda así aunque el motivo
+// original haya desaparecido: nació para esquivar la franja del subtítulo
+// grande, que el hallazgo 10 del encargo retiró del juego. En columna, las
+// cinco fichas son más grandes y están más separadas que en fila, que es lo
+// que necesita un niño de cuatro años para arrastrar una sin tocar la de al
+// lado. El límite de x ≈ 1150 lo comparte con el panel de 16 zonas de
+// MuscleScene, así que las dos etapas se leen igual.
 export const DISPOSICION = {
   // `alto` es la altura del personaje en pantalla; el lienzo del Max
   // ilustrado mide 1000 x 1250 y la escala sale de dividir. El valor es

@@ -1,7 +1,10 @@
 {
   "esquema": 1,
-  "_comentario": "Zonas seguras de la pantalla de diseño 1920x1080. El Max ilustrado es bastante más ancho que el personaje anterior, así que dónde cabe cada cosa deja de ser cuestión de buen ojo y pasa a ser un contrato que scripts/validar-datos.mjs comprueba escena por escena. Las medidas de las bandas están tomadas de donde el juego dibuja de verdad: la franja del HUD de las etapas, el subtítulo grande de AudioManager (que es DOM, no Phaser, y vive en src/styles/main.css) y los botones del facilitador de la esquina inferior derecha.",
-  "pantalla": { "ancho": 1920, "alto": 1080 },
+  "_comentario": "Zonas seguras de la pantalla de diseño 1920x1080. El Max ilustrado es bastante más ancho que el personaje anterior, así que dónde cabe cada cosa deja de ser cuestión de buen ojo y pasa a ser un contrato que scripts/validar-datos.mjs comprueba escena por escena. Las medidas de las bandas están tomadas de donde el juego dibuja de verdad: la franja del HUD de las etapas y los botones del facilitador de la esquina inferior derecha. La banda del subtítulo grande desapareció con el hallazgo 10 del encargo, que retiró los subtítulos del juego.",
+  "pantalla": {
+    "ancho": 1920,
+    "alto": 1080
+  },
   "margen": 32,
   "separacionMinima": 24,
   "bandas": {
@@ -12,13 +15,6 @@
       "alto": 88,
       "_comentario": "Título de la etapa, contador y etiqueta de zona."
     },
-    "subtituloDom": {
-      "x": 58,
-      "y": 790,
-      "ancho": 1036,
-      "alto": 258,
-      "_comentario": "Dónde cae el subtítulo grande de la voz de Max: .subtitulo-max en src/styles/main.css está en left 30vw con translateX(-50%) y max-width 54vw, o sea centrado en x=576 y hasta 1036px de ancho; bottom 3vh y hasta tres líneas de 56px dan esta altura. Es una capa DOM por encima del lienzo, así que lo que caiga aquí queda tapado cuando Max habla."
-    },
     "controlesFacilitador": {
       "x": 1692,
       "y": 944,
@@ -28,8 +24,18 @@
     }
   },
   "mitades": {
-    "izquierda": { "x": 32, "y": 96, "ancho": 888, "alto": 952 },
-    "derecha": { "x": 1000, "y": 96, "ancho": 888, "alto": 952 },
+    "izquierda": {
+      "x": 32,
+      "y": 96,
+      "ancho": 888,
+      "alto": 952
+    },
+    "derecha": {
+      "x": 1000,
+      "y": 96,
+      "ancho": 888,
+      "alto": 952
+    },
     "_comentario": "Guía de composición: Max a un lado y el texto al otro. No es una regla dura —el circuito de movimiento pone a Max en el centro a propósito, porque la perspectiva frontal lo pide (ESPECIFICACION.md §6)—, pero sí lo es que no se solapen."
   }
 }
