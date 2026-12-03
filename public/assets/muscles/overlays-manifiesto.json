@@ -12,20 +12,6 @@
       "numero": 1,
       "vista": "frontal",
       "ancla": [
-        637,
-        667
-      ],
-      "caja": [
-        547,
-        571,
-        181,
-        176
-      ]
-    },
-    "brazo_sup_der": {
-      "numero": 2,
-      "vista": "frontal",
-      "ancla": [
         364,
         666
       ],
@@ -36,22 +22,22 @@
         176
       ]
     },
-    "antebrazo_izq": {
-      "numero": 5,
+    "brazo_sup_der": {
+      "numero": 2,
       "vista": "frontal",
       "ancla": [
-        691,
-        806
+        637,
+        667
       ],
       "caja": [
-        635,
-        746,
-        108,
-        118
+        547,
+        571,
+        181,
+        176
       ]
     },
-    "antebrazo_der": {
-      "numero": 6,
+    "antebrazo_izq": {
+      "numero": 5,
       "vista": "frontal",
       "ancla": [
         307,
@@ -61,6 +47,20 @@
         256,
         746,
         109,
+        118
+      ]
+    },
+    "antebrazo_der": {
+      "numero": 6,
+      "vista": "frontal",
+      "ancla": [
+        691,
+        806
+      ],
+      "caja": [
+        635,
+        746,
+        108,
         118
       ]
     },
@@ -96,28 +96,28 @@
       "numero": 11,
       "vista": "frontal",
       "ancla": [
-        615,
-        1041
+        385,
+        943
       ],
       "caja": [
-        509,
+        271,
         880,
-        222,
-        302
+        221,
+        126
       ]
     },
     "muslo_der": {
       "numero": 12,
       "vista": "frontal",
       "ancla": [
-        385,
-        1041
+        615,
+        943
       ],
       "caja": [
-        271,
+        509,
         880,
-        221,
-        302
+        222,
+        126
       ]
     },
     "brazo_post_izq": {

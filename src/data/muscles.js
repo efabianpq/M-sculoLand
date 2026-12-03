@@ -2,10 +2,13 @@
 // esquema de ARQUITECTURA.md §4.3). Todo dirigido por datos: la escena no
 // contiene ni un número de posición.
 //
-// Lateralidad (§4.2, decisión D10): `lado` es SIEMPRE el lado anatómico de
-// Max, nunca el lado de la pantalla. En vista frontal Max mira a los niños,
-// así que su lado `izq` se dibuja a la derecha del eje del lienzo; en vista
-// posterior se invierte.
+// Lateralidad (§4.2, decisión D10 revisada): `lado` es el lado de la
+// PANTALLA, igual que en el póster A1 de la docente — `izq` cae siempre a
+// la izquierda del eje del lienzo y `der` a la derecha, tanto de frente
+// como de espaldas. Antes `lado` era el lado anatómico de Max y se
+// reflejaba en vista frontal (su izquierda caía a la derecha de la
+// pantalla); eso confundía a los niños, que leen el póster señalando con el
+// dedo "este lado", no razonando sobre la anatomía de Max.
 //
 // Las frases de Max no viven aquí: están en src/data/guion.js (regla de
 // CLAUDE.md). Aquí solo se referencian por id de audio estable.

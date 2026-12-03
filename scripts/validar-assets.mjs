@@ -211,7 +211,7 @@ async function main() {
   } else {
     for (const overlay of overlays) {
       const zona = Array.isArray(zonas)
-        ? zonas.find((z) => z.numero === overlay.zona)
+        ? zonas.find((z) => (z.numeroArte ?? z.numero) === overlay.zona)
         : zonas[overlay.zona];
       if (!zona) continue;
       const rutaAbsoluta = path.join(PUBLIC_DIR, overlay.ruta);
@@ -233,10 +233,14 @@ async function main() {
       }
 
       if (zona.lado) {
+        // "izq" cae en la mitad izquierda de la pantalla y "der" en la
+        // derecha, tal cual se ve en el póster de la docente — igual en
+        // frontal que en posterior. Ya no se refleja por vista (ver D10 en
+        // src/data/muscles.js).
         const eje = lienzo.ejeSimetria || 768;
-        const enLadoIzq = caja.centroideX > eje;
-        const esperaIzq = zona.vista === 'frontal' ? zona.lado === 'izq' : zona.lado !== 'izq';
-        if (enLadoIzq !== esperaIzq) {
+        const enLadoDer = caja.centroideX > eje;
+        const esperaDer = zona.lado === 'der';
+        if (enLadoDer !== esperaDer) {
           error(`V8 — ${overlay.id}: lateralidad incorrecta para lado=${zona.lado}, vista=${zona.vista}`);
         }
       }
