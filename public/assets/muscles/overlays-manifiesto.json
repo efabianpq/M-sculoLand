@@ -1,5 +1,5 @@
 {
-  "generadoEn": "2026-11-28T17:31:12.668Z",
+  "generadoEn": "2026-12-03T05:01:16.043Z",
   "suavizadoPx": 10,
   "cortes": {
     "codo": 0.6,
@@ -12,42 +12,42 @@
       "numero": 1,
       "vista": "frontal",
       "ancla": [
-        639,
-        673
+        637,
+        667
       ],
       "caja": [
-        531,
-        557,
-        201,
-        217
+        547,
+        571,
+        181,
+        176
       ]
     },
     "brazo_sup_der": {
       "numero": 2,
       "vista": "frontal",
       "ancla": [
-        362,
-        671
+        364,
+        666
       ],
       "caja": [
-        267,
-        557,
-        208,
-        217
+        271,
+        571,
+        188,
+        176
       ]
     },
     "antebrazo_izq": {
       "numero": 5,
       "vista": "frontal",
       "ancla": [
-        692,
-        816
+        691,
+        806
       ],
       "caja": [
-        634,
-        739,
-        112,
-        148
+        635,
+        746,
+        108,
+        118
       ]
     },
     "antebrazo_der": {
@@ -55,13 +55,13 @@
       "vista": "frontal",
       "ancla": [
         307,
-        816
+        806
       ],
       "caja": [
-        253,
-        739,
-        113,
-        148
+        256,
+        746,
+        109,
+        118
       ]
     },
     "pecho": {
@@ -69,27 +69,27 @@
       "vista": "frontal",
       "ancla": [
         501,
-        660
+        661
       ],
       "caja": [
-        382,
-        554,
-        237,
-        196
+        398,
+        571,
+        205,
+        162
       ]
     },
     "abdomen": {
       "numero": 8,
       "vista": "frontal",
       "ancla": [
-        495,
-        807
+        496,
+        808
       ],
       "caja": [
-        378,
-        715,
-        240,
-        183
+        381,
+        732,
+        238,
+        149
       ]
     },
     "muslo_izq": {
@@ -97,27 +97,27 @@
       "vista": "frontal",
       "ancla": [
         615,
-        1039
+        1041
       ],
       "caja": [
-        504,
-        863,
-        230,
-        322
+        509,
+        880,
+        222,
+        302
       ]
     },
     "muslo_der": {
       "numero": 12,
       "vista": "frontal",
       "ancla": [
-        386,
-        1039
+        385,
+        1041
       ],
       "caja": [
-        268,
-        863,
-        228,
-        323
+        271,
+        880,
+        221,
+        302
       ]
     },
     "brazo_post_izq": {
@@ -125,13 +125,13 @@
       "vista": "posterior",
       "ancla": [
         333,
-        727
+        723
       ],
       "caja": [
-        244,
-        549,
-        231,
-        343
+        247,
+        563,
+        211,
+        305
       ]
     },
     "brazo_post_der": {
@@ -139,13 +139,13 @@
       "vista": "posterior",
       "ancla": [
         663,
-        727
+        723
       ],
       "caja": [
-        504,
-        549,
-        251,
-        353
+        540,
+        563,
+        211,
+        305
       ]
     },
     "espalda_sup": {
@@ -156,10 +156,10 @@
         655
       ],
       "caja": [
-        376,
-        546,
-        245,
-        196
+        392,
+        563,
+        213,
+        162
       ]
     },
     "espalda_inf": {
@@ -167,13 +167,13 @@
       "vista": "posterior",
       "ancla": [
         494,
-        805
+        806
       ],
       "caja": [
-        372,
-        707,
-        251,
-        196
+        374,
+        724,
+        249,
+        162
       ]
     },
     "isquio_izq": {
@@ -184,10 +184,10 @@
         946
       ],
       "caja": [
-        340,
-        868,
-        166,
-        160
+        343,
+        885,
+        148,
+        126
       ]
     },
     "isquio_der": {
@@ -198,10 +198,10 @@
         946
       ],
       "caja": [
-        500,
-        868,
-        158,
-        160
+        508,
+        885,
+        147,
+        126
       ]
     },
     "pantorrilla_izq": {
@@ -209,13 +209,13 @@
       "vista": "posterior",
       "ancla": [
         366,
-        1102
+        1103
       ],
       "caja": [
-        269,
-        993,
-        185,
-        193
+        272,
+        1010,
+        178,
+        173
       ]
     },
     "pantorrilla_der": {
@@ -223,13 +223,13 @@
       "vista": "posterior",
       "ancla": [
         632,
-        1102
+        1103
       ],
       "caja": [
-        546,
-        993,
-        184,
-        193
+        549,
+        1010,
+        178,
+        173
       ]
     }
   },
@@ -250,5 +250,6 @@
       "soloEnMusculoso": 2046,
       "soloEnCompuesto": 274
     }
-  }
+  },
+  "notaRecalibracion": "Cajas/anclas recalculadas sobre el rig nuevo (max-base__0.png, base__musculoso__frontal/posterior) en vez del arte antiguo de Fase 1."
 }
